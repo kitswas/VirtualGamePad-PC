@@ -175,6 +175,7 @@ void Server::handleConnection()
 				qDebug() << "Average Request Interval" << averageRequestInterval
 						 << "ms, Request Count:" << requestCount;
 				isGamepadConnected = false;
+				dataBuffer.clear(); // Drop stale bytes from the disconnected client
 				tcpServer->resumeAccepting();
 			});
 	connect(clientConnection, &QAbstractSocket::readyRead, this, &Server::serveClient);
@@ -212,11 +213,11 @@ void Server::serveClient()
 				break;
 			case SchemaMismatch:
 				qWarning() << "Schema mismatch detected in client data";
-				dataBuffer.remove(0, result.bytes_consumed); // Remove the processed data
+				dataBuffer.clear(); // Clear buffer to avoid cascading errors
 				break;
 			case DataTooLarge:
 				qWarning() << "Client sent data that is too large to process";
-				dataBuffer.remove(0, result.bytes_consumed); // Remove the processed data
+				dataBuffer.clear(); // Clear buffer to avoid cascading errors
 				break;
 			[[unlikely]] default:
 				qWarning() << "Unknown error occurred while parsing client data";
