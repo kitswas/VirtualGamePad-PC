@@ -28,9 +28,9 @@ constexpr double kPreferredScalePx = 24.0;
 constexpr double kCanvasWidthU = 27.5;
 constexpr double kCanvasHeightU = 6.5;
 constexpr double kKeyboardWidthU = 22.5;
-constexpr double kFaceInsetU = 0.045;
+constexpr double kFaceInsetU = 0.03;
 constexpr int kMinLabelFontPx = 7;
-constexpr int kMaxLabelFontPx = 10;
+constexpr int kMaxLabelFontPx = 16;
 
 struct GeometryEntry
 {
@@ -507,7 +507,7 @@ void KeymapDiagram::paintEvent(QPaintEvent *event)
 	const QFont legendFontForMetrics = [&]()
 	{
 		QFont legendFont = baseFont;
-		const int legendPx = std::clamp(static_cast<int>(std::lround(0.30 * scale)), 6, 9);
+		const int legendPx = std::clamp(static_cast<int>(std::lround(0.30 * scale)), 6, 12);
 		legendFont.setPixelSize(legendPx);
 		return legendFont;
 	}();
