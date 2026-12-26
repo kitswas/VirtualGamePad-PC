@@ -83,6 +83,7 @@ set(PROJECT_SOURCES
     src/networking/server.cpp
     src/networking/server.hpp
     src/networking/server.ui
+    src/settings/input_keys.hpp
     src/settings/settings.hpp
     src/settings/settings_session.cpp
     src/settings/settings_session.hpp

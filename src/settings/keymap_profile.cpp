@@ -9,54 +9,8 @@
 #include <exception>
 #include <iterator>
 
-#ifdef WIN32
-#include <windows.h>
-#elif defined(__linux__)
-#include <linux/input.h>
-#endif
-
 namespace
 {
-#if defined(WIN32)
-constexpr InputKeyCode kKeyEnter = VK_RETURN;
-constexpr InputKeyCode kKeyEscape = VK_ESCAPE;
-constexpr InputKeyCode kKeyShift = VK_SHIFT;
-constexpr InputKeyCode kKeyControl = VK_CONTROL;
-constexpr InputKeyCode kKeyUp = VK_UP;
-constexpr InputKeyCode kKeyDown = VK_DOWN;
-constexpr InputKeyCode kKeyLeft = VK_LEFT;
-constexpr InputKeyCode kKeyRight = VK_RIGHT;
-constexpr InputKeyCode kKeyTab = VK_TAB;
-constexpr InputKeyCode kKeyMenu = VK_APPS;
-constexpr InputKeyCode kKeyW = 'W';
-constexpr InputKeyCode kKeyS = 'S';
-constexpr InputKeyCode kKeyA = 'A';
-constexpr InputKeyCode kKeyD = 'D';
-constexpr InputKeyCode kMouseLeft = VK_LBUTTON;
-constexpr InputKeyCode kMouseRight = VK_RBUTTON;
-constexpr const char *kLeftTriggerDefaultName = "Shift";
-constexpr const char *kRightTriggerDefaultName = "Ctrl";
-#elif defined(__linux__)
-constexpr InputKeyCode kKeyEnter = KEY_ENTER;
-constexpr InputKeyCode kKeyEscape = KEY_ESC;
-constexpr InputKeyCode kKeyShift = KEY_LEFTSHIFT;
-constexpr InputKeyCode kKeyControl = KEY_LEFTCTRL;
-constexpr InputKeyCode kKeyUp = KEY_UP;
-constexpr InputKeyCode kKeyDown = KEY_DOWN;
-constexpr InputKeyCode kKeyLeft = KEY_LEFT;
-constexpr InputKeyCode kKeyRight = KEY_RIGHT;
-constexpr InputKeyCode kKeyTab = KEY_TAB;
-constexpr InputKeyCode kKeyMenu = KEY_MENU;
-constexpr InputKeyCode kKeyW = KEY_W;
-constexpr InputKeyCode kKeyS = KEY_S;
-constexpr InputKeyCode kKeyA = KEY_A;
-constexpr InputKeyCode kKeyD = KEY_D;
-constexpr InputKeyCode kMouseLeft = BTN_LEFT;
-constexpr InputKeyCode kMouseRight = BTN_RIGHT;
-constexpr const char *kLeftTriggerDefaultName = "Left Shift";
-constexpr const char *kRightTriggerDefaultName = "Left Ctrl";
-#endif
-
 constexpr std::size_t buttonIndex(GamepadButtons button)
 {
 	const unsigned value = static_cast<unsigned>(button);
@@ -85,24 +39,25 @@ struct ButtonProfileEntry
 	GamepadButtons button;
 	const char *profileKey;
 	const char *defaultDisplayName;
-	InputKeyCode defaultVk;
+	quint16 defaultUsage;
+	MouseButton defaultMouseButton;
 };
 
 constexpr ButtonProfileEntry kButtonTable[] = {
-	{GamepadButtons_A, "A", "Enter", kKeyEnter},
-	{GamepadButtons_B, "B", "Escape", kKeyEscape},
-	{GamepadButtons_X, "X", "Shift", kKeyShift},
-	{GamepadButtons_Y, "Y", "Ctrl", kKeyControl},
-	{GamepadButtons_RightShoulder, "RS", "Right Click", kMouseRight},
-	{GamepadButtons_LeftShoulder, "LS", "Left Click", kMouseLeft},
-	{GamepadButtons_DPadDown, "DPADDOWN", "Down", kKeyDown},
-	{GamepadButtons_DPadUp, "DPADUP", "Up", kKeyUp},
-	{GamepadButtons_DPadRight, "DPADRIGHT", "Right", kKeyRight},
-	{GamepadButtons_DPadLeft, "DPADLEFT", "Left", kKeyLeft},
-	{GamepadButtons_View, "VIEW", "Tab", kKeyTab},
-	{GamepadButtons_Menu, "MENU", "Menu", kKeyMenu},
-	{GamepadButtons_LeftThumbstick, "LTHUMB", "Shift", kKeyShift},
-	{GamepadButtons_RightThumbstick, "RTHUMB", "Ctrl", kKeyControl}};
+	{GamepadButtons_A, "A", "Enter", hid::Enter, MouseButton::None},
+	{GamepadButtons_B, "B", "Escape", hid::Escape, MouseButton::None},
+	{GamepadButtons_X, "X", "Shift", hid::LeftShift, MouseButton::None},
+	{GamepadButtons_Y, "Y", "Ctrl", hid::LeftCtrl, MouseButton::None},
+	{GamepadButtons_RightShoulder, "RS", "Right Click", 0, MouseButton::Right},
+	{GamepadButtons_LeftShoulder, "LS", "Left Click", 0, MouseButton::Left},
+	{GamepadButtons_DPadDown, "DPADDOWN", "Down", hid::Down, MouseButton::None},
+	{GamepadButtons_DPadUp, "DPADUP", "Up", hid::Up, MouseButton::None},
+	{GamepadButtons_DPadRight, "DPADRIGHT", "Right", hid::Right, MouseButton::None},
+	{GamepadButtons_DPadLeft, "DPADLEFT", "Left", hid::Left, MouseButton::None},
+	{GamepadButtons_View, "VIEW", "Tab", hid::Tab, MouseButton::None},
+	{GamepadButtons_Menu, "MENU", "Menu", hid::Application, MouseButton::None},
+	{GamepadButtons_LeftThumbstick, "LTHUMB", "Shift", hid::LeftShift, MouseButton::None},
+	{GamepadButtons_RightThumbstick, "RTHUMB", "Ctrl", hid::LeftCtrl, MouseButton::None}};
 static_assert(std::size(kButtonTable) == KeymapProfile::kButtonCount);
 
 struct DirectionProfileEntry
@@ -110,7 +65,7 @@ struct DirectionProfileEntry
 	const char *key;
 	const char *displayNameKey;
 	const char *defaultDisplayName;
-	InputKeyCode defaultVk;
+	quint16 defaultUsage;
 };
 
 constexpr std::size_t kDirectionCount = 4;
@@ -128,37 +83,37 @@ constexpr ThumbstickProfileEntry kThumbstickTable[] = {
 	 {DirectionProfileEntry{"thumbsticks/LeftThumbstickUp",
 							"thumbstick_display_names/LeftThumbstickUp",
 							"W",
-							kKeyW},
+							hid::W},
 	  DirectionProfileEntry{"thumbsticks/LeftThumbstickDown",
 							"thumbstick_display_names/LeftThumbstickDown",
 							"S",
-							kKeyS},
+							hid::S},
 	  DirectionProfileEntry{"thumbsticks/LeftThumbstickLeft",
 							"thumbstick_display_names/LeftThumbstickLeft",
 							"A",
-							kKeyA},
+							hid::A},
 	  DirectionProfileEntry{"thumbsticks/LeftThumbstickRight",
 							"thumbstick_display_names/LeftThumbstickRight",
 							"D",
-							kKeyD}}},
+							hid::D}}},
 	{Thumbstick_Right,
 	 "thumbsticks/RightThumbstickMode",
 	 {DirectionProfileEntry{"thumbsticks/RightThumbstickUp",
 							"thumbstick_display_names/RightThumbstickUp",
 							"Up",
-							kKeyUp},
+							hid::Up},
 	  DirectionProfileEntry{"thumbsticks/RightThumbstickDown",
 							"thumbstick_display_names/RightThumbstickDown",
 							"Down",
-							kKeyDown},
+							hid::Down},
 	  DirectionProfileEntry{"thumbsticks/RightThumbstickLeft",
 							"thumbstick_display_names/RightThumbstickLeft",
 							"Left",
-							kKeyLeft},
+							hid::Left},
 	  DirectionProfileEntry{"thumbsticks/RightThumbstickRight",
 							"thumbstick_display_names/RightThumbstickRight",
 							"Right",
-							kKeyRight}}}};
+							hid::Right}}}};
 static_assert(std::size(kThumbstickTable) == KeymapProfile::kThumbstickCount);
 
 struct TriggerProfileEntry
@@ -168,7 +123,7 @@ struct TriggerProfileEntry
 	const char *thresholdKey;
 	const char *displayNameKey;
 	const char *defaultDisplayName;
-	InputKeyCode defaultVk;
+	quint16 defaultUsage;
 };
 
 constexpr float kDefaultTriggerThreshold = 0.5f;
@@ -177,46 +132,75 @@ constexpr TriggerProfileEntry kTriggerTable[] = {{Trigger::Left,
 												  "triggers/LeftTriggerKey",
 												  "triggers/LeftTriggerThreshold",
 												  "trigger_display_names/LeftTrigger",
-												  kLeftTriggerDefaultName,
-												  kKeyShift},
+												  "Left Shift",
+												  hid::LeftShift},
 												 {Trigger::Right,
 												  "triggers/RightTriggerKey",
 												  "triggers/RightTriggerThreshold",
 												  "trigger_display_names/RightTrigger",
-												  kRightTriggerDefaultName,
-												  kKeyControl}};
+												  "Left Ctrl",
+												  hid::LeftCtrl}};
 static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerCount);
 
-InputBinding defaultBindingFor(InputKeyCode nativeCode, const char *displayName)
+InputBinding defaultBindingFor(quint16 usage, const char *displayName)
 {
-	if (nativeCode == 0)
-		return {};
-	if (MouseButton button = mouseButtonFromNativeCode(nativeCode); button != MouseButton::None)
-		return mouseBinding(button, displayName);
-	return keyBinding(nativeCode, displayName);
+	return keyBinding(usage, displayName);
 }
 
 InputBinding defaultButtonBinding(const ButtonProfileEntry &entry)
 {
-	return defaultBindingFor(entry.defaultVk, entry.defaultDisplayName);
+	if (entry.defaultMouseButton != MouseButton::None)
+		return mouseBinding(entry.defaultMouseButton, entry.defaultDisplayName);
+	return defaultBindingFor(entry.defaultUsage, entry.defaultDisplayName);
 }
 
 InputBinding loadBinding(const QSettings &settings,
+						 int schemaVersion,
 						 const QString &valueKey,
 						 const QString &displayNameKey,
 						 const char *defaultDisplayName,
 						 const InputBinding &defaultValue)
 {
-	const quint32 stored = settings.value(valueKey, encodeBinding(defaultValue)).toUInt();
-	InputBinding binding = decodeBinding(stored);
-	if (stored != 0 && !binding.isBound())
+	InputBinding binding;
+	if (!settings.contains(valueKey))
 	{
-		qWarning() << "Invalid binding in profile entry" << valueKey << ":" << stored << "- using default";
 		binding = defaultValue;
+	}
+	else if (schemaVersion >= kProfileSchemaVersion)
+	{
+		const QString stored = settings.value(valueKey).toString();
+		binding = decodeBinding(stored);
+		if (!stored.trimmed().isEmpty() && !binding.isBound())
+		{
+			qWarning() << "Invalid binding token in profile entry" << valueKey << ":" << stored
+					   << "- using default";
+			binding = defaultValue;
+		}
+	}
+	else
+	{
+		bool ok = false;
+		const quint32 stored = settings.value(valueKey).toUInt(&ok);
+		if (!ok)
+		{
+			qWarning() << "Invalid legacy binding in profile entry" << valueKey << "- using default";
+			binding = defaultValue;
+		}
+		else
+		{
+			binding = decodeLegacyBinding(stored);
+			if (stored != 0 && !binding.isBound())
+			{
+				qWarning() << "Unmapped legacy binding in profile entry" << valueKey << ":" << stored
+						   << "- using default";
+				binding = defaultValue;
+			}
+		}
 	}
 	if (!binding.isBound())
 		return {};
-	binding.displayName = settings.value(displayNameKey, defaultDisplayName).toString();
+	const QString loadedName = settings.value(displayNameKey, defaultDisplayName).toString();
+	binding.displayName = loadedName.isEmpty() ? QString::fromUtf8(defaultDisplayName) : loadedName;
 	return binding;
 }
 
@@ -229,10 +213,14 @@ void saveBinding(QSettings &settings,
 	settings.setValue(displayNameKey, binding.displayName);
 }
 
-void loadDirection(const QSettings &settings, const DirectionProfileEntry &entry, InputBinding &out)
+void loadDirection(const QSettings &settings,
+				   int schemaVersion,
+				   const DirectionProfileEntry &entry,
+				   InputBinding &out)
 {
-	const InputBinding defaultValue = defaultBindingFor(entry.defaultVk, entry.defaultDisplayName);
+	const InputBinding defaultValue = defaultBindingFor(entry.defaultUsage, entry.defaultDisplayName);
 	out = loadBinding(settings,
+					  schemaVersion,
 					  QString(entry.key),
 					  QString(entry.displayNameKey),
 					  entry.defaultDisplayName,
@@ -383,7 +371,7 @@ void KeymapProfile::resetToDefaults()
 		{
 			const DirectionProfileEntry &direction = entry.directions[i];
 			input.*kDirectionMembers[i] =
-				defaultBindingFor(direction.defaultVk, direction.defaultDisplayName);
+				defaultBindingFor(direction.defaultUsage, direction.defaultDisplayName);
 		}
 		m_thumbsticks[thumbstickIndex(entry.thumbstick)] = input;
 	}
@@ -392,7 +380,7 @@ void KeymapProfile::resetToDefaults()
 	for (const auto &entry : kTriggerTable)
 	{
 		TriggerInput input;
-		input.binding = defaultBindingFor(entry.defaultVk, entry.defaultDisplayName);
+		input.binding = defaultBindingFor(entry.defaultUsage, entry.defaultDisplayName);
 		input.threshold = kDefaultTriggerThreshold;
 		m_triggers[triggerIndex(entry.trigger)] = input;
 	}
@@ -401,12 +389,14 @@ void KeymapProfile::resetToDefaults()
 void KeymapProfile::loadFromSettings(QSettings const &settings)
 {
 	qDebug() << "Loading mappings from profile:" << settings.fileName();
+	const int schemaVersion = settings.value(kProfileSchemaVersionKey, 1).toInt();
 
 	for (const auto &entry : kButtonTable)
 	{
 		const InputBinding defaultValue = defaultButtonBinding(entry);
 		m_buttons[buttonIndex(entry.button)] =
 			loadBinding(settings,
+						schemaVersion,
 						QString("buttons/") + entry.profileKey,
 						QString("button_display_names/") + entry.profileKey,
 						entry.defaultDisplayName,
@@ -418,7 +408,7 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 		ThumbstickInput input;
 		input.is_mouse_move = settings.value(QString(entry.modeKey), false).toBool();
 		for (std::size_t i = 0; i < kDirectionCount; ++i)
-			loadDirection(settings, entry.directions[i], input.*kDirectionMembers[i]);
+			loadDirection(settings, schemaVersion, entry.directions[i], input.*kDirectionMembers[i]);
 		m_thumbsticks[thumbstickIndex(entry.thumbstick)] = input;
 	}
 
@@ -426,10 +416,11 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 	{
 		TriggerInput input;
 		input.binding = loadBinding(settings,
+									schemaVersion,
 									QString(entry.key),
 									QString(entry.displayNameKey),
 									entry.defaultDisplayName,
-									defaultBindingFor(entry.defaultVk, entry.defaultDisplayName));
+									defaultBindingFor(entry.defaultUsage, entry.defaultDisplayName));
 		const float loadedThreshold =
 			settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat();
 		input.threshold = validateThreshold(loadedThreshold, kDefaultTriggerThreshold);
@@ -448,6 +439,7 @@ void KeymapProfile::saveToSettings(QSettings &settings) const
 	settings.remove("thumbstick_display_names");
 	settings.remove("triggers");
 	settings.remove("trigger_display_names");
+	settings.setValue(kProfileSchemaVersionKey, kProfileSchemaVersion);
 
 	for (const auto &entry : kButtonTable)
 	{

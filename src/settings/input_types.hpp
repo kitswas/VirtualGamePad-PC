@@ -1,10 +1,12 @@
 #pragma once
 
 #include "../../VGP_Data_Exchange/C/GameButtons.h"
+#include "input_keys.hpp"
 
 #include <QString>
 #include <Qt>
 #include <cstdint>
+#include <limits>
 
 #ifdef WIN32
 #include <windows.h>
@@ -13,7 +15,7 @@
 #endif
 
 /**
- * @brief Return type of platform-native keyboard codes (VK_* on Windows, KEY_* on Linux).
+ * @brief Platform-native keyboard/scan code used at injection time.
  */
 using InputKeyCode = quint32;
 
@@ -33,20 +35,20 @@ enum class MouseButton : uint8_t
 };
 
 /**
- * A portable input binding. Keyboard codes are native to the current platform;
- * mouse buttons stay portable across platforms.
+ * A portable input binding. Keyboard keys use USB HID physical usage IDs;
+ * mouse buttons stay portable enum values.
  */
 struct InputBinding
 {
 	InputKind kind = InputKind::None;
-	InputKeyCode keyCode = 0; // Native key code when kind == Key
+	quint16 keyUsage = 0; // USB HID usage when kind == Key
 	MouseButton mouseButton = MouseButton::None;
 	QString displayName;
 
 	bool isBound() const
 	{
 		if (kind == InputKind::Key)
-			return keyCode != 0;
+			return input_keys::isKnownUsage(keyUsage);
 		if (kind == InputKind::MouseButton)
 			return mouseButton == MouseButton::Left || mouseButton == MouseButton::Right ||
 				   mouseButton == MouseButton::Middle;
@@ -54,13 +56,13 @@ struct InputBinding
 	}
 };
 
-inline InputBinding keyBinding(InputKeyCode keyCode, const QString &displayName = {})
+inline InputBinding keyBinding(quint16 keyUsage, const QString &displayName = {})
 {
 	InputBinding binding;
-	if (keyCode != 0)
+	if (input_keys::isKnownUsage(keyUsage))
 	{
 		binding.kind = InputKind::Key;
-		binding.keyCode = keyCode;
+		binding.keyUsage = keyUsage;
 		binding.displayName = displayName;
 	}
 	return binding;
@@ -69,7 +71,7 @@ inline InputBinding keyBinding(InputKeyCode keyCode, const QString &displayName 
 inline InputBinding mouseBinding(MouseButton button, const QString &displayName = {})
 {
 	InputBinding binding;
-	if (button != MouseButton::None)
+	if (button == MouseButton::Left || button == MouseButton::Right || button == MouseButton::Middle)
 	{
 		binding.kind = InputKind::MouseButton;
 		binding.mouseButton = button;
@@ -101,10 +103,34 @@ inline InputBinding bindingFromQtKeyEvent(quint32 nativeVirtualKey,
 	// X11 native scan codes are evdev codes shifted up by 8.
 	if (nativeScanCode <= 8)
 		return {};
-	return keyBinding(nativeScanCode - 8, displayName);
-#else
+	const quint16 usage = input_keys::usageForLinuxKey(static_cast<quint16>(nativeScanCode - 8));
+	return keyBinding(usage, displayName);
+#elif defined(WIN32)
 	Q_UNUSED(nativeScanCode);
-	return keyBinding(nativeVirtualKey, displayName);
+	const WORD vk = static_cast<WORD>(nativeVirtualKey);
+	quint16 scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
+	if (scan == 0)
+		scan = static_cast<quint16>(nativeScanCode);
+	const quint16 usage = input_keys::usageForWindowsScan(scan);
+	return keyBinding(usage, displayName);
+#else
+	Q_UNUSED(nativeVirtualKey);
+	Q_UNUSED(nativeScanCode);
+	Q_UNUSED(displayName);
+	return {};
+#endif
+}
+
+inline InputKeyCode nativeKeyCode(const InputBinding &binding)
+{
+	if (binding.kind != InputKind::Key || !binding.isBound())
+		return 0;
+#ifdef WIN32
+	return input_keys::windowsScanForUsage(binding.keyUsage);
+#elif defined(__linux__)
+	return input_keys::linuxKeyForUsage(binding.keyUsage);
+#else
+	return 0;
 #endif
 }
 
@@ -140,65 +166,85 @@ inline MouseButton mouseButtonFromNativeCode(InputKeyCode code)
 #endif
 }
 
-inline InputKeyCode nativeCodeForMouseButton(MouseButton button)
-{
-#ifdef WIN32
-	switch (button)
-	{
-	case MouseButton::Left:
-		return VK_LBUTTON;
-	case MouseButton::Right:
-		return VK_RBUTTON;
-	case MouseButton::Middle:
-		return VK_MBUTTON;
-	default:
-		return 0;
-	}
-#elif defined(__linux__)
-	switch (button)
-	{
-	case MouseButton::Left:
-		return BTN_LEFT;
-	case MouseButton::Right:
-		return BTN_RIGHT;
-	case MouseButton::Middle:
-		return BTN_MIDDLE;
-	default:
-		return 0;
-	}
-#else
-	Q_UNUSED(button);
-	return 0;
-#endif
-}
-
 inline constexpr quint32 kMaxNativeKeyCode = 0xFFFFu;
+inline constexpr const char *kProfileSchemaVersionKey = "schema_version";
+inline constexpr int kProfileSchemaVersion = 2;
 
 /**
- * Profile .ini values stay raw native platform codes; mouse buttons save as
- * their native mouse code (VK_LBUTTON / BTN_LEFT, etc.), so schema is unchanged.
+ * Schema v2 profile token: "key:0x<HID usage>" or "mouse:left|right|middle".
  */
-inline quint32 encodeBinding(const InputBinding &binding)
+inline QString encodeBinding(const InputBinding &binding)
 {
 	if (!binding.isBound())
-		return 0;
-	if (binding.kind == InputKind::Key)
-		return binding.keyCode <= kMaxNativeKeyCode ? binding.keyCode : 0;
-	return nativeCodeForMouseButton(binding.mouseButton);
+		return {};
+	if (binding.kind == InputKind::MouseButton)
+	{
+		switch (binding.mouseButton)
+		{
+		case MouseButton::Left:
+			return QStringLiteral("mouse:left");
+		case MouseButton::Right:
+			return QStringLiteral("mouse:right");
+		case MouseButton::Middle:
+			return QStringLiteral("mouse:middle");
+		default:
+			return {};
+		}
+	}
+	return QStringLiteral("key:0x%1").arg(binding.keyUsage, 4, 16, QLatin1Char('0'));
 }
 
-inline InputBinding decodeBinding(quint32 stored)
+inline InputBinding decodeBinding(const QString &token)
+{
+	const QString value = token.trimmed();
+	if (value.startsWith(QStringLiteral("mouse:"), Qt::CaseInsensitive))
+	{
+		const QString name = value.mid(6).toLower();
+		if (name == QStringLiteral("left"))
+			return mouseBinding(MouseButton::Left);
+		if (name == QStringLiteral("right"))
+			return mouseBinding(MouseButton::Right);
+		if (name == QStringLiteral("middle"))
+			return mouseBinding(MouseButton::Middle);
+		return {};
+	}
+	if (value.startsWith(QStringLiteral("key:"), Qt::CaseInsensitive))
+	{
+		QString number = value.mid(4);
+		if (number.startsWith(QStringLiteral("0x"), Qt::CaseInsensitive))
+			number = number.mid(2);
+		bool ok = false;
+		const uint usage = number.toUInt(&ok, 16);
+		if (ok && usage <= std::numeric_limits<quint16>::max())
+			return keyBinding(static_cast<quint16>(usage));
+	}
+	return {};
+}
+
+/**
+ * Schema v1 migration: raw platform codes written by older builds.
+ */
+inline InputBinding decodeLegacyBinding(quint32 stored)
 {
 	if (stored == 0 || stored > kMaxNativeKeyCode)
 		return {};
 
-	// Map native mouse codes before keys; platform mouse codes are distinct from
-	// keyboard codes on new writes. Old Linux Qt mouse values 1/2/4 stay keys:
-	// they are valid evdev keys, so the old ambiguous mouse capture is unrecoverable.
 	if (MouseButton button = mouseButtonFromNativeCode(stored); button != MouseButton::None)
 		return mouseBinding(button);
 
-	return keyBinding(stored);
+#ifdef WIN32
+	const WORD vk = static_cast<WORD>(stored);
+	quint16 scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
+	if (scan == 0)
+		scan = static_cast<quint16>(stored);
+	return keyBinding(input_keys::usageForWindowsScan(scan));
+#elif defined(__linux__)
+	// Old Linux Qt mouse values 1/2/4 stay keys: valid evdev codes overlap them.
+	return keyBinding(input_keys::usageForLinuxKey(static_cast<quint16>(stored)));
+#else
+	Q_UNUSED(stored);
+	return {};
+#endif
 }
 
 /**

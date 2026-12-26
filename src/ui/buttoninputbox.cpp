@@ -17,7 +17,7 @@ InputBinding ButtonInputBox::binding() const
 
 void ButtonInputBox::setBinding(const InputBinding &binding)
 {
-	if (m_binding.kind != binding.kind || m_binding.keyCode != binding.keyCode ||
+	if (m_binding.kind != binding.kind || m_binding.keyUsage != binding.keyUsage ||
 		m_binding.mouseButton != binding.mouseButton || m_binding.displayName != binding.displayName)
 	{
 		m_binding = binding;

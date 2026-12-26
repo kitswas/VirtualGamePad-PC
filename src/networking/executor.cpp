@@ -266,8 +266,14 @@ void KeyboardMouseExecutor::handleButtonDown(const InputBinding &binding)
 		setMouseButton(binding.mouseButton, true);
 		break;
 	case InputKind::Key:
-		m_keyboardInjector->keyDown(binding.keyCode);
+	{
+		const InputKeyCode nativeCode = nativeKeyCode(binding);
+		if (nativeCode != 0)
+			m_keyboardInjector->keyDown(nativeCode);
+		else
+			qWarning() << "Unsupported key binding usage:" << binding.keyUsage;
 		break;
+	}
 	default:
 		break;
 	}
@@ -281,8 +287,14 @@ void KeyboardMouseExecutor::handleButtonUp(const InputBinding &binding)
 		setMouseButton(binding.mouseButton, false);
 		break;
 	case InputKind::Key:
-		m_keyboardInjector->keyUp(binding.keyCode);
+	{
+		const InputKeyCode nativeCode = nativeKeyCode(binding);
+		if (nativeCode != 0)
+			m_keyboardInjector->keyUp(nativeCode);
+		else
+			qWarning() << "Unsupported key binding usage:" << binding.keyUsage;
 		break;
+	}
 	default:
 		break;
 	}
