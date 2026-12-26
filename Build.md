@@ -15,8 +15,10 @@
 
   ```bash
   sudo apt-get update
-  sudo apt-get install -y libevdev-dev
+  sudo apt-get install -y libevdev-dev libxkbcommon-dev
   ```
+
+  `libxkbcommon-dev` is optional: without it, the keymap diagram uses built-in key legends instead of the active keyboard layout's legends.
 
 ## Quick Start
 

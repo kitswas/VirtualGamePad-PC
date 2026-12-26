@@ -298,6 +298,16 @@ KeymapDiagram::KeymapDiagram(QWidget *parent) : QWidget(parent)
 	setSizePolicy(policy);
 
 	m_groups.resize(std::size(kGeometry));
+
+	m_legends.reserve(std::size(kGeometry));
+	for (const GeometryEntry &entry : kGeometry)
+	{
+		const QString fallback = QString::fromUtf8(entry.legend);
+		if (entry.kind == InputKind::Key)
+			m_legends.push_back(m_layoutLegends.legendForUsage(entry.keyUsage, fallback));
+		else
+			m_legends.push_back(fallback);
+	}
 }
 
 void KeymapDiagram::setSnapshot(KeymapDiagramSnapshot snapshot)
@@ -516,7 +526,7 @@ void KeymapDiagram::paintEvent(QPaintEvent *event)
 		painter.setBrush(faceFill);
 		painter.drawRoundedRect(face, radius, radius);
 
-		const QString legend = QString::fromUtf8(entry.legend);
+		const QString legend = m_legends[i];
 		const double innerPad = std::max(1.0, 0.06 * scale);
 		const QRectF inner = face.adjusted(innerPad, innerPad, -innerPad, -innerPad);
 		if (inner.width() <= 0.0 || inner.height() <= 0.0)

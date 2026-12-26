@@ -28,6 +28,14 @@ else()
     message(FATAL_ERROR "libevdev is required for Linux input simulation. Please install libevdev-dev package.")
 endif()
 
+# Find libxkbcommon (optional, for keyboard layout legends in the keymap diagram)
+pkg_check_modules(LIBXKBCOMMON IMPORTED_TARGET xkbcommon)
+if(LIBXKBCOMMON_FOUND)
+    message(STATUS "Found libxkbcommon: ${LIBXKBCOMMON_VERSION}")
+else()
+    message(STATUS "libxkbcommon not found; keymap diagram will use built-in key legends")
+endif()
+
 # Check for uinput kernel headers
 find_path(UINPUT_HEADER_DIR
     NAMES linux/uinput.h

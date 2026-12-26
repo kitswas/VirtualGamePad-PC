@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../settings/input_types.hpp"
+#include "../settings/key_legends.hpp"
 
 #include <QPointF>
 #include <QSize>
@@ -105,4 +106,6 @@ class KeymapDiagram : public QWidget
 
 	std::optional<KeymapTarget> m_selected;
 	std::vector<PositionGroup> m_groups;
+	input_keys::LayoutLegends m_layoutLegends;
+	std::vector<QString> m_legends;
 };
