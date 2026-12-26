@@ -140,66 +140,65 @@ inline MouseButton mouseButtonFromNativeCode(InputKeyCode code)
 #endif
 }
 
-// Native key codes fit in the low 16 bits; bits 30 and 31 tag new-format bindings.
-inline constexpr quint32 kKeyBindingFlag = 0x40000000u;
-inline constexpr quint32 kMouseBindingFlag = 0x80000000u;
-inline constexpr quint32 kMaxNativeKeyCode = 0xFFFFu;
-
-/**
- * Encodes a binding for profile .ini files. New writes are unambiguous; legacy
- * raw native codes stay readable through decodeBinding().
- */
-inline quint32 encodeBinding(const InputBinding &binding)
+inline InputKeyCode nativeCodeForMouseButton(MouseButton button)
 {
-	switch (binding.kind)
+#ifdef WIN32
+	switch (button)
 	{
-	case InputKind::Key:
-		return kKeyBindingFlag | binding.keyCode;
-	case InputKind::MouseButton:
-		return kMouseBindingFlag | static_cast<quint32>(binding.mouseButton);
+	case MouseButton::Left:
+		return VK_LBUTTON;
+	case MouseButton::Right:
+		return VK_RBUTTON;
+	case MouseButton::Middle:
+		return VK_MBUTTON;
 	default:
 		return 0;
 	}
+#elif defined(__linux__)
+	switch (button)
+	{
+	case MouseButton::Left:
+		return BTN_LEFT;
+	case MouseButton::Right:
+		return BTN_RIGHT;
+	case MouseButton::Middle:
+		return BTN_MIDDLE;
+	default:
+		return 0;
+	}
+#else
+	Q_UNUSED(button);
+	return 0;
+#endif
+}
+
+inline constexpr quint32 kMaxNativeKeyCode = 0xFFFFu;
+
+/**
+ * Profile .ini values stay raw native platform codes; mouse buttons save as
+ * their native mouse code (VK_LBUTTON / BTN_LEFT, etc.), so schema is unchanged.
+ */
+inline quint32 encodeBinding(const InputBinding &binding)
+{
+	if (!binding.isBound())
+		return 0;
+	if (binding.kind == InputKind::Key)
+		return binding.keyCode <= kMaxNativeKeyCode ? binding.keyCode : 0;
+	return nativeCodeForMouseButton(binding.mouseButton);
 }
 
 inline InputBinding decodeBinding(quint32 stored)
 {
-	if (stored == 0)
+	if (stored == 0 || stored > kMaxNativeKeyCode)
 		return {};
 
-	const bool keyFlag = (stored & kKeyBindingFlag) != 0;
-	const bool mouseFlag = (stored & kMouseBindingFlag) != 0;
-	if (keyFlag && mouseFlag)
-		return {};
-
-	if (keyFlag)
-	{
-		const quint32 keyCode = stored & ~kKeyBindingFlag;
-		return keyCode <= kMaxNativeKeyCode ? keyBinding(keyCode) : InputBinding{};
-	}
-
-	if (mouseFlag)
-	{
-		switch (static_cast<MouseButton>(stored & 0xFFu))
-		{
-		case MouseButton::Left:
-			return mouseBinding(MouseButton::Left);
-		case MouseButton::Right:
-			return mouseBinding(MouseButton::Right);
-		case MouseButton::Middle:
-			return mouseBinding(MouseButton::Middle);
-		default:
-			return {};
-		}
-	}
-
-	// Legacy profiles stored raw platform codes; map known mouse codes first.
-	// Linux legacy values 1/2/4 stay key codes: they are valid evdev keys and old
-	// Linux mouse capture wrote the same numbers, so mouse vs key is unrecoverable.
+	// Map native mouse codes before keys; platform mouse codes are distinct from
+	// keyboard codes on new writes. Old Linux Qt mouse values 1/2/4 stay keys:
+	// they are valid evdev keys, so the old ambiguous mouse capture is unrecoverable.
 	if (MouseButton button = mouseButtonFromNativeCode(stored); button != MouseButton::None)
 		return mouseBinding(button);
 
-	return stored <= kMaxNativeKeyCode ? keyBinding(stored) : InputBinding{};
+	return keyBinding(stored);
 }
 
 /**
