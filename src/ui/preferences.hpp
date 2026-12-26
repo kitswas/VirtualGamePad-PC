@@ -1,9 +1,11 @@
 #pragma once
 
 #include "../settings/settings_session.hpp"
+#include "keymapdiagram.hpp"
 
 #include <QString>
 #include <QWidget>
+#include <optional>
 
 QT_BEGIN_NAMESPACE
 namespace Ui
@@ -40,6 +42,10 @@ class Preferences : public QWidget
 	void change_key_inputs();
 	void change_thumbstick_inputs();
 	void change_trigger_inputs();
+	void setup_keymap_diagram();
+	void refresh_keymap_diagram();
+	void select_keymap_target(KeymapTarget target);
+	void focus_keymap_target(KeymapTarget target);
 	void setup_profile_management();
 	void refresh_profile_list();
 	void update_executor_notes();
@@ -47,4 +53,5 @@ class Preferences : public QWidget
 	Ui::Preferences *ui;
 	QString currentProfile;
 	SettingsSession m_session;
+	std::optional<KeymapTarget> m_selectedTarget;
 };

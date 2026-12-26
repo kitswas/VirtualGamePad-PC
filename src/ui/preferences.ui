@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>600</width>
-    <height>548</height>
+    <width>960</width>
+    <height>900</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -164,6 +164,16 @@
            </widget>
           </item>
          </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="KeymapDiagram" name="keymapDiagram" native="true">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+           <horstretch>0</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
         </widget>
        </item>
        <item>
@@ -1021,6 +1031,11 @@
    <class>ButtonInputBox</class>
    <extends>QWidget</extends>
    <header>../../../src/ui/buttoninputbox.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>KeymapDiagram</class>
+   <extends>QWidget</extends>
+   <header>../../../src/ui/keymapdiagram.hpp</header>
   </customwidget>
  </customwidgets>
  <resources/>

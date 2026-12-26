@@ -3,6 +3,7 @@
 #include "../settings/input_types.hpp"
 
 #include <QEvent>
+#include <QFocusEvent>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QMouseEvent>
@@ -26,6 +27,10 @@ class ButtonInputBox : public QLineEdit
 
 	/// @brief Sets the captured binding.
 	void setBinding(const InputBinding &binding);
+
+  signals:
+	void bindingChanged();
+	void focusReceived();
 
   protected:
 	bool event(QEvent *event) override;
@@ -64,6 +69,8 @@ class ButtonInputBox : public QLineEdit
 	void keyPressEvent(QKeyEvent *event) override;
 
 	void mousePressEvent(QMouseEvent *event) override;
+
+	void focusInEvent(QFocusEvent *event) override;
 
   private:
 	InputBinding m_binding;

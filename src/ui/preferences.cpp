@@ -24,23 +24,24 @@ struct ButtonWidgetEntry
 {
 	ButtonInputBox *Ui::Preferences::*widget;
 	GamepadButtons button;
+	QString label;
 };
 
 const std::array<ButtonWidgetEntry, KeymapProfile::kButtonCount> kButtonWidgets = {{
-	{&Ui::Preferences::menumap, GamepadButtons_Menu},
-	{&Ui::Preferences::viewmap, GamepadButtons_View},
-	{&Ui::Preferences::amap, GamepadButtons_A},
-	{&Ui::Preferences::bmap, GamepadButtons_B},
-	{&Ui::Preferences::xmap, GamepadButtons_X},
-	{&Ui::Preferences::ymap, GamepadButtons_Y},
-	{&Ui::Preferences::dupmap, GamepadButtons_DPadUp},
-	{&Ui::Preferences::ddownmap, GamepadButtons_DPadDown},
-	{&Ui::Preferences::dleftmap, GamepadButtons_DPadLeft},
-	{&Ui::Preferences::drightmap, GamepadButtons_DPadRight},
-	{&Ui::Preferences::Ltmap, GamepadButtons_LeftShoulder},
-	{&Ui::Preferences::Rtmap, GamepadButtons_RightShoulder},
-	{&Ui::Preferences::lthumbmap, GamepadButtons_LeftThumbstick},
-	{&Ui::Preferences::rthumbmap, GamepadButtons_RightThumbstick},
+	{&Ui::Preferences::menumap, GamepadButtons_Menu, QStringLiteral("Menu")},
+	{&Ui::Preferences::viewmap, GamepadButtons_View, QStringLiteral("View")},
+	{&Ui::Preferences::amap, GamepadButtons_A, QStringLiteral("A")},
+	{&Ui::Preferences::bmap, GamepadButtons_B, QStringLiteral("B")},
+	{&Ui::Preferences::xmap, GamepadButtons_X, QStringLiteral("X")},
+	{&Ui::Preferences::ymap, GamepadButtons_Y, QStringLiteral("Y")},
+	{&Ui::Preferences::dupmap, GamepadButtons_DPadUp, QStringLiteral("DP\u2191")},
+	{&Ui::Preferences::ddownmap, GamepadButtons_DPadDown, QStringLiteral("DP\u2193")},
+	{&Ui::Preferences::dleftmap, GamepadButtons_DPadLeft, QStringLiteral("DP\u2190")},
+	{&Ui::Preferences::drightmap, GamepadButtons_DPadRight, QStringLiteral("DP\u2192")},
+	{&Ui::Preferences::Ltmap, GamepadButtons_LeftShoulder, QStringLiteral("LS")},
+	{&Ui::Preferences::Rtmap, GamepadButtons_RightShoulder, QStringLiteral("RS")},
+	{&Ui::Preferences::lthumbmap, GamepadButtons_LeftThumbstick, QStringLiteral("L3")},
+	{&Ui::Preferences::rthumbmap, GamepadButtons_RightThumbstick, QStringLiteral("R3")},
 }};
 
 struct ThumbstickWidgetEntry
@@ -64,6 +65,65 @@ const std::array<ThumbstickWidgetEntry, KeymapProfile::kThumbstickCount> kThumbs
 	 &Ui::Preferences::rightThumbLeftMap,
 	 &Ui::Preferences::rightThumbRightMap},
 }};
+
+QString thumbstickDirectionLabel(Thumbstick thumbstick, ThumbstickDirection direction)
+{
+	QString label;
+	label.append(thumbstick == Thumbstick_Left ? QLatin1Char('L') : QLatin1Char('R'));
+	switch (direction)
+	{
+	case ThumbstickDirection::Up:
+		label.append(QChar(0x2191));
+		break;
+	case ThumbstickDirection::Down:
+		label.append(QChar(0x2193));
+		break;
+	case ThumbstickDirection::Left:
+		label.append(QChar(0x2190));
+		break;
+	case ThumbstickDirection::Right:
+		label.append(QChar(0x2192));
+		break;
+	}
+	return label;
+}
+
+ButtonInputBox *keymapFieldForTarget(Ui::Preferences *ui, KeymapTarget target)
+{
+	switch (target.kind)
+	{
+	case KeymapTarget::Kind::Button:
+		for (const auto &entry : kButtonWidgets)
+		{
+			if (entry.button == target.button)
+				return ui->*entry.widget;
+		}
+		break;
+	case KeymapTarget::Kind::ThumbstickDirection:
+	{
+		const std::size_t index = target.thumbstick == Thumbstick_Left ? 0 : 1;
+		if (index < kThumbstickWidgets.size())
+		{
+			const auto &widgets = kThumbstickWidgets[index];
+			switch (target.direction)
+			{
+			case ThumbstickDirection::Up:
+				return ui->*widgets.up;
+			case ThumbstickDirection::Down:
+				return ui->*widgets.down;
+			case ThumbstickDirection::Left:
+				return ui->*widgets.left;
+			case ThumbstickDirection::Right:
+				return ui->*widgets.right;
+			}
+		}
+		break;
+	}
+	case KeymapTarget::Kind::Trigger:
+		return target.trigger == Trigger::Left ? ui->leftTriggerButtonMap : ui->rightTriggerButtonMap;
+	}
+	return nullptr;
+}
 
 QString profileChangeMessage(ProfileChangeResult result, const QString &profileName, const QString &action)
 {
@@ -95,6 +155,7 @@ Preferences::Preferences(QWidget *parent)
 	qDebug() << "Initializing Preferences dialog";
 
 	ui->setupUi(this);
+	setup_keymap_diagram();
 	ui->pointerSlider->adjustSize();
 
 	connect(ui->buttonBox,
@@ -155,6 +216,110 @@ Preferences::Preferences(QWidget *parent)
 Preferences::~Preferences()
 {
 	delete ui;
+}
+
+void Preferences::setup_keymap_diagram()
+{
+	connect(ui->keymapDiagram, &KeymapDiagram::targetActivated, this, &Preferences::focus_keymap_target);
+
+	const auto connectField = [this](ButtonInputBox *field, KeymapTarget target)
+	{
+		connect(field, &ButtonInputBox::bindingChanged, this, &Preferences::refresh_keymap_diagram);
+		connect(field,
+				&ButtonInputBox::focusReceived,
+				this,
+				[this, target]
+				{
+					select_keymap_target(target);
+				});
+	};
+
+	for (const auto &entry : kButtonWidgets)
+		connectField(ui->*entry.widget, KeymapTarget::forButton(entry.button));
+
+	for (std::size_t i = 0; i < kThumbstickWidgets.size(); ++i)
+	{
+		const Thumbstick thumbstick = static_cast<Thumbstick>(i);
+		const auto &widgets = kThumbstickWidgets[i];
+		connectField(ui->*widgets.up, KeymapTarget::forThumbstick(thumbstick, ThumbstickDirection::Up));
+		connectField(ui->*widgets.down, KeymapTarget::forThumbstick(thumbstick, ThumbstickDirection::Down));
+		connectField(ui->*widgets.left, KeymapTarget::forThumbstick(thumbstick, ThumbstickDirection::Left));
+		connectField(ui->*widgets.right,
+					 KeymapTarget::forThumbstick(thumbstick, ThumbstickDirection::Right));
+	}
+
+	connectField(ui->leftTriggerButtonMap, KeymapTarget::forTrigger(Trigger::Left));
+	connectField(ui->rightTriggerButtonMap, KeymapTarget::forTrigger(Trigger::Right));
+}
+
+void Preferences::refresh_keymap_diagram()
+{
+	KeymapDiagramSnapshot snapshot;
+	snapshot.selected = m_selectedTarget;
+
+	const auto addItem = [&snapshot](ButtonInputBox *field, KeymapTarget target, const QString &label)
+	{
+		const InputBinding binding = field->binding();
+		if (!binding.isBound())
+			return;
+		snapshot.items.push_back({target, label, binding});
+	};
+
+	for (const auto &entry : kButtonWidgets)
+		addItem(ui->*entry.widget, KeymapTarget::forButton(entry.button), entry.label);
+
+	for (std::size_t i = 0; i < kThumbstickWidgets.size(); ++i)
+	{
+		const Thumbstick thumbstick = static_cast<Thumbstick>(i);
+		const auto &widgets = kThumbstickWidgets[i];
+		const auto addThumbstickItem = [&](ButtonInputBox *field, ThumbstickDirection direction)
+		{
+			addItem(field,
+					KeymapTarget::forThumbstick(thumbstick, direction),
+					thumbstickDirectionLabel(thumbstick, direction));
+		};
+		addThumbstickItem(ui->*widgets.up, ThumbstickDirection::Up);
+		addThumbstickItem(ui->*widgets.down, ThumbstickDirection::Down);
+		addThumbstickItem(ui->*widgets.left, ThumbstickDirection::Left);
+		addThumbstickItem(ui->*widgets.right, ThumbstickDirection::Right);
+	}
+
+	addItem(ui->leftTriggerButtonMap, KeymapTarget::forTrigger(Trigger::Left), QStringLiteral("LT"));
+	addItem(ui->rightTriggerButtonMap, KeymapTarget::forTrigger(Trigger::Right), QStringLiteral("RT"));
+
+	ui->keymapDiagram->setSnapshot(std::move(snapshot));
+}
+
+void Preferences::select_keymap_target(KeymapTarget target)
+{
+	m_selectedTarget = target;
+	refresh_keymap_diagram();
+}
+
+void Preferences::focus_keymap_target(KeymapTarget target)
+{
+	m_selectedTarget = target;
+
+	switch (target.kind)
+	{
+	case KeymapTarget::Kind::Button:
+		ui->keymapTabWidget->setCurrentWidget(ui->buttonsTab);
+		break;
+	case KeymapTarget::Kind::ThumbstickDirection:
+		ui->keymapTabWidget->setCurrentWidget(ui->thumbsticksTab);
+		break;
+	case KeymapTarget::Kind::Trigger:
+		ui->keymapTabWidget->setCurrentWidget(ui->triggersTab);
+		break;
+	}
+
+	refresh_keymap_diagram();
+
+	if (ButtonInputBox *field = keymapFieldForTarget(ui, target))
+	{
+		field->setFocus(Qt::OtherFocusReason);
+		field->selectAll();
+	}
 }
 
 void Preferences::setup_profile_management()
@@ -373,11 +538,13 @@ void Preferences::change_trigger_inputs()
  */
 void Preferences::load_keys()
 {
+	m_selectedTarget.reset();
 	const auto &profile = m_session.activeProfile();
 	for (const auto &entry : kButtonWidgets)
 		(ui->*entry.widget)->setBinding(profile.buttonBinding(entry.button));
 	load_thumbsticks();
 	load_triggers();
+	refresh_keymap_diagram();
 }
 
 void Preferences::show_help()

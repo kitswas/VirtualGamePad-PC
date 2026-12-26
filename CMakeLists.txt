@@ -101,6 +101,8 @@ set(PROJECT_SOURCES
     src/ui/badge.hpp
     src/ui/buttoninputbox.cpp
     src/ui/buttoninputbox.hpp
+    src/ui/keymapdiagram.cpp
+    src/ui/keymapdiagram.hpp
     src/ui/mainmenu.cpp
     src/ui/mainmenu.hpp
     src/ui/mainmenu.ui
