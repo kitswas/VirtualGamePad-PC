@@ -159,16 +159,6 @@
         </widget>
        </item>
        <item>
-        <widget class="GamepadDiagram" name="gamepadDiagram" native="true">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QTabWidget" name="keymapTabWidget">
          <property name="currentIndex">
           <number>0</number>
@@ -1023,11 +1013,6 @@
    <class>ButtonInputBox</class>
    <extends>QWidget</extends>
    <header>../../../src/ui/buttoninputbox.hpp</header>
-  </customwidget>
-  <customwidget>
-   <class>GamepadDiagram</class>
-   <extends>QWidget</extends>
-   <header>../../../src/ui/gamepaddiagram.hpp</header>
   </customwidget>
  </customwidgets>
  <resources/>

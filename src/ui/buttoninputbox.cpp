@@ -23,7 +23,6 @@ void ButtonInputBox::setBinding(const InputBinding &binding)
 	{
 		m_binding = binding;
 		updateDisplay();
-		emit bindingChanged();
 	}
 }
 
@@ -49,13 +48,8 @@ bool ButtonInputBox::event(QEvent *event)
 		// Check if click is in the clear button area
 		if (!text().isEmpty() && mouseEvent->pos().x() > width() - 20)
 		{
-			const bool hadBinding = m_binding.kind != InputKind::None || m_binding.keyUsage != 0 ||
-									m_binding.mouseButton != MouseButton::None ||
-									!m_binding.displayName.isEmpty();
 			clear();
 			m_binding = {};
-			if (hadBinding)
-				emit bindingChanged();
 			return true;
 		}
 	}
@@ -96,7 +90,6 @@ void ButtonInputBox::keyPressEvent(QKeyEvent *event)
 			 << "Key:" << displayName;
 
 	updateDisplay();
-	emit bindingChanged();
 }
 
 void ButtonInputBox::mousePressEvent(QMouseEvent *event)
@@ -112,15 +105,8 @@ void ButtonInputBox::mousePressEvent(QMouseEvent *event)
 		}
 		m_binding = binding;
 		updateDisplay();
-		emit bindingChanged();
 	}
 
 	// Always set focus when clicking on the field
 	setFocus();
-}
-
-void ButtonInputBox::focusInEvent(QFocusEvent *event)
-{
-	QLineEdit::focusInEvent(event);
-	emit focusReceived();
 }
