@@ -68,6 +68,8 @@ WinRTGamepadButtons winRtButton(GamepadButtons button)
 {
 	switch (button)
 	{
+	case GamepadButtons_None:
+		return WinRTGamepadButtons::None;
 	case GamepadButtons_Menu:
 		return WinRTGamepadButtons::Menu;
 	case GamepadButtons_View:
@@ -96,15 +98,16 @@ WinRTGamepadButtons winRtButton(GamepadButtons button)
 		return WinRTGamepadButtons::LeftThumbstick;
 	case GamepadButtons_RightThumbstick:
 		return WinRTGamepadButtons::RightThumbstick;
-	default:
-		return WinRTGamepadButtons::None;
 	}
+	return WinRTGamepadButtons::None;
 }
 #elif defined(__linux__)
 uint16_t linuxButtonCode(GamepadButtons button)
 {
 	switch (button)
 	{
+	case GamepadButtons_None:
+		return 0;
 	case GamepadButtons_Menu:
 		return BTN_START;
 	case GamepadButtons_View:
@@ -133,9 +136,8 @@ uint16_t linuxButtonCode(GamepadButtons button)
 		return BTN_THUMBL;
 	case GamepadButtons_RightThumbstick:
 		return BTN_THUMBR;
-	default:
-		return 0;
 	}
+	return 0;
 }
 #endif
 
@@ -230,26 +232,38 @@ KeyboardMouseExecutor::KeyboardMouseExecutor()
 	}
 }
 
+void KeyboardMouseExecutor::setMouseButton(MouseButton button, bool down)
+{
+	auto apply = [this, down](auto downMethod, auto upMethod)
+	{
+		if (down)
+			(m_mouseInjector.get()->*downMethod)();
+		else
+			(m_mouseInjector.get()->*upMethod)();
+	};
+	switch (button)
+	{
+	case MouseButton::Left:
+		apply(&MouseInjector::leftDown, &MouseInjector::leftUp);
+		break;
+	case MouseButton::Right:
+		apply(&MouseInjector::rightDown, &MouseInjector::rightUp);
+		break;
+	case MouseButton::Middle:
+		apply(&MouseInjector::middleDown, &MouseInjector::middleUp);
+		break;
+	default:
+		qWarning() << "Unknown mouse button" << (down ? "pressed" : "released");
+		break;
+	}
+}
+
 void KeyboardMouseExecutor::handleButtonDown(const InputBinding &binding)
 {
 	switch (binding.kind)
 	{
 	case InputKind::MouseButton:
-		switch (binding.mouseButton)
-		{
-		case MouseButton::Left:
-			m_mouseInjector->leftDown();
-			break;
-		case MouseButton::Right:
-			m_mouseInjector->rightDown();
-			break;
-		case MouseButton::Middle:
-			m_mouseInjector->middleDown();
-			break;
-		default:
-			qWarning() << "Unknown mouse button pressed";
-			break;
-		}
+		setMouseButton(binding.mouseButton, true);
 		break;
 	case InputKind::Key:
 		m_keyboardInjector->keyDown(binding.keyCode);
@@ -264,21 +278,7 @@ void KeyboardMouseExecutor::handleButtonUp(const InputBinding &binding)
 	switch (binding.kind)
 	{
 	case InputKind::MouseButton:
-		switch (binding.mouseButton)
-		{
-		case MouseButton::Left:
-			m_mouseInjector->leftUp();
-			break;
-		case MouseButton::Right:
-			m_mouseInjector->rightUp();
-			break;
-		case MouseButton::Middle:
-			m_mouseInjector->middleUp();
-			break;
-		default:
-			qWarning() << "Unknown mouse button released";
-			break;
-		}
+		setMouseButton(binding.mouseButton, false);
 		break;
 	case InputKind::Key:
 		m_keyboardInjector->keyUp(binding.keyCode);
