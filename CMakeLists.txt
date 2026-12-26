@@ -84,6 +84,8 @@ set(PROJECT_SOURCES
     src/networking/server.hpp
     src/networking/server.ui
     src/settings/settings.hpp
+    src/settings/settings_session.cpp
+    src/settings/settings_session.hpp
     src/settings/settings_singleton.cpp
     src/settings/settings_singleton.hpp
     src/settings/keymap_profile.hpp

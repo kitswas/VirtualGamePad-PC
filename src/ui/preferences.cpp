@@ -1,7 +1,6 @@
 #include "preferences.hpp"
 
 #include "../settings/input_types.hpp"
-#include "../settings/settings.hpp"
 #include "../settings/settings_singleton.hpp"
 #include "buttoninputbox.hpp"
 #include "ui_preferences.h"
@@ -18,12 +17,13 @@
 #include <unistd.h>
 #endif
 
-Preferences::Preferences(QWidget *parent) : QWidget(parent), ui(new Ui::Preferences)
+Preferences::Preferences(QWidget *parent)
+	: QWidget(parent), ui(new Ui::Preferences), m_session(SettingsSingleton::instance().settingsFilePath(),
+														  SettingsSingleton::instance().profilesDir())
 {
 	qDebug() << "Initializing Preferences dialog";
 
 	ui->setupUi(this);
-	setupKeymapTabs();
 	ui->pointerSlider->adjustSize();
 
 	connect(ui->buttonBox,
@@ -31,15 +31,7 @@ Preferences::Preferences(QWidget *parent) : QWidget(parent), ui(new Ui::Preferen
 			this,
 			[this]
 			{
-				load_keys();
 				emit navigateBack();
-				this->deleteLater();
-			});
-	connect(ui->buttonBox,
-			&QDialogButtonBox::accepted,
-			this,
-			[this]
-			{
 				this->deleteLater();
 			});
 	connect(ui->buttonBox, &QDialogButtonBox::helpRequested, this, &Preferences::show_help);
@@ -49,12 +41,11 @@ Preferences::Preferences(QWidget *parent) : QWidget(parent), ui(new Ui::Preferen
 			&Preferences::restore_defaults);
 
 	ui->buttonBox->setCenterButtons(true);
-	ui->pointerSlider->setValue(SettingsSingleton::instance().mouseSensitivity() / 100);
+	ui->pointerSlider->setValue(m_session.mouseSensitivitySlider());
 	ui->executorNotesLabel->setOpenExternalLinks(true);
 
 	setup_profile_management();
 
-	// Load preferences into UI
 	load_port();
 	load_executor_type();
 
@@ -65,38 +56,29 @@ Preferences::Preferences(QWidget *parent) : QWidget(parent), ui(new Ui::Preferen
 			this,
 			&Preferences::executor_type_changed);
 
-	// No immediate save connections - only save when OK is clicked
-	disconnect(ui->buttonBox, &QDialogButtonBox::accepted, nullptr, nullptr);
-	connect(ui->buttonBox,
-			&QDialogButtonBox::accepted,
-			this,
-			[this]
+	connect(
+		ui->buttonBox,
+		&QDialogButtonBox::accepted,
+		this,
+		[this]
+		{
+			change_key_inputs();
+			m_session.setMouseSensitivitySlider(ui->pointerSlider->value());
+			m_session.setPort(static_cast<quint16>(ui->portSpinBox->value()));
+			m_session.setExecutorType(ui->gamepadExecutorRadio->isChecked()
+										  ? ExecutorType::GamepadExecutor
+										  : ExecutorType::KeyboardMouseExecutor);
+
+			if (!m_session.commit())
 			{
-				auto &settings = SettingsSingleton::instance();
+				QMessageBox::warning(this, "Error", "Failed to save settings. Check the log for details.");
+				return;
+			}
 
-				// Save mouse sensitivity
-				settings.setMouseSensitivity(ui->pointerSlider->value() * 100);
-
-				// Save port number now
-				settings.setPort(static_cast<quint16>(ui->portSpinBox->value()));
-
-				// Save executor type
-				ExecutorType executorType = ui->gamepadExecutorRadio->isChecked()
-												? ExecutorType::GamepadExecutor
-												: ExecutorType::KeyboardMouseExecutor;
-				settings.setExecutorType(executorType);
-
-				// Update key mapping in the active profile
-				change_key_inputs();
-
-				// Update and save the active profile
-				currentProfile = ui->profileComboBox->currentText();
-				settings.setActiveProfileName(currentProfile);
-				settings.saveActiveProfile();
-
-				emit navigateBack();
-				this->deleteLater();
-			});
+			SettingsSingleton::instance().apply(m_session);
+			emit navigateBack();
+			this->deleteLater();
+		});
 }
 
 Preferences::~Preferences()
@@ -104,15 +86,8 @@ Preferences::~Preferences()
 	delete ui;
 }
 
-void Preferences::setupKeymapTabs()
-{
-	// This function can be used to connect signals/slots for the new tab structure if needed.
-}
-
 void Preferences::setup_profile_management()
 {
-	auto const &settings = SettingsSingleton::instance();
-
 	// Connect buttons
 	connect(ui->newProfileButton, &QPushButton::clicked, this, &Preferences::new_profile);
 	connect(ui->deleteProfileButton, &QPushButton::clicked, this, &Preferences::delete_profile);
@@ -125,9 +100,9 @@ void Preferences::setup_profile_management()
 	refresh_profile_list();
 
 	// Set active profile
-	currentProfile = settings.activeProfileName();
-	int currentProfileIndex =
-		ui->profileComboBox->findText(currentProfile.isEmpty() ? "Default" : currentProfile);
+	currentProfile = m_session.activeProfileName();
+	int currentProfileIndex = ui->profileComboBox->findText(
+		currentProfile.isEmpty() ? SettingsSession::DEFAULT_PROFILE_NAME : currentProfile);
 	if (currentProfileIndex >= 0)
 	{
 		ui->profileComboBox->setCurrentIndex(currentProfileIndex);
@@ -142,7 +117,7 @@ void Preferences::refresh_profile_list()
 	ui->profileComboBox->blockSignals(true);
 	ui->profileComboBox->clear();
 
-	QStringList profiles = SettingsSingleton::instance().listAvailableProfiles();
+	QStringList profiles = m_session.availableProfiles();
 	ui->profileComboBox->addItems(profiles);
 
 	ui->profileComboBox->blockSignals(false);
@@ -153,43 +128,35 @@ void Preferences::new_profile()
 	bool ok;
 	QString profileName =
 		QInputDialog::getText(this, "New Profile", "Enter profile name:", QLineEdit::Normal, "", &ok);
-	auto &settings = SettingsSingleton::instance();
+	if (!ok || profileName.isEmpty())
+		return;
 
-	if (ok && !profileName.isEmpty())
+	qInfo() << "Creating new profile:" << profileName;
+
+	// Ensure current UI values are captured by the draft profile.
+	change_key_inputs();
+
+	switch (m_session.createProfile(profileName))
 	{
-		qInfo() << "Creating new profile:" << profileName;
-
-		// Check if profile already exists
-		if (settings.profileExists(profileName))
-		{
-			qWarning() << "Profile creation failed - profile already exists:" << profileName;
-			QMessageBox::warning(
-				this,
-				"Profile Exists",
-				"A profile with this name already exists. Please choose a different name.");
-			return;
-		}
-
-		// Ensure current UI values are applied to the active profile
-		change_key_inputs();
-
-		// Save current settings as new profile
-		if (settings.createProfile(profileName))
-		{
-			qInfo() << "Profile created successfully:" << profileName;
-			refresh_profile_list();
-			ui->profileComboBox->setCurrentText(profileName);
-			currentProfile = profileName;
-
-			QMessageBox::information(this,
-									 "Profile Created",
-									 "Profile '" + profileName + "' created successfully");
-		}
-		else
-		{
-			qCritical() << "Failed to create profile:" << profileName;
-			QMessageBox::warning(this, "Error", "Failed to create profile '" + profileName + "'");
-		}
+	case ProfileChangeResult::Ok:
+		qInfo() << "Profile created in draft:" << profileName;
+		refresh_profile_list();
+		ui->profileComboBox->setCurrentText(profileName);
+		currentProfile = profileName;
+		QMessageBox::information(this,
+								 "Profile Created",
+								 "Profile '" + profileName + "' created. Press OK to save.");
+		break;
+	case ProfileChangeResult::AlreadyExists:
+		qWarning() << "Profile creation failed - profile already exists:" << profileName;
+		QMessageBox::warning(this,
+							 "Profile Exists",
+							 "A profile with this name already exists. Please choose a different name.");
+		break;
+	default:
+		qCritical() << "Failed to create profile:" << profileName;
+		QMessageBox::warning(this, "Error", "Failed to create profile '" + profileName + "'");
+		break;
 	}
 }
 
@@ -199,20 +166,7 @@ void Preferences::delete_profile()
 	qInfo() << "Attempting to delete profile:" << profileName;
 
 	if (profileName.isEmpty())
-	{
 		return;
-	}
-
-	auto &settings = SettingsSingleton::instance();
-
-	// Don't delete active profile
-	if (profileName == settings.activeProfileName())
-	{
-		QMessageBox::warning(this,
-							 "Cannot Delete",
-							 "Cannot delete the active profile. Switch to another profile first.");
-		return;
-	}
 
 	// Confirm deletion
 	QMessageBox::StandardButton reply;
@@ -220,22 +174,34 @@ void Preferences::delete_profile()
 								  "Delete Profile",
 								  "Are you sure you want to delete profile '" + profileName + "'?",
 								  QMessageBox::Yes | QMessageBox::No);
+	if (reply != QMessageBox::Yes)
+		return;
 
-	if (reply == QMessageBox::Yes)
+	switch (m_session.deleteProfile(profileName))
 	{
-		if (settings.deleteProfile(profileName))
-		{
-			qInfo() << "Profile deleted successfully:" << profileName;
-			refresh_profile_list();
-			QMessageBox::information(this,
-									 "Profile Deleted",
-									 "Profile '" + profileName + "' deleted successfully");
-		}
-		else
-		{
-			qCritical() << "Failed to delete profile:" << profileName;
-			QMessageBox::warning(this, "Error", "Failed to delete profile '" + profileName + "'");
-		}
+	case ProfileChangeResult::Ok:
+		qInfo() << "Profile marked for deletion:" << profileName;
+		refresh_profile_list();
+		ui->profileComboBox->blockSignals(true);
+		ui->profileComboBox->setCurrentText(m_session.activeProfileName());
+		currentProfile = m_session.activeProfileName();
+		ui->profileComboBox->blockSignals(false);
+		QMessageBox::information(this,
+								 "Profile Deleted",
+								 "Profile '" + profileName + "' deleted. Press OK to save.");
+		break;
+	case ProfileChangeResult::ActiveProfile:
+		QMessageBox::warning(this,
+							 "Cannot Delete",
+							 "Cannot delete the active profile. Switch to another profile first.");
+		break;
+	case ProfileChangeResult::NotFound:
+		QMessageBox::warning(this, "Error", "Failed to delete profile '" + profileName + "'");
+		break;
+	default:
+		qCritical() << "Failed to delete profile:" << profileName;
+		QMessageBox::warning(this, "Error", "Failed to delete profile '" + profileName + "'");
+		break;
 	}
 }
 
@@ -246,29 +212,23 @@ void Preferences::profile_selection_changed(const QString &profileName)
 
 	qDebug() << "Profile selection changed to:" << profileName;
 
-	auto &settings = SettingsSingleton::instance();
-
-	// Discard any changes to the current profile (don't save)
-	// Just load the new profile directly
-
-	// Load the selected profile using SettingsSingleton
-	if (settings.loadProfile(profileName))
+	switch (m_session.switchProfile(profileName))
 	{
-		qInfo() << "Profile loaded successfully:" << profileName;
+	case ProfileChangeResult::Ok:
+		qInfo() << "Profile loaded into draft:" << profileName;
 		currentProfile = profileName;
-		// Update UI from the loaded profile's keymaps
 		load_keys();
-	}
-	else
-	{
+		break;
+	default:
 		qCritical() << "Failed to load profile:" << profileName;
 		QMessageBox::warning(this, "Error", "Failed to load profile '" + profileName + "'");
+		break;
 	}
 }
 
 void Preferences::load_thumbsticks()
 {
-	auto const &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto const &profile = m_session.activeProfile();
 	// Left thumbstick
 	const auto &left = profile.thumbstickInput(Thumbstick_Left);
 	ui->leftThumbMouseMove->setChecked(left.is_mouse_move);
@@ -288,7 +248,7 @@ void Preferences::load_thumbsticks()
 
 void Preferences::load_triggers()
 {
-	auto const &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto const &profile = m_session.activeProfile();
 
 	// Left trigger
 	const auto &leftTrigger = profile.triggerInput(Trigger::Left);
@@ -304,7 +264,7 @@ void Preferences::load_triggers()
 
 void Preferences::change_key_inputs()
 {
-	auto &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto &profile = m_session.activeProfile();
 	auto getBox = [&](ButtonInputBox const *box, GamepadButtons btn)
 	{
 		profile.setButtonBinding(btn, box->binding());
@@ -329,7 +289,7 @@ void Preferences::change_key_inputs()
 
 void Preferences::change_thumbstick_inputs()
 {
-	auto &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto &profile = m_session.activeProfile();
 	// Left thumbstick
 	ThumbstickInput left;
 	left.is_mouse_move = ui->leftThumbMouseMove->isChecked();
@@ -351,7 +311,7 @@ void Preferences::change_thumbstick_inputs()
 
 void Preferences::change_trigger_inputs()
 {
-	auto &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto &profile = m_session.activeProfile();
 
 	// Left trigger
 	TriggerInput leftTrigger;
@@ -374,7 +334,7 @@ void Preferences::change_trigger_inputs()
  */
 void Preferences::load_keys()
 {
-	auto const &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto const &profile = m_session.activeProfile();
 	auto setBox = [&](ButtonInputBox *box, GamepadButtons btn)
 	{
 		box->setBinding(profile.buttonBinding(btn));
@@ -397,11 +357,6 @@ void Preferences::load_keys()
 	load_triggers();
 }
 
-void Preferences::change_mouse_sensitivity(int value)
-{
-	SettingsSingleton::instance().setMouseSensitivity(value);
-}
-
 void Preferences::show_help()
 {
 	QString helpText = tr(R"(
@@ -415,8 +370,8 @@ You can switch between different keymaps for different games using Profiles.
 You can share profiles with others (same OS only) by copying the files in the Profiles directory at:  
 [`%2`](file:///%2)
 )")
-						   .arg(SettingsSingleton::instance().qsettings()->fileName())
-						   .arg(SettingsSingleton::instance().getProfilesDir());
+						   .arg(m_session.settingsFilePath())
+						   .arg(m_session.profilesDir());
 
 	QMessageBox helpBox(this);
 	helpBox.setWindowTitle("Preferences Help");
@@ -430,13 +385,7 @@ You can share profiles with others (same OS only) by copying the files in the Pr
 
 void Preferences::load_port()
 {
-	int port = SettingsSingleton::instance().port();
-	ui->portSpinBox->setValue(port);
-}
-
-void Preferences::change_port(int value)
-{
-	SettingsSingleton::instance().setPort(static_cast<quint16>(value));
+	ui->portSpinBox->setValue(m_session.port());
 }
 
 void Preferences::restore_defaults()
@@ -451,24 +400,11 @@ void Preferences::restore_defaults()
 	if (reply != QMessageBox::Yes)
 		return;
 
-	// Delegate to SettingsSingleton to reset the settings
-	auto &settings = SettingsSingleton::instance();
-	settings.resetToDefaults();
+	m_session.restoreDefaults();
 
-	// Update UI to reflect the default values
-	ui->pointerSlider->setValue(SettingsSingleton::DEFAULT_MOUSE_SENSITIVITY);
-	ui->portSpinBox->setValue(SettingsSingleton::DEFAULT_PORT_NUMBER);
-	if (SettingsSingleton::DEFAULT_EXECUTOR_TYPE == ExecutorType::GamepadExecutor)
-	{
-		ui->gamepadExecutorRadio->setChecked(true);
-	}
-	else
-	{
-		ui->keyboardMouseExecutorRadio->setChecked(true);
-	}
-
-	// Refresh UI to show the default values
+	// Refresh UI from the draft defaults
 	load_keys();
+	ui->pointerSlider->setValue(m_session.mouseSensitivitySlider());
 	load_port();
 	load_executor_type();
 
@@ -480,7 +416,7 @@ void Preferences::restore_defaults()
 
 void Preferences::load_executor_type()
 {
-	ExecutorType executorType = SettingsSingleton::instance().executorType();
+	ExecutorType executorType = m_session.executorType();
 
 	if (executorType == ExecutorType::GamepadExecutor)
 	{

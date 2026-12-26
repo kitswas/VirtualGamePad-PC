@@ -20,4 +20,5 @@ namespace setting_keys
 const QString mouse_sensitivity = "mouse_setting/mouse_sensitivity";
 const QString executor_type = "server/executor_type";
 const QString server_port = "server/port";
+const QString profiles_active = "profiles/active";
 } // namespace setting_keys
