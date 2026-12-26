@@ -5,6 +5,7 @@
 #include <QPointF>
 #include <QSize>
 #include <QString>
+#include <QSvgRenderer>
 #include <QWidget>
 #include <QtGlobal>
 #include <optional>
@@ -96,6 +97,8 @@ class GamepadDiagram : public QWidget
   private:
 	int cellIndexAt(const QPointF &position) const;
 
+	QSvgRenderer m_lightRenderer;
+	QSvgRenderer m_nightRenderer;
 	std::optional<KeymapTarget> m_selected;
 	std::vector<QString> m_labels;
 };

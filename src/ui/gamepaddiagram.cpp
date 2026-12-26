@@ -7,10 +7,9 @@
 #include <QMouseEvent>
 #include <QPaintEvent>
 #include <QPainter>
-#include <QPainterPath>
 #include <QPalette>
 #include <QPen>
-#include <QRectF>
+#include <QSizeF>
 #include <QSizePolicy>
 #include <QStringView>
 #include <QToolTip>
@@ -23,18 +22,18 @@
 namespace
 {
 constexpr double kPaddingPx = 8.0;
-constexpr double kPreferredScalePx = 24.0;
-constexpr double kCanvasWidthU = 24.0;
-constexpr double kCanvasHeightU = 8.6;
-constexpr int kMinLegendFontPx = 7;
-constexpr int kMaxLegendFontPx = 9;
-constexpr int kMinLabelFontPx = 7;
-constexpr int kMaxLabelFontPx = 12;
+constexpr double kPreferredWidthPx = 640.0;
+constexpr double kReferenceScale = 0.32;
+constexpr double kPillHeightU = 68.0;
+constexpr double kStickOuterRadiusU = 200.0;
+constexpr double kStickKnobRadiusU = 84.0;
+const QRectF kCanvas(-40.0, -20.0, 2160.0, 900.0);
 
-enum class CellShape
+enum class ControlShape
 {
-	RoundedRect,
-	Ellipse
+	Pill,
+	Circle,
+	Stick
 };
 
 struct CellGeometry
@@ -42,61 +41,85 @@ struct CellGeometry
 	KeymapTarget target;
 	QStringView legend;
 	QStringView accessibleName;
-	QRectF rect;
-	CellShape shape = CellShape::RoundedRect;
+	QPointF chipAnchor;
+	double maxChipWidthU = 0.0;
+	bool fixedPill = false;
+	ControlShape controlShape = ControlShape::Circle;
+	QPointF controlCenter;
+	double controlRadius = 0.0;
 };
 
-// All positions are in gamepad units on a fixed 24.0u x 8.6u canvas.
+// Positions are in the SVG canvas coordinates (matching the viewBox of
+// res/diagrams/gamepad_{light,night}.svg). Triggers and shoulders are pills;
+// every other target has a label chip anchored next to its artwork.
 // clang-format off
 const std::array<CellGeometry, 24> kCells = {{
-	{KeymapTarget::forTrigger(Trigger::Left), QStringView(u"LT"), QStringView(u"Left Trigger"), QRectF(1.20, 0.10, 2.60, 1.00), CellShape::RoundedRect},
-	{KeymapTarget::forTrigger(Trigger::Right), QStringView(u"RT"), QStringView(u"Right Trigger"), QRectF(20.20, 0.10, 2.60, 1.00), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_LeftShoulder), QStringView(u"LB"), QStringView(u"Left Shoulder"), QRectF(1.20, 1.20, 2.60, 1.00), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_RightShoulder), QStringView(u"RB"), QStringView(u"Right Shoulder"), QRectF(20.20, 1.20, 2.60, 1.00), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_View), QStringView(u"View"), QStringView(u"View"), QRectF(9.00, 1.20, 2.60, 1.00), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_Menu), QStringView(u"Menu"), QStringView(u"Menu"), QRectF(12.40, 1.20, 2.60, 1.00), CellShape::RoundedRect},
+	{KeymapTarget::forTrigger(Trigger::Left), QStringView(u"LT"), QStringView(u"Left Trigger"), QPointF(752.0, 46.0), 300.0, true, ControlShape::Pill, QPointF(), 0.0},
+	{KeymapTarget::forTrigger(Trigger::Right), QStringView(u"RT"), QStringView(u"Right Trigger"), QPointF(1181.0, 46.0), 300.0, true, ControlShape::Pill, QPointF(), 0.0},
+	{KeymapTarget::forButton(GamepadButtons_LeftShoulder), QStringView(u"LB"), QStringView(u"Left Shoulder"), QPointF(752.0, 126.0), 300.0, true, ControlShape::Pill, QPointF(), 0.0},
+	{KeymapTarget::forButton(GamepadButtons_RightShoulder), QStringView(u"RB"), QStringView(u"Right Shoulder"), QPointF(1181.0, 126.0), 300.0, true, ControlShape::Pill, QPointF(), 0.0},
 
-	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Up), QStringView(u"L\u2191"), QStringView(u"Left Stick Up"), QRectF(2.655, 2.60, 1.65, 1.02), CellShape::RoundedRect},
-	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Down), QStringView(u"L\u2193"), QStringView(u"Left Stick Down"), QRectF(2.655, 5.48, 1.65, 1.02), CellShape::RoundedRect},
-	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Left), QStringView(u"L\u2190"), QStringView(u"Left Stick Left"), QRectF(0.97, 3.99, 1.58, 1.12), CellShape::RoundedRect},
-	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Right), QStringView(u"L\u2192"), QStringView(u"Left Stick Right"), QRectF(4.41, 3.99, 1.58, 1.12), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_LeftThumbstick), QStringView(u"L3"), QStringView(u"Left Stick Click"), QRectF(2.63, 3.70, 1.70, 1.70), CellShape::Ellipse},
+	{KeymapTarget::forButton(GamepadButtons_View), QStringView(), QStringView(u"View"), QPointF(752.0, 415.0), 210.0, false, ControlShape::Circle, QPointF(751.0, 315.0), 61.0},
+	{KeymapTarget::forButton(GamepadButtons_Menu), QStringView(), QStringView(u"Menu"), QPointF(1181.0, 415.0), 210.0, false, ControlShape::Circle, QPointF(1181.0, 316.0), 61.0},
 
-	{KeymapTarget::forButton(GamepadButtons_DPadUp), QStringView(u"D\u2191"), QStringView(u"D-Pad Up"), QRectF(8.02, 4.595, 1.80, 1.10), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_DPadDown), QStringView(u"D\u2193"), QStringView(u"D-Pad Down"), QRectF(8.02, 7.005, 1.80, 1.10), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_DPadLeft), QStringView(u"D\u2190"), QStringView(u"D-Pad Left"), QRectF(6.19, 5.775, 1.75, 1.15), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_DPadRight), QStringView(u"D\u2192"), QStringView(u"D-Pad Right"), QRectF(9.90, 5.775, 1.75, 1.15), CellShape::RoundedRect},
+	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Up), QStringView(u"\u2191"), QStringView(u"Left Stick Up"), QPointF(235.0, 105.0), 180.0, false, ControlShape::Stick, QPointF(235.0, 232.0), kStickOuterRadiusU},
+	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Down), QStringView(u"\u2193"), QStringView(u"Left Stick Down"), QPointF(235.0, 364.0), 180.0, false, ControlShape::Stick, QPointF(235.0, 232.0), kStickOuterRadiusU},
+	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Left), QStringView(u"\u2190"), QStringView(u"Left Stick Left"), QPointF(105.0, 234.0), 160.0, false, ControlShape::Stick, QPointF(235.0, 232.0), kStickOuterRadiusU},
+	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Right), QStringView(u"\u2192"), QStringView(u"Left Stick Right"), QPointF(366.0, 234.0), 160.0, false, ControlShape::Stick, QPointF(235.0, 232.0), kStickOuterRadiusU},
+	{KeymapTarget::forButton(GamepadButtons_LeftThumbstick), QStringView(u"L3"), QStringView(u"Left Stick Click"), QPointF(235.0, 492.0), 220.0, false, ControlShape::Circle, QPointF(235.0, 232.0), kStickKnobRadiusU},
 
-	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Up), QStringView(u"R\u2191"), QStringView(u"Right Stick Up"), QRectF(13.485, 4.30, 1.65, 1.02), CellShape::RoundedRect},
-	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Down), QStringView(u"R\u2193"), QStringView(u"Right Stick Down"), QRectF(13.485, 7.18, 1.65, 1.02), CellShape::RoundedRect},
-	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Left), QStringView(u"R\u2190"), QStringView(u"Right Stick Left"), QRectF(11.80, 5.69, 1.58, 1.12), CellShape::RoundedRect},
-	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Right), QStringView(u"R\u2192"), QStringView(u"Right Stick Right"), QRectF(15.24, 5.69, 1.58, 1.12), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_RightThumbstick), QStringView(u"R3"), QStringView(u"Right Stick Click"), QRectF(13.46, 5.40, 1.70, 1.70), CellShape::Ellipse},
+	{KeymapTarget::forButton(GamepadButtons_DPadUp), QStringView(), QStringView(u"D-Pad Up"), QPointF(655.0, 505.0), 210.0, false, ControlShape::Circle, QPointF(506.0, 537.0), 79.0},
+	{KeymapTarget::forButton(GamepadButtons_DPadDown), QStringView(), QStringView(u"D-Pad Down"), QPointF(695.0, 765.0), 210.0, false, ControlShape::Circle, QPointF(503.0, 744.0), 80.0},
+	{KeymapTarget::forButton(GamepadButtons_DPadLeft), QStringView(), QStringView(u"D-Pad Left"), QPointF(220.0, 645.0), 200.0, false, ControlShape::Circle, QPointF(402.0, 643.0), 80.0},
+	{KeymapTarget::forButton(GamepadButtons_DPadRight), QStringView(), QStringView(u"D-Pad Right"), QPointF(800.0, 640.0), 210.0, false, ControlShape::Circle, QPointF(608.0, 640.0), 79.0},
 
-	{KeymapTarget::forButton(GamepadButtons_Y), QStringView(u"Y"), QStringView(u"Y Button"), QRectF(19.20, 2.915, 2.15, 1.15), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_X), QStringView(u"X"), QStringView(u"X Button"), QRectF(16.97, 4.145, 2.15, 1.15), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_B), QStringView(u"B"), QStringView(u"B Button"), QRectF(21.43, 4.145, 2.15, 1.15), CellShape::RoundedRect},
-	{KeymapTarget::forButton(GamepadButtons_A), QStringView(u"A"), QStringView(u"A Button"), QRectF(19.20, 5.375, 2.15, 1.15), CellShape::RoundedRect},
+	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Up), QStringView(u"\u2191"), QStringView(u"Right Stick Up"), QPointF(1483.0, 496.0), 180.0, false, ControlShape::Stick, QPointF(1483.0, 629.0), kStickOuterRadiusU},
+	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Down), QStringView(u"\u2193"), QStringView(u"Right Stick Down"), QPointF(1483.0, 760.0), 180.0, false, ControlShape::Stick, QPointF(1483.0, 629.0), kStickOuterRadiusU},
+	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Left), QStringView(u"\u2190"), QStringView(u"Right Stick Left"), QPointF(1350.0, 630.0), 160.0, false, ControlShape::Stick, QPointF(1483.0, 629.0), kStickOuterRadiusU},
+	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Right), QStringView(u"\u2192"), QStringView(u"Right Stick Right"), QPointF(1616.0, 630.0), 160.0, false, ControlShape::Stick, QPointF(1483.0, 629.0), kStickOuterRadiusU},
+	{KeymapTarget::forButton(GamepadButtons_RightThumbstick), QStringView(u"R3"), QStringView(u"Right Stick Click"), QPointF(1170.0, 630.0), 220.0, false, ControlShape::Circle, QPointF(1483.0, 629.0), kStickKnobRadiusU},
+
+	{KeymapTarget::forButton(GamepadButtons_Y), QStringView(), QStringView(u"Y Button"), QPointF(1510.0, 112.0), 220.0, false, ControlShape::Circle, QPointF(1714.0, 120.0), 79.0},
+	{KeymapTarget::forButton(GamepadButtons_X), QStringView(), QStringView(u"X Button"), QPointF(1415.0, 222.0), 220.0, false, ControlShape::Circle, QPointF(1610.0, 223.0), 79.0},
+	{KeymapTarget::forButton(GamepadButtons_B), QStringView(), QStringView(u"B Button"), QPointF(2000.0, 219.0), 210.0, false, ControlShape::Circle, QPointF(1817.0, 219.0), 79.0},
+	{KeymapTarget::forButton(GamepadButtons_A), QStringView(), QStringView(u"A Button"), QPointF(1760.0, 448.0), 220.0, false, ControlShape::Circle, QPointF(1712.0, 325.0), 79.0},
 }};
 // clang-format on
 
 struct CanvasTransform
 {
-	double scale = 1.0;
+	double scale = 0.0;
 	double originX = 0.0;
 	double originY = 0.0;
 };
 
 CanvasTransform canvasTransform(const QSize &size)
 {
-	const double usableWidth = std::max(1.0, static_cast<double>(size.width()) - 2.0 * kPaddingPx);
-	const double usableHeight = std::max(1.0, static_cast<double>(size.height()) - 2.0 * kPaddingPx);
-	const double scale = std::min(usableWidth / kCanvasWidthU, usableHeight / kCanvasHeightU);
+	const double usableWidth = std::max(0.0, static_cast<double>(size.width()) - 2.0 * kPaddingPx);
+	const double usableHeight = std::max(0.0, static_cast<double>(size.height()) - 2.0 * kPaddingPx);
+	const double scale = std::min(usableWidth / kCanvas.width(), usableHeight / kCanvas.height());
 	CanvasTransform transform;
 	transform.scale = scale;
-	transform.originX = (static_cast<double>(size.width()) - kCanvasWidthU * scale) / 2.0;
-	transform.originY = (static_cast<double>(size.height()) - kCanvasHeightU * scale) / 2.0;
+	transform.originX = (static_cast<double>(size.width()) - kCanvas.width() * scale) / 2.0;
+	transform.originY = (static_cast<double>(size.height()) - kCanvas.height() * scale) / 2.0;
 	return transform;
+}
+
+QPointF mapPoint(const CanvasTransform &transform, const QPointF &point)
+{
+	return QPointF(transform.originX + (point.x() - kCanvas.left()) * transform.scale,
+				   transform.originY + (point.y() - kCanvas.top()) * transform.scale);
+}
+
+QRectF mapRect(const CanvasTransform &transform, const QPointF &center, double width, double height)
+{
+	const QPointF mapped = mapPoint(transform, center);
+	const double scaledWidth = width * transform.scale;
+	const double scaledHeight = height * transform.scale;
+	return QRectF(mapped.x() - scaledWidth / 2.0,
+				  mapped.y() - scaledHeight / 2.0,
+				  scaledWidth,
+				  scaledHeight);
 }
 
 QColor mixColor(const QColor &from, const QColor &to, qreal amount)
@@ -108,45 +131,166 @@ QColor mixColor(const QColor &from, const QColor &to, qreal amount)
 							from.alphaF() + (to.alphaF() - from.alphaF()) * t);
 }
 
-struct FittedLabel
+struct ChipLayout
 {
-	QFont font;
-	QString text;
+	QRectF rect;
+	QString legend;
+	QString label;
+	bool bound = false;
 };
 
-FittedLabel fitCellLabel(const QString &label, const QRectF &area, const QFont &baseFont)
+struct DiagramLayout
 {
-	FittedLabel result;
-	QFont fallbackFont = baseFont;
-	fallbackFont.setPixelSize(kMinLabelFontPx);
-	result.font = fallbackFont;
-	if (label.isEmpty() || area.width() <= 0.0 || area.height() <= 0.0)
-		return result;
+	CanvasTransform transform;
+	QFont labelFont;
+	QFont legendFont;
+	double padX = 0.0;
+	double textGap = 0.0;
+	std::array<ChipLayout, kCells.size()> chips;
+};
 
-	for (int px = kMaxLabelFontPx; px >= kMinLabelFontPx; --px)
+DiagramLayout computeLayout(const QWidget &widget, const std::vector<QString> &labels)
+{
+	DiagramLayout layout;
+	layout.transform = canvasTransform(widget.size());
+	const double scale = layout.transform.scale;
+	if (scale <= 0.0)
+		return layout;
+
+	const double ratio = scale / kReferenceScale;
+	const int labelPx = std::clamp(static_cast<int>(std::lround(11.0 * ratio)), 7, 18);
+	const int legendPx = std::clamp(static_cast<int>(std::lround(9.0 * ratio)), 6, 15);
+	layout.labelFont = widget.font();
+	layout.labelFont.setPixelSize(labelPx);
+	layout.legendFont = widget.font();
+	layout.legendFont.setPixelSize(legendPx);
+	layout.legendFont.setWeight(QFont::DemiBold);
+	const QFontMetricsF labelMetrics(layout.labelFont);
+	const QFontMetricsF legendMetrics(layout.legendFont);
+	layout.padX = std::max(3.0, std::round(5.0 * ratio));
+	layout.textGap = std::max(1.5, std::round(2.5 * ratio));
+	const double padY = std::max(2.0, std::round(3.0 * ratio));
+	const double chipHeight = std::max(labelMetrics.height(), legendMetrics.height()) + 2.0 * padY;
+
+	for (std::size_t i = 0; i < kCells.size(); ++i)
 	{
-		QFont font = baseFont;
-		font.setPixelSize(px);
-		const QFontMetricsF metrics(font);
-		if (metrics.height() > area.height())
-			continue;
-		if (metrics.horizontalAdvance(label) <= area.width())
+		const CellGeometry &cell = kCells[i];
+		ChipLayout &chip = layout.chips[i];
+		chip.legend = cell.legend.toString();
+
+		const QString rawLabel = i < labels.size() ? labels[i].trimmed() : QString();
+		chip.bound = !rawLabel.isEmpty();
+		chip.label = chip.bound ? rawLabel : QStringLiteral("\u2013");
+
+		const double legendAdvance =
+			chip.legend.isEmpty() ? 0.0 : legendMetrics.horizontalAdvance(chip.legend);
+		const double spacing = chip.legend.isEmpty() || chip.label.isEmpty() ? 0.0 : layout.textGap;
+		const QPointF center = mapPoint(layout.transform, cell.chipAnchor);
+
+		if (cell.fixedPill)
 		{
-			result.font = font;
-			result.text = label;
-			return result;
+			chip.rect = mapRect(layout.transform, cell.chipAnchor, cell.maxChipWidthU, kPillHeightU);
 		}
-		if (px == kMinLabelFontPx)
+		else
 		{
-			result.font = font;
-			result.text = metrics.elidedText(label, Qt::ElideRight, area.width());
-			return result;
+			const double desiredWidth =
+				legendAdvance + spacing + labelMetrics.horizontalAdvance(chip.label) + 2.0 * layout.padX;
+			const double chipWidth = std::min(desiredWidth, cell.maxChipWidthU * scale);
+			chip.rect =
+				QRectF(center.x() - chipWidth / 2.0, center.y() - chipHeight / 2.0, chipWidth, chipHeight);
+		}
+
+		const double labelAvailable = chip.rect.width() - 2.0 * layout.padX - legendAdvance - spacing;
+		if (labelAvailable > 0.0 && labelMetrics.horizontalAdvance(chip.label) > labelAvailable)
+		{
+			chip.label = labelMetrics.elidedText(chip.label, Qt::ElideRight, labelAvailable);
 		}
 	}
 
-	const QFontMetricsF fallbackMetrics(fallbackFont);
-	result.text = fallbackMetrics.elidedText(label, Qt::ElideRight, area.width());
-	return result;
+	return layout;
+}
+
+ThumbstickDirection stickDirectionAt(const QPointF &point, const QPointF &center)
+{
+	const double dx = point.x() - center.x();
+	const double dy = point.y() - center.y();
+	if (std::abs(dx) >= std::abs(dy))
+		return dx >= 0.0 ? ThumbstickDirection::Right : ThumbstickDirection::Left;
+	return dy >= 0.0 ? ThumbstickDirection::Down : ThumbstickDirection::Up;
+}
+
+void drawChip(QPainter &painter,
+			  const DiagramLayout &layout,
+			  const ChipLayout &chip,
+			  const QFontMetricsF &labelMetrics,
+			  const QFontMetricsF &legendMetrics,
+			  const QColor &baseColor,
+			  const QColor &windowColor,
+			  const QColor &textColor,
+			  const QColor &highlightColor,
+			  const QColor &highlightedTextColor,
+			  double ratio,
+			  bool selected)
+{
+	QColor fill = baseColor;
+	QColor border = mixColor(baseColor, textColor, 0.24);
+	QColor labelColor = textColor;
+	QColor legendColor = mixColor(baseColor, textColor, 0.56);
+
+	if (selected)
+	{
+		fill = highlightColor;
+		border = mixColor(highlightColor, textColor, 0.18);
+		labelColor = highlightedTextColor;
+		legendColor = highlightedTextColor;
+		legendColor.setAlphaF(0.82f);
+	}
+	else if (chip.bound)
+	{
+		fill = mixColor(baseColor, highlightColor, 0.15);
+		border = mixColor(mixColor(baseColor, textColor, 0.24), highlightColor, 0.45);
+		legendColor = mixColor(fill, textColor, 0.56);
+	}
+	else
+	{
+		fill = mixColor(baseColor, windowColor, 0.35);
+		border = mixColor(fill, textColor, 0.22);
+		labelColor = mixColor(fill, textColor, 0.48);
+		legendColor = mixColor(fill, textColor, 0.48);
+	}
+
+	const double borderWidth = selected ? std::max(1.6, 2.0 * ratio) : std::max(1.0, 1.0 * ratio);
+	const double radius = chip.rect.height() / 2.0;
+	painter.setPen(QPen(border, borderWidth));
+	painter.setBrush(fill);
+	painter.drawRoundedRect(
+		chip.rect.adjusted(borderWidth / 2.0, borderWidth / 2.0, -borderWidth / 2.0, -borderWidth / 2.0),
+		radius,
+		radius);
+
+	const double legendWidth = chip.legend.isEmpty() ? 0.0 : legendMetrics.horizontalAdvance(chip.legend);
+	const double labelWidth = labelMetrics.horizontalAdvance(chip.label);
+	const double gap = chip.legend.isEmpty() || chip.label.isEmpty() ? 0.0 : layout.textGap;
+	const double totalWidth = legendWidth + gap + labelWidth;
+	double x = chip.rect.center().x() - totalWidth / 2.0;
+
+	if (!chip.legend.isEmpty())
+	{
+		painter.setFont(layout.legendFont);
+		painter.setPen(legendColor);
+		painter.drawText(QRectF(x, chip.rect.top(), legendWidth, chip.rect.height()),
+						 Qt::AlignVCenter | Qt::AlignLeft,
+						 chip.legend);
+		x += legendWidth + gap;
+	}
+	if (!chip.label.isEmpty())
+	{
+		painter.setFont(layout.labelFont);
+		painter.setPen(labelColor);
+		painter.drawText(QRectF(x, chip.rect.top(), labelWidth, chip.rect.height()),
+						 Qt::AlignVCenter | Qt::AlignLeft,
+						 chip.label);
+	}
 }
 } // namespace
 
@@ -156,6 +300,8 @@ GamepadDiagram::GamepadDiagram(QWidget *parent) : QWidget(parent)
 	policy.setHeightForWidth(true);
 	setSizePolicy(policy);
 
+	m_lightRenderer.load(QStringLiteral(":/diagrams/gamepad_light.svg"));
+	m_nightRenderer.load(QStringLiteral(":/diagrams/gamepad_night.svg"));
 	m_labels.resize(kCells.size());
 }
 
@@ -181,8 +327,7 @@ void GamepadDiagram::setSnapshot(GamepadDiagramSnapshot snapshot)
 
 QSize GamepadDiagram::sizeHint() const
 {
-	const int hintWidth =
-		static_cast<int>(std::lround(kCanvasWidthU * kPreferredScalePx + 2.0 * kPaddingPx));
+	const int hintWidth = static_cast<int>(std::lround(kPreferredWidthPx));
 	return QSize(hintWidth, heightForWidth(hintWidth));
 }
 
@@ -194,36 +339,50 @@ bool GamepadDiagram::hasHeightForWidth() const
 int GamepadDiagram::heightForWidth(int width) const
 {
 	const double usableWidth = std::max(0.0, static_cast<double>(width) - 2.0 * kPaddingPx);
-	const double scale = usableWidth / kCanvasWidthU;
-	return static_cast<int>(std::ceil(kCanvasHeightU * scale + 2.0 * kPaddingPx));
+	const double scale = usableWidth / kCanvas.width();
+	return static_cast<int>(std::ceil(kCanvas.height() * scale + 2.0 * kPaddingPx));
 }
 
 int GamepadDiagram::cellIndexAt(const QPointF &position) const
 {
-	const CanvasTransform transform = canvasTransform(size());
-	if (transform.scale <= 0.0)
+	const DiagramLayout layout = computeLayout(*this, m_labels);
+	if (layout.transform.scale <= 0.0)
 		return -1;
 
 	for (std::size_t i = 0; i < kCells.size(); ++i)
 	{
-		const CellGeometry &cell = kCells[i];
-		const QRectF rect(transform.originX + cell.rect.x() * transform.scale,
-						  transform.originY + cell.rect.y() * transform.scale,
-						  cell.rect.width() * transform.scale,
-						  cell.rect.height() * transform.scale);
-		if (cell.shape == CellShape::Ellipse)
-		{
-			if (rect.width() <= 0.0 || rect.height() <= 0.0)
-				continue;
-			const double dx = (position.x() - rect.center().x()) / (rect.width() / 2.0);
-			const double dy = (position.y() - rect.center().y()) / (rect.height() / 2.0);
-			if (dx * dx + dy * dy <= 1.0)
-				return static_cast<int>(i);
-		}
-		else if (rect.contains(position))
-		{
+		if (layout.chips[i].rect.contains(position))
 			return static_cast<int>(i);
-		}
+	}
+
+	for (std::size_t i = 0; i < kCells.size(); ++i)
+	{
+		const CellGeometry &cell = kCells[i];
+		if (cell.controlShape != ControlShape::Circle)
+			continue;
+		const QPointF center = mapPoint(layout.transform, cell.controlCenter);
+		const double radius = cell.controlRadius * layout.transform.scale;
+		const double dx = position.x() - center.x();
+		const double dy = position.y() - center.y();
+		if (dx * dx + dy * dy <= radius * radius)
+			return static_cast<int>(i);
+	}
+
+	for (std::size_t i = 0; i < kCells.size(); ++i)
+	{
+		const CellGeometry &cell = kCells[i];
+		if (cell.controlShape != ControlShape::Stick)
+			continue;
+		const QPointF center = mapPoint(layout.transform, cell.controlCenter);
+		const double dx = position.x() - center.x();
+		const double dy = position.y() - center.y();
+		const double distance = std::hypot(dx, dy);
+		const double inner = kStickKnobRadiusU * layout.transform.scale;
+		const double outer = cell.controlRadius * layout.transform.scale;
+		if (distance < inner || distance > outer)
+			continue;
+		if (stickDirectionAt(position, center) == cell.target.direction)
+			return static_cast<int>(i);
 	}
 	return -1;
 }
@@ -270,170 +429,88 @@ void GamepadDiagram::paintEvent(QPaintEvent *event)
 	if (width() <= 0 || height() <= 0)
 		return;
 
-	QPainter painter(this);
-	painter.setRenderHint(QPainter::Antialiasing, true);
-	painter.setRenderHint(QPainter::TextAntialiasing, true);
-
-	const CanvasTransform transform = canvasTransform(size());
+	const DiagramLayout layout = computeLayout(*this, m_labels);
+	const CanvasTransform &transform = layout.transform;
 	const double scale = transform.scale;
 	if (scale <= 0.0)
 		return;
 
-	auto mapRect = [&](double x, double y, double w, double h)
-	{
-		return QRectF(transform.originX + x * scale, transform.originY + y * scale, w * scale, h * scale);
-	};
-	auto mapPoint = [&](double x, double y)
-	{
-		return QPointF(transform.originX + x * scale, transform.originY + y * scale);
-	};
+	QPainter painter(this);
+	painter.setRenderHint(QPainter::Antialiasing, true);
+	painter.setRenderHint(QPainter::TextAntialiasing, true);
 
 	const QPalette pal = palette();
 	const QColor windowColor = pal.color(QPalette::Window);
 	const QColor baseColor = pal.color(QPalette::Base);
 	const QColor textColor = pal.color(QPalette::Text);
-	const QColor midColor = pal.color(QPalette::Mid);
 	const QColor highlightColor = pal.color(QPalette::Highlight);
 	const QColor highlightedTextColor = pal.color(QPalette::HighlightedText);
+	const bool darkTheme = windowColor.lightnessF() < 0.45;
+	QSvgRenderer &renderer = darkTheme ? m_nightRenderer : m_lightRenderer;
+	if (renderer.isValid())
+	{
+		const QRectF canvasRect(mapPoint(transform, kCanvas.topLeft()),
+								QSizeF(kCanvas.width() * scale, kCanvas.height() * scale));
+		painter.save();
+		painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+		renderer.render(&painter, canvasRect);
+		painter.restore();
+	}
 
-	const QColor bodyFill = mixColor(windowColor, midColor, 0.28);
-	const QColor bodyBorder = mixColor(windowColor, textColor, 0.32);
-	const QColor faceBorderBase = mixColor(baseColor, textColor, 0.26);
-	const double bodyPenWidth = std::max(1.0, 0.055 * scale);
+	const double ratio = scale / kReferenceScale;
+	const QFontMetricsF labelMetrics(layout.labelFont);
+	const QFontMetricsF legendMetrics(layout.legendFont);
 
-	QPainterPath bodyPath;
-	bodyPath.moveTo(mapPoint(12.0, 0.68));
-	bodyPath.cubicTo(mapPoint(15.6, 0.68), mapPoint(19.1, 0.76), mapPoint(21.10, 0.90));
-	bodyPath.cubicTo(mapPoint(22.65, 1.03), mapPoint(23.60, 1.76), mapPoint(23.85, 2.60));
-	bodyPath.cubicTo(mapPoint(24.08, 3.50), mapPoint(23.85, 5.00), mapPoint(23.55, 6.10));
-	bodyPath.cubicTo(mapPoint(23.30, 7.10), mapPoint(23.25, 8.10), mapPoint(21.95, 8.55));
-	bodyPath.cubicTo(mapPoint(21.50, 8.74), mapPoint(20.85, 8.58), mapPoint(20.20, 8.40));
-	bodyPath.cubicTo(mapPoint(17.55, 8.28), mapPoint(14.80, 8.42), mapPoint(12.0, 8.45));
-	bodyPath.cubicTo(mapPoint(9.20, 8.42), mapPoint(6.45, 8.28), mapPoint(3.80, 8.40));
-	bodyPath.cubicTo(mapPoint(3.15, 8.58), mapPoint(2.50, 8.74), mapPoint(2.05, 8.55));
-	bodyPath.cubicTo(mapPoint(0.75, 8.10), mapPoint(0.70, 7.10), mapPoint(0.45, 6.10));
-	bodyPath.cubicTo(mapPoint(0.15, 5.00), mapPoint(-0.08, 3.50), mapPoint(0.15, 2.60));
-	bodyPath.cubicTo(mapPoint(0.40, 1.76), mapPoint(1.35, 1.03), mapPoint(2.90, 0.90));
-	bodyPath.cubicTo(mapPoint(4.90, 0.76), mapPoint(8.40, 0.68), mapPoint(12.0, 0.68));
-	bodyPath.closeSubpath();
+	if (m_selected)
+	{
+		for (const CellGeometry &cell : kCells)
+		{
+			if (!(*m_selected == cell.target) || cell.controlShape != ControlShape::Circle)
+				continue;
+			const QPointF center = mapPoint(transform, cell.controlCenter);
+			const double radius = cell.controlRadius * scale + 4.0 * ratio;
+			QColor ringFill = highlightColor;
+			ringFill.setAlphaF(0.12f);
+			painter.setPen(QPen(highlightColor, std::max(2.0, 2.6 * ratio)));
+			painter.setBrush(ringFill);
+			painter.drawEllipse(center, radius, radius);
+			break;
+		}
+	}
 
-	painter.setPen(QPen(bodyBorder, bodyPenWidth));
-	painter.setBrush(bodyFill);
-	painter.drawPath(bodyPath);
+	const std::size_t selectedIndex = [this]() -> std::size_t
+	{
+		if (!m_selected)
+			return kCells.size();
+		for (std::size_t i = 0; i < kCells.size(); ++i)
+		{
+			if (kCells[i].target == *m_selected)
+				return i;
+		}
+		return kCells.size();
+	}();
 
-	const QColor ringColor = mixColor(bodyFill, textColor, 0.18);
-	const double ringPenWidth = std::max(1.0, 0.035 * scale);
-	painter.setPen(QPen(ringColor, ringPenWidth));
-	painter.setBrush(Qt::NoBrush);
-	painter.drawEllipse(mapRect(3.48 - 1.42, 4.55 - 1.42, 2.84, 2.84));
-	painter.drawEllipse(mapRect(14.31 - 1.42, 6.25 - 1.42, 2.84, 2.84));
-
-	const QColor hubFill = mixColor(bodyFill, midColor, 0.22);
-	const QColor hubBorder = mixColor(bodyFill, textColor, 0.24);
-	painter.setPen(QPen(hubBorder, std::max(1.0, 0.03 * scale)));
-	painter.setBrush(hubFill);
-	painter.drawEllipse(mapRect(8.92 - 0.62, 6.35 - 0.62, 1.24, 1.24));
-
-	const QFont baseFont = font();
+	const auto drawAt = [&](std::size_t index)
+	{
+		drawChip(painter,
+				 layout,
+				 layout.chips[index],
+				 labelMetrics,
+				 legendMetrics,
+				 baseColor,
+				 windowColor,
+				 textColor,
+				 highlightColor,
+				 highlightedTextColor,
+				 ratio,
+				 index == selectedIndex);
+	};
 
 	for (std::size_t i = 0; i < kCells.size(); ++i)
 	{
-		const CellGeometry &cell = kCells[i];
-		const QRectF cellRect =
-			mapRect(cell.rect.x(), cell.rect.y(), cell.rect.width(), cell.rect.height());
-		if (cellRect.width() <= 0.0 || cellRect.height() <= 0.0)
-			continue;
-
-		const QString label = i < m_labels.size() ? m_labels[i] : QString();
-		const bool bound = !label.isEmpty();
-		const bool selected = m_selected && *m_selected == cell.target;
-
-		QColor faceFill = baseColor;
-		QColor faceBorder = faceBorderBase;
-		if (selected)
-		{
-			faceFill = highlightColor;
-			faceBorder = mixColor(highlightColor, textColor, 0.18);
-		}
-		else if (bound)
-		{
-			faceFill = mixColor(baseColor, highlightColor, 0.16);
-			faceBorder = mixColor(faceBorderBase, highlightColor, 0.35);
-		}
-
-		const double borderWidth = selected ? std::max(1.6, 0.075 * scale) : std::max(1.0, 0.045 * scale);
-		QPainterPath shapePath;
-		if (cell.shape == CellShape::Ellipse)
-		{
-			shapePath.addEllipse(cellRect);
-		}
-		else
-		{
-			const double radius =
-				std::min(0.16 * scale, 0.30 * std::min(cellRect.width(), cellRect.height()));
-			shapePath.addRoundedRect(cellRect, radius, radius);
-		}
-
-		painter.setPen(QPen(faceBorder, borderWidth));
-		painter.setBrush(faceFill);
-		painter.drawPath(shapePath);
-
-		QRectF inner;
-		if (cell.shape == CellShape::Ellipse)
-		{
-			const double insetX = cellRect.width() * 0.15;
-			const double insetY = cellRect.height() * 0.16;
-			inner = cellRect.adjusted(insetX, insetY, -insetX, -insetY);
-		}
-		else
-		{
-			const double innerPad = std::max(1.0, 0.06 * scale);
-			inner = cellRect.adjusted(innerPad, innerPad, -innerPad, -innerPad);
-		}
-		if (inner.width() <= 0.0 || inner.height() <= 0.0)
-			continue;
-
-		painter.save();
-		painter.setClipPath(shapePath);
-
-		QFont legendFont = baseFont;
-		const int legendPx =
-			std::clamp(static_cast<int>(std::lround(0.32 * scale)), kMinLegendFontPx, kMaxLegendFontPx);
-		legendFont.setPixelSize(legendPx);
-		const QFontMetricsF legendMetrics(legendFont);
-		const double legendHeight = legendMetrics.height();
-		const QRectF legendArea(inner.left(), inner.top(), inner.width(), legendHeight);
-		QColor legendColor = selected ? highlightedTextColor : mixColor(faceFill, textColor, 0.50);
-		if (selected)
-			legendColor.setAlphaF(0.8f);
-		painter.setFont(legendFont);
-		painter.setPen(legendColor);
-		painter.drawText(legendArea, Qt::AlignCenter, cell.legend.toString());
-
-		const double gap = std::max(0.5, 0.02 * scale);
-		const double labelTop = legendArea.bottom() + gap;
-		const QRectF labelArea(inner.left(),
-							   labelTop,
-							   inner.width(),
-							   std::max(0.0, inner.bottom() - labelTop));
-		if (labelArea.height() > 0.0)
-		{
-			const QString shownLabel = bound ? label : QStringLiteral("\u2013");
-			const FittedLabel fitted = fitCellLabel(shownLabel, labelArea, baseFont);
-			if (!fitted.text.isEmpty())
-			{
-				QColor labelColor = selected ? highlightedTextColor : textColor;
-				if (!bound)
-				{
-					labelColor = selected ? mixColor(faceFill, highlightedTextColor, 0.55)
-										  : mixColor(faceFill, textColor, 0.40);
-				}
-				painter.setFont(fitted.font);
-				painter.setPen(labelColor);
-				painter.drawText(labelArea, Qt::AlignCenter, fitted.text);
-			}
-		}
-
-		painter.restore();
+		if (i != selectedIndex)
+			drawAt(i);
 	}
+	if (selectedIndex < kCells.size())
+		drawAt(selectedIndex);
 }
