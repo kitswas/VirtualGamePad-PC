@@ -11,6 +11,10 @@ class QSettings;
 class KeymapProfile
 {
   public:
+	static constexpr std::size_t kButtonCount = 14;
+	static constexpr std::size_t kThumbstickCount = 2;
+	static constexpr std::size_t kTriggerCount = 2;
+
 	KeymapProfile();
 	~KeymapProfile() = default;
 	KeymapProfile(const KeymapProfile &) = default;
@@ -31,11 +35,9 @@ class KeymapProfile
 	void resetToDefaults();
 
   private:
-	static constexpr std::size_t kButtonCount = 14;
-
 	std::array<InputBinding, kButtonCount> m_buttons{};
-	std::array<ThumbstickInput, 2> m_thumbsticks{};
-	std::array<TriggerInput, 2> m_triggers{};
+	std::array<ThumbstickInput, kThumbstickCount> m_thumbsticks{};
+	std::array<TriggerInput, kTriggerCount> m_triggers{};
 
 	void loadFromSettings(QSettings const &settings);
 	void saveToSettings(QSettings &settings) const;

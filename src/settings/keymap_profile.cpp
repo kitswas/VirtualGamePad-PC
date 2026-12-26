@@ -3,7 +3,9 @@
 #include <QDebug>
 #include <QFile>
 #include <QSettings>
+#include <algorithm>
 #include <bit>
+#include <cmath>
 #include <exception>
 #include <iterator>
 
@@ -15,10 +17,6 @@
 
 namespace
 {
-constexpr std::size_t kButtonCount = 14;
-constexpr std::size_t kThumbstickCount = 2;
-constexpr std::size_t kTriggerCount = 2;
-
 #if defined(WIN32)
 constexpr InputKeyCode kKeyEnter = VK_RETURN;
 constexpr InputKeyCode kKeyEscape = VK_ESCAPE;
@@ -63,9 +61,9 @@ constexpr std::size_t buttonIndex(GamepadButtons button)
 {
 	const unsigned value = static_cast<unsigned>(button);
 	if (value == 0 || (value & (value - 1)) != 0)
-		return kButtonCount;
+		return KeymapProfile::kButtonCount;
 	const std::size_t index = static_cast<std::size_t>(std::countr_zero(value));
-	return index < kButtonCount ? index : kButtonCount;
+	return index < KeymapProfile::kButtonCount ? index : KeymapProfile::kButtonCount;
 }
 
 constexpr std::size_t thumbstickIndex(Thumbstick thumbstick)
@@ -75,7 +73,11 @@ constexpr std::size_t thumbstickIndex(Thumbstick thumbstick)
 
 constexpr std::size_t triggerIndex(Trigger trigger)
 {
-	return trigger == Trigger::Left ? 0 : 1;
+	if (trigger == Trigger::Left)
+		return 0;
+	if (trigger == Trigger::Right)
+		return 1;
+	return KeymapProfile::kTriggerCount;
 }
 
 struct ButtonProfileEntry
@@ -101,7 +103,7 @@ constexpr ButtonProfileEntry kButtonTable[] = {
 	{GamepadButtons_Menu, "MENU", "Menu", kKeyMenu},
 	{GamepadButtons_LeftThumbstick, "LTHUMB", "Shift", kKeyShift},
 	{GamepadButtons_RightThumbstick, "RTHUMB", "Ctrl", kKeyControl}};
-static_assert(std::size(kButtonTable) == kButtonCount);
+static_assert(std::size(kButtonTable) == KeymapProfile::kButtonCount);
 
 struct DirectionProfileEntry
 {
@@ -111,33 +113,53 @@ struct DirectionProfileEntry
 	InputKeyCode defaultVk;
 };
 
+constexpr std::size_t kDirectionCount = 4;
+
 struct ThumbstickProfileEntry
 {
 	Thumbstick thumbstick;
 	const char *modeKey;
-	DirectionProfileEntry up;
-	DirectionProfileEntry down;
-	DirectionProfileEntry left;
-	DirectionProfileEntry right;
+	std::array<DirectionProfileEntry, kDirectionCount> directions;
 };
 
 constexpr ThumbstickProfileEntry kThumbstickTable[] = {
 	{Thumbstick_Left,
 	 "thumbsticks/LeftThumbstickMode",
-	 {"thumbsticks/LeftThumbstickUp", "thumbstick_display_names/LeftThumbstickUp", "W", kKeyW},
-	 {"thumbsticks/LeftThumbstickDown", "thumbstick_display_names/LeftThumbstickDown", "S", kKeyS},
-	 {"thumbsticks/LeftThumbstickLeft", "thumbstick_display_names/LeftThumbstickLeft", "A", kKeyA},
-	 {"thumbsticks/LeftThumbstickRight", "thumbstick_display_names/LeftThumbstickRight", "D", kKeyD}},
+	 {DirectionProfileEntry{"thumbsticks/LeftThumbstickUp",
+							"thumbstick_display_names/LeftThumbstickUp",
+							"W",
+							kKeyW},
+	  DirectionProfileEntry{"thumbsticks/LeftThumbstickDown",
+							"thumbstick_display_names/LeftThumbstickDown",
+							"S",
+							kKeyS},
+	  DirectionProfileEntry{"thumbsticks/LeftThumbstickLeft",
+							"thumbstick_display_names/LeftThumbstickLeft",
+							"A",
+							kKeyA},
+	  DirectionProfileEntry{"thumbsticks/LeftThumbstickRight",
+							"thumbstick_display_names/LeftThumbstickRight",
+							"D",
+							kKeyD}}},
 	{Thumbstick_Right,
 	 "thumbsticks/RightThumbstickMode",
-	 {"thumbsticks/RightThumbstickUp", "thumbstick_display_names/RightThumbstickUp", "Up", kKeyUp},
-	 {"thumbsticks/RightThumbstickDown", "thumbstick_display_names/RightThumbstickDown", "Down", kKeyDown},
-	 {"thumbsticks/RightThumbstickLeft", "thumbstick_display_names/RightThumbstickLeft", "Left", kKeyLeft},
-	 {"thumbsticks/RightThumbstickRight",
-	  "thumbstick_display_names/RightThumbstickRight",
-	  "Right",
-	  kKeyRight}}};
-static_assert(std::size(kThumbstickTable) == 2);
+	 {DirectionProfileEntry{"thumbsticks/RightThumbstickUp",
+							"thumbstick_display_names/RightThumbstickUp",
+							"Up",
+							kKeyUp},
+	  DirectionProfileEntry{"thumbsticks/RightThumbstickDown",
+							"thumbstick_display_names/RightThumbstickDown",
+							"Down",
+							kKeyDown},
+	  DirectionProfileEntry{"thumbsticks/RightThumbstickLeft",
+							"thumbstick_display_names/RightThumbstickLeft",
+							"Left",
+							kKeyLeft},
+	  DirectionProfileEntry{"thumbsticks/RightThumbstickRight",
+							"thumbstick_display_names/RightThumbstickRight",
+							"Right",
+							kKeyRight}}}};
+static_assert(std::size(kThumbstickTable) == KeymapProfile::kThumbstickCount);
 
 struct TriggerProfileEntry
 {
@@ -163,7 +185,7 @@ constexpr TriggerProfileEntry kTriggerTable[] = {{Trigger::Left,
 												  "trigger_display_names/RightTrigger",
 												  kRightTriggerDefaultName,
 												  kKeyControl}};
-static_assert(std::size(kTriggerTable) == 2);
+static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerCount);
 
 InputBinding defaultBindingFor(InputKeyCode nativeCode, const char *displayName)
 {
@@ -185,8 +207,13 @@ InputBinding loadBinding(const QSettings &settings,
 						 const char *defaultDisplayName,
 						 const InputBinding &defaultValue)
 {
-	quint32 stored = settings.value(valueKey, encodeBinding(defaultValue)).toUInt();
+	const quint32 stored = settings.value(valueKey, encodeBinding(defaultValue)).toUInt();
 	InputBinding binding = decodeBinding(stored);
+	if (stored != 0 && !binding.isBound())
+	{
+		qWarning() << "Invalid binding in profile entry" << valueKey << ":" << stored << "- using default";
+		binding = defaultValue;
+	}
 	if (!binding.isBound())
 		return {};
 	binding.displayName = settings.value(displayNameKey, defaultDisplayName).toString();
@@ -215,6 +242,16 @@ void loadDirection(const QSettings &settings, const DirectionProfileEntry &entry
 void saveDirection(QSettings &settings, const DirectionProfileEntry &entry, const InputBinding &input)
 {
 	saveBinding(settings, QString(entry.key), QString(entry.displayNameKey), input);
+}
+
+constexpr std::array<InputBinding ThumbstickInput::*, kDirectionCount> kDirectionMembers =
+	{&ThumbstickInput::up, &ThumbstickInput::down, &ThumbstickInput::left, &ThumbstickInput::right};
+
+float validateThreshold(float value, float fallback)
+{
+	if (!std::isfinite(value))
+		return fallback;
+	return std::clamp(value, 0.0f, 1.0f);
 }
 
 } // namespace
@@ -283,13 +320,13 @@ const InputBinding &KeymapProfile::buttonBinding(GamepadButtons button) const
 {
 	static const InputBinding empty;
 	const std::size_t index = buttonIndex(button);
-	return index < kButtonCount ? m_buttons[index] : empty;
+	return index < KeymapProfile::kButtonCount ? m_buttons[index] : empty;
 }
 
 void KeymapProfile::setButtonBinding(GamepadButtons button, const InputBinding &binding)
 {
 	const std::size_t index = buttonIndex(button);
-	if (index >= kButtonCount)
+	if (index >= KeymapProfile::kButtonCount)
 		return;
 
 	if (!binding.isBound())
@@ -304,13 +341,13 @@ const ThumbstickInput &KeymapProfile::thumbstickInput(Thumbstick thumbstick) con
 {
 	static const ThumbstickInput empty;
 	const std::size_t index = thumbstickIndex(thumbstick);
-	return index < kThumbstickCount ? m_thumbsticks[index] : empty;
+	return index < KeymapProfile::kThumbstickCount ? m_thumbsticks[index] : empty;
 }
 
 void KeymapProfile::setThumbstickInput(Thumbstick thumbstick, const ThumbstickInput &input)
 {
 	const std::size_t index = thumbstickIndex(thumbstick);
-	if (index < kThumbstickCount)
+	if (index < KeymapProfile::kThumbstickCount)
 		m_thumbsticks[index] = input;
 }
 
@@ -318,14 +355,17 @@ const TriggerInput &KeymapProfile::triggerInput(Trigger trigger) const
 {
 	static const TriggerInput empty;
 	const std::size_t index = triggerIndex(trigger);
-	return index < kTriggerCount ? m_triggers[index] : empty;
+	return index < KeymapProfile::kTriggerCount ? m_triggers[index] : empty;
 }
 
 void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 {
 	const std::size_t index = triggerIndex(trigger);
-	if (index < kTriggerCount)
-		m_triggers[index] = input;
+	if (index >= KeymapProfile::kTriggerCount)
+		return;
+	TriggerInput stored = input;
+	stored.threshold = validateThreshold(stored.threshold, kDefaultTriggerThreshold);
+	m_triggers[index] = stored;
 }
 
 void KeymapProfile::resetToDefaults()
@@ -339,10 +379,12 @@ void KeymapProfile::resetToDefaults()
 	{
 		ThumbstickInput input;
 		input.is_mouse_move = false;
-		input.up = defaultBindingFor(entry.up.defaultVk, entry.up.defaultDisplayName);
-		input.down = defaultBindingFor(entry.down.defaultVk, entry.down.defaultDisplayName);
-		input.left = defaultBindingFor(entry.left.defaultVk, entry.left.defaultDisplayName);
-		input.right = defaultBindingFor(entry.right.defaultVk, entry.right.defaultDisplayName);
+		for (std::size_t i = 0; i < kDirectionCount; ++i)
+		{
+			const DirectionProfileEntry &direction = entry.directions[i];
+			input.*kDirectionMembers[i] =
+				defaultBindingFor(direction.defaultVk, direction.defaultDisplayName);
+		}
 		m_thumbsticks[thumbstickIndex(entry.thumbstick)] = input;
 	}
 
@@ -375,10 +417,8 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 	{
 		ThumbstickInput input;
 		input.is_mouse_move = settings.value(QString(entry.modeKey), false).toBool();
-		loadDirection(settings, entry.up, input.up);
-		loadDirection(settings, entry.down, input.down);
-		loadDirection(settings, entry.left, input.left);
-		loadDirection(settings, entry.right, input.right);
+		for (std::size_t i = 0; i < kDirectionCount; ++i)
+			loadDirection(settings, entry.directions[i], input.*kDirectionMembers[i]);
 		m_thumbsticks[thumbstickIndex(entry.thumbstick)] = input;
 	}
 
@@ -390,7 +430,9 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 									QString(entry.displayNameKey),
 									entry.defaultDisplayName,
 									defaultBindingFor(entry.defaultVk, entry.defaultDisplayName));
-		input.threshold = settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat();
+		const float loadedThreshold =
+			settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat();
+		input.threshold = validateThreshold(loadedThreshold, kDefaultTriggerThreshold);
 		m_triggers[triggerIndex(entry.trigger)] = input;
 	}
 }
@@ -419,10 +461,8 @@ void KeymapProfile::saveToSettings(QSettings &settings) const
 	{
 		const ThumbstickInput &input = m_thumbsticks[thumbstickIndex(entry.thumbstick)];
 		settings.setValue(QString(entry.modeKey), input.is_mouse_move);
-		saveDirection(settings, entry.up, input.up);
-		saveDirection(settings, entry.down, input.down);
-		saveDirection(settings, entry.left, input.left);
-		saveDirection(settings, entry.right, input.right);
+		for (std::size_t i = 0; i < kDirectionCount; ++i)
+			saveDirection(settings, entry.directions[i], input.*kDirectionMembers[i]);
 	}
 
 	for (const auto &entry : kTriggerTable)

@@ -8,28 +8,11 @@ ButtonInputBox::ButtonInputBox(QWidget *parent) : QLineEdit(parent)
 {
 	setReadOnly(false);
 	setClearButtonEnabled(true);
-	// Connect clear button signal
-	connect(this,
-			&QLineEdit::textChanged,
-			this,
-			[this](const QString &text)
-			{
-				if (text.isEmpty())
-				{
-					m_binding = {};
-				}
-			});
 }
 
 InputBinding ButtonInputBox::binding() const
 {
 	return m_binding;
-}
-
-void ButtonInputBox::clearBinding()
-{
-	m_binding = {};
-	clear();
 }
 
 void ButtonInputBox::setBinding(const InputBinding &binding)

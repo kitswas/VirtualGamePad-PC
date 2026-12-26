@@ -45,7 +45,12 @@ struct InputBinding
 
 	bool isBound() const
 	{
-		return kind != InputKind::None;
+		if (kind == InputKind::Key)
+			return keyCode != 0;
+		if (kind == InputKind::MouseButton)
+			return mouseButton == MouseButton::Left || mouseButton == MouseButton::Right ||
+				   mouseButton == MouseButton::Middle;
+		return false;
 	}
 };
 
@@ -135,41 +140,10 @@ inline MouseButton mouseButtonFromNativeCode(InputKeyCode code)
 #endif
 }
 
-inline InputKeyCode nativeCodeForMouseButton(MouseButton button)
-{
-#ifdef WIN32
-	switch (button)
-	{
-	case MouseButton::Left:
-		return VK_LBUTTON;
-	case MouseButton::Right:
-		return VK_RBUTTON;
-	case MouseButton::Middle:
-		return VK_MBUTTON;
-	default:
-		return 0;
-	}
-#elif defined(__linux__)
-	switch (button)
-	{
-	case MouseButton::Left:
-		return BTN_LEFT;
-	case MouseButton::Right:
-		return BTN_RIGHT;
-	case MouseButton::Middle:
-		return BTN_MIDDLE;
-	default:
-		return 0;
-	}
-#else
-	Q_UNUSED(button);
-	return 0;
-#endif
-}
-
 // Native key codes fit in the low 16 bits; bits 30 and 31 tag new-format bindings.
 inline constexpr quint32 kKeyBindingFlag = 0x40000000u;
 inline constexpr quint32 kMouseBindingFlag = 0x80000000u;
+inline constexpr quint32 kMaxNativeKeyCode = 0xFFFFu;
 
 /**
  * Encodes a binding for profile .ini files. New writes are unambiguous; legacy
@@ -199,7 +173,10 @@ inline InputBinding decodeBinding(quint32 stored)
 		return {};
 
 	if (keyFlag)
-		return keyBinding(stored & ~kKeyBindingFlag);
+	{
+		const quint32 keyCode = stored & ~kKeyBindingFlag;
+		return keyCode <= kMaxNativeKeyCode ? keyBinding(keyCode) : InputBinding{};
+	}
 
 	if (mouseFlag)
 	{
@@ -217,10 +194,12 @@ inline InputBinding decodeBinding(quint32 stored)
 	}
 
 	// Legacy profiles stored raw platform codes; map known mouse codes first.
+	// Linux legacy values 1/2/4 stay key codes: they are valid evdev keys and old
+	// Linux mouse capture wrote the same numbers, so mouse vs key is unrecoverable.
 	if (MouseButton button = mouseButtonFromNativeCode(stored); button != MouseButton::None)
 		return mouseBinding(button);
 
-	return keyBinding(stored);
+	return stored <= kMaxNativeKeyCode ? keyBinding(stored) : InputBinding{};
 }
 
 /**

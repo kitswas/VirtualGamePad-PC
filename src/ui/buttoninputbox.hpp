@@ -24,9 +24,6 @@ class ButtonInputBox : public QLineEdit
 	/// @brief Returns the captured binding.
 	InputBinding binding() const;
 
-	/// @brief Clears the captured binding and display name.
-	void clearBinding();
-
 	/// @brief Sets the captured binding.
 	void setBinding(const InputBinding &binding);
 
