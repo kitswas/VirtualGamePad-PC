@@ -28,6 +28,7 @@ check_cxx_compiler_flag("-fno-delete-null-pointer-checks" OpenSSF_HARDENING_HAS_
 check_cxx_compiler_flag("-fhardened"                      OpenSSF_HARDENING_HAS_HARDENED)
 check_cxx_compiler_flag("-fsanitize=undefined"            OpenSSF_HARDENING_HAS_UB_SAN)
 check_linker_flag(CXX "-fsanitize=undefined"              OpenSSF_HARDENING_LINK_HAS_UB_SAN)
+check_linker_flag(CXX "-Wl,--no-copy-dt-needed-entries"   OpenSSF_HARDENING_LINK_HAS_NO_COPY_DT_NEEDED)
 
 # 2. Base hardening flags (C & C++)
 set(OpenSSF_Hardening_FLAGS
@@ -104,8 +105,12 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Windows
 	# Linux/Windows linker flags (GNU ld compatible)
 	list(APPEND OpenSSF_Hardening_LINK_FLAGS
 		-Wl,--as-needed
-		-Wl,--no-copy-dt-needed-entries
 	)
+	if(OpenSSF_HARDENING_LINK_HAS_NO_COPY_DT_NEEDED)
+		list(APPEND OpenSSF_Hardening_LINK_FLAGS
+			-Wl,--no-copy-dt-needed-entries
+		)
+	endif()
 	
 	if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 		list(APPEND OpenSSF_Hardening_LINK_FLAGS
