@@ -169,59 +169,61 @@ KeyboardMouseExecutor::KeyboardMouseExecutor()
 	}
 }
 
-void KeyboardMouseExecutor::handleButtonDown(const ButtonInput &buttonInput)
+void KeyboardMouseExecutor::handleButtonDown(const InputBinding &binding)
 {
-	if (buttonInput.is_mouse_button)
+	switch (binding.kind)
 	{
-#ifdef WIN32
-		if (buttonInput.vk == VK_LBUTTON)
+	case InputKind::MouseButton:
+		switch (binding.mouseButton)
+		{
+		case MouseButton::Left:
 			m_mouseInjector->leftDown();
-		else if (buttonInput.vk == VK_RBUTTON)
+			break;
+		case MouseButton::Right:
 			m_mouseInjector->rightDown();
-		else if (buttonInput.vk == VK_MBUTTON)
+			break;
+		case MouseButton::Middle:
 			m_mouseInjector->middleDown();
-#elif defined(__linux__)
-		if (buttonInput.vk == BTN_LEFT)
-			m_mouseInjector->leftDown();
-		else if (buttonInput.vk == BTN_RIGHT)
-			m_mouseInjector->rightDown();
-		else if (buttonInput.vk == BTN_MIDDLE)
-			m_mouseInjector->middleDown();
-#endif
-		else [[unlikely]] // Unknown mouse button, do nothing
-			qWarning() << "Unknown mouse button pressed: " << buttonInput.vk;
-	}
-	else
-	{
-		m_keyboardInjector->keyDown(buttonInput.vk);
+			break;
+		default:
+			qWarning() << "Unknown mouse button pressed";
+			break;
+		}
+		break;
+	case InputKind::Key:
+		m_keyboardInjector->keyDown(binding.keyCode);
+		break;
+	default:
+		break;
 	}
 }
 
-void KeyboardMouseExecutor::handleButtonUp(const ButtonInput &buttonInput)
+void KeyboardMouseExecutor::handleButtonUp(const InputBinding &binding)
 {
-	if (buttonInput.is_mouse_button)
+	switch (binding.kind)
 	{
-#ifdef WIN32
-		if (buttonInput.vk == VK_LBUTTON)
+	case InputKind::MouseButton:
+		switch (binding.mouseButton)
+		{
+		case MouseButton::Left:
 			m_mouseInjector->leftUp();
-		else if (buttonInput.vk == VK_RBUTTON)
+			break;
+		case MouseButton::Right:
 			m_mouseInjector->rightUp();
-		else if (buttonInput.vk == VK_MBUTTON)
+			break;
+		case MouseButton::Middle:
 			m_mouseInjector->middleUp();
-#elif defined(__linux__)
-		if (buttonInput.vk == BTN_LEFT)
-			m_mouseInjector->leftUp();
-		else if (buttonInput.vk == BTN_RIGHT)
-			m_mouseInjector->rightUp();
-		else if (buttonInput.vk == BTN_MIDDLE)
-			m_mouseInjector->middleUp();
-#endif
-		else [[unlikely]] // Unknown mouse button, do nothing
-			qWarning() << "Unknown mouse button released: " << buttonInput.vk;
-	}
-	else
-	{
-		m_keyboardInjector->keyUp(buttonInput.vk);
+			break;
+		default:
+			qWarning() << "Unknown mouse button released";
+			break;
+		}
+		break;
+	case InputKind::Key:
+		m_keyboardInjector->keyUp(binding.keyCode);
+		break;
+	default:
+		break;
 	}
 }
 
@@ -291,11 +293,11 @@ void KeyboardMouseExecutor::handleTriggerInput(const TriggerInput &trigger, floa
 {
 	if (trigger_value >= trigger.threshold)
 	{
-		handleButtonDown(trigger.button_input);
+		handleButtonDown(trigger.binding);
 	}
 	else
 	{
-		handleButtonUp(trigger.button_input);
+		handleButtonUp(trigger.binding);
 	}
 }
 
@@ -319,8 +321,8 @@ bool KeyboardMouseExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_readi
 														GamepadButtons_RightThumbstick};
 	for (auto button : buttons)
 	{
-		const ButtonInput &binding = profile.buttonBinding(button);
-		if (binding.vk == 0)
+		const InputBinding &binding = profile.buttonBinding(button);
+		if (!binding.isBound())
 			continue;
 		if (reading.buttons_down & button)
 			handleButtonDown(binding);

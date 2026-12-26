@@ -165,28 +165,56 @@ constexpr TriggerProfileEntry kTriggerTable[] = {{Trigger::Left,
 												  kKeyControl}};
 static_assert(std::size(kTriggerTable) == 2);
 
-ButtonInput defaultButtonBinding(const ButtonProfileEntry &entry)
+InputBinding defaultBindingFor(InputKeyCode nativeCode, const char *displayName)
 {
-	ButtonInput input;
-	input.vk = entry.defaultVk;
-	input.is_mouse_button = is_mouse_button(input.vk);
-	input.displayName = entry.defaultDisplayName;
-	return input;
+	if (nativeCode == 0)
+		return {};
+	if (MouseButton button = mouseButtonFromNativeCode(nativeCode); button != MouseButton::None)
+		return mouseBinding(button, displayName);
+	return keyBinding(nativeCode, displayName);
 }
 
-void loadDirection(const QSettings &settings, const DirectionProfileEntry &entry, ButtonInput &out)
+InputBinding defaultButtonBinding(const ButtonProfileEntry &entry)
 {
-	out.vk = settings.value(QString(entry.key), entry.defaultVk).toUInt();
-	out.is_mouse_button = out.vk != 0 && is_mouse_button(out.vk);
-	out.displayName =
-		out.vk != 0 ? settings.value(QString(entry.displayNameKey), entry.defaultDisplayName).toString()
-					: QString();
+	return defaultBindingFor(entry.defaultVk, entry.defaultDisplayName);
 }
 
-void saveDirection(QSettings &settings, const DirectionProfileEntry &entry, const ButtonInput &input)
+InputBinding loadBinding(const QSettings &settings,
+						 const QString &valueKey,
+						 const QString &displayNameKey,
+						 const char *defaultDisplayName,
+						 const InputBinding &defaultValue)
 {
-	settings.setValue(QString(entry.key), input.vk);
-	settings.setValue(QString(entry.displayNameKey), input.displayName);
+	quint32 stored = settings.value(valueKey, encodeBinding(defaultValue)).toUInt();
+	InputBinding binding = decodeBinding(stored);
+	if (!binding.isBound())
+		return {};
+	binding.displayName = settings.value(displayNameKey, defaultDisplayName).toString();
+	return binding;
+}
+
+void saveBinding(QSettings &settings,
+				 const QString &valueKey,
+				 const QString &displayNameKey,
+				 const InputBinding &binding)
+{
+	settings.setValue(valueKey, encodeBinding(binding));
+	settings.setValue(displayNameKey, binding.displayName);
+}
+
+void loadDirection(const QSettings &settings, const DirectionProfileEntry &entry, InputBinding &out)
+{
+	const InputBinding defaultValue = defaultBindingFor(entry.defaultVk, entry.defaultDisplayName);
+	out = loadBinding(settings,
+					  QString(entry.key),
+					  QString(entry.displayNameKey),
+					  entry.defaultDisplayName,
+					  defaultValue);
+}
+
+void saveDirection(QSettings &settings, const DirectionProfileEntry &entry, const InputBinding &input)
+{
+	saveBinding(settings, QString(entry.key), QString(entry.displayNameKey), input);
 }
 
 } // namespace
@@ -251,30 +279,25 @@ bool KeymapProfile::save(const QString &profilePath) const
 	return true;
 }
 
-const ButtonInput &KeymapProfile::buttonBinding(GamepadButtons button) const
+const InputBinding &KeymapProfile::buttonBinding(GamepadButtons button) const
 {
-	static const ButtonInput empty;
+	static const InputBinding empty;
 	const std::size_t index = buttonIndex(button);
 	return index < kButtonCount ? m_buttons[index] : empty;
 }
 
-void KeymapProfile::setButtonBinding(GamepadButtons button, const ButtonInput &binding)
+void KeymapProfile::setButtonBinding(GamepadButtons button, const InputBinding &binding)
 {
 	const std::size_t index = buttonIndex(button);
 	if (index >= kButtonCount)
 		return;
 
-	ButtonInput stored = binding;
-	if (stored.vk == 0)
+	if (!binding.isBound())
 	{
-		stored.is_mouse_button = false;
-		stored.displayName.clear();
+		m_buttons[index] = {};
+		return;
 	}
-	else
-	{
-		stored.is_mouse_button = is_mouse_button(stored.vk);
-	}
-	m_buttons[index] = stored;
+	m_buttons[index] = binding;
 }
 
 const ThumbstickInput &KeymapProfile::thumbstickInput(Thumbstick thumbstick) const
@@ -307,7 +330,7 @@ void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 
 void KeymapProfile::resetToDefaults()
 {
-	m_buttons.fill(ButtonInput{});
+	m_buttons.fill(InputBinding{});
 	for (const auto &entry : kButtonTable)
 		m_buttons[buttonIndex(entry.button)] = defaultButtonBinding(entry);
 
@@ -316,18 +339,10 @@ void KeymapProfile::resetToDefaults()
 	{
 		ThumbstickInput input;
 		input.is_mouse_move = false;
-		input.up = ButtonInput{entry.up.defaultVk,
-							   is_mouse_button(entry.up.defaultVk),
-							   entry.up.defaultDisplayName};
-		input.down = ButtonInput{entry.down.defaultVk,
-								 is_mouse_button(entry.down.defaultVk),
-								 entry.down.defaultDisplayName};
-		input.left = ButtonInput{entry.left.defaultVk,
-								 is_mouse_button(entry.left.defaultVk),
-								 entry.left.defaultDisplayName};
-		input.right = ButtonInput{entry.right.defaultVk,
-								  is_mouse_button(entry.right.defaultVk),
-								  entry.right.defaultDisplayName};
+		input.up = defaultBindingFor(entry.up.defaultVk, entry.up.defaultDisplayName);
+		input.down = defaultBindingFor(entry.down.defaultVk, entry.down.defaultDisplayName);
+		input.left = defaultBindingFor(entry.left.defaultVk, entry.left.defaultDisplayName);
+		input.right = defaultBindingFor(entry.right.defaultVk, entry.right.defaultDisplayName);
 		m_thumbsticks[thumbstickIndex(entry.thumbstick)] = input;
 	}
 
@@ -335,8 +350,7 @@ void KeymapProfile::resetToDefaults()
 	for (const auto &entry : kTriggerTable)
 	{
 		TriggerInput input;
-		input.button_input =
-			ButtonInput{entry.defaultVk, is_mouse_button(entry.defaultVk), entry.defaultDisplayName};
+		input.binding = defaultBindingFor(entry.defaultVk, entry.defaultDisplayName);
 		input.threshold = kDefaultTriggerThreshold;
 		m_triggers[triggerIndex(entry.trigger)] = input;
 	}
@@ -348,15 +362,13 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 
 	for (const auto &entry : kButtonTable)
 	{
-		ButtonInput input;
-		input.vk = settings.value(QString("buttons/") + entry.profileKey, entry.defaultVk).toUInt();
-		input.is_mouse_button = input.vk != 0 && is_mouse_button(input.vk);
-		input.displayName = input.vk != 0 ? settings
-												.value(QString("button_display_names/") + entry.profileKey,
-													   entry.defaultDisplayName)
-												.toString()
-										  : QString();
-		m_buttons[buttonIndex(entry.button)] = input;
+		const InputBinding defaultValue = defaultButtonBinding(entry);
+		m_buttons[buttonIndex(entry.button)] =
+			loadBinding(settings,
+						QString("buttons/") + entry.profileKey,
+						QString("button_display_names/") + entry.profileKey,
+						entry.defaultDisplayName,
+						defaultValue);
 	}
 
 	for (const auto &entry : kThumbstickTable)
@@ -373,13 +385,11 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 	for (const auto &entry : kTriggerTable)
 	{
 		TriggerInput input;
-		input.button_input.vk = settings.value(QString(entry.key), entry.defaultVk).toUInt();
-		input.button_input.is_mouse_button =
-			input.button_input.vk != 0 && is_mouse_button(input.button_input.vk);
-		input.button_input.displayName =
-			input.button_input.vk != 0
-				? settings.value(QString(entry.displayNameKey), entry.defaultDisplayName).toString()
-				: QString();
+		input.binding = loadBinding(settings,
+									QString(entry.key),
+									QString(entry.displayNameKey),
+									entry.defaultDisplayName,
+									defaultBindingFor(entry.defaultVk, entry.defaultDisplayName));
 		input.threshold = settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat();
 		m_triggers[triggerIndex(entry.trigger)] = input;
 	}
@@ -399,9 +409,10 @@ void KeymapProfile::saveToSettings(QSettings &settings) const
 
 	for (const auto &entry : kButtonTable)
 	{
-		const ButtonInput &input = m_buttons[buttonIndex(entry.button)];
-		settings.setValue(QString("buttons/") + entry.profileKey, input.vk);
-		settings.setValue(QString("button_display_names/") + entry.profileKey, input.displayName);
+		saveBinding(settings,
+					QString("buttons/") + entry.profileKey,
+					QString("button_display_names/") + entry.profileKey,
+					m_buttons[buttonIndex(entry.button)]);
 	}
 
 	for (const auto &entry : kThumbstickTable)
@@ -417,8 +428,7 @@ void KeymapProfile::saveToSettings(QSettings &settings) const
 	for (const auto &entry : kTriggerTable)
 	{
 		const TriggerInput &input = m_triggers[triggerIndex(entry.trigger)];
-		settings.setValue(QString(entry.key), input.button_input.vk);
+		saveBinding(settings, QString(entry.key), QString(entry.displayNameKey), input.binding);
 		settings.setValue(QString(entry.thresholdKey), input.threshold);
-		settings.setValue(QString(entry.displayNameKey), input.button_input.displayName);
 	}
 }

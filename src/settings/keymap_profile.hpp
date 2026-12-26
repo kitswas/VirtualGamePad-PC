@@ -19,8 +19,8 @@ class KeymapProfile
 	bool load(const QString &profilePath);
 	bool save(const QString &profilePath) const;
 
-	const ButtonInput &buttonBinding(GamepadButtons button) const;
-	void setButtonBinding(GamepadButtons button, const ButtonInput &binding);
+	const InputBinding &buttonBinding(GamepadButtons button) const;
+	void setButtonBinding(GamepadButtons button, const InputBinding &binding);
 
 	const ThumbstickInput &thumbstickInput(Thumbstick thumb) const;
 	void setThumbstickInput(Thumbstick thumb, const ThumbstickInput &input);
@@ -33,7 +33,7 @@ class KeymapProfile
   private:
 	static constexpr std::size_t kButtonCount = 14;
 
-	std::array<ButtonInput, kButtonCount> m_buttons{};
+	std::array<InputBinding, kButtonCount> m_buttons{};
 	std::array<ThumbstickInput, 2> m_thumbsticks{};
 	std::array<TriggerInput, 2> m_triggers{};
 

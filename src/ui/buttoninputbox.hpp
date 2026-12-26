@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../settings/input_types.hpp"
+
 #include <QEvent>
 #include <QKeyEvent>
 #include <QLineEdit>
@@ -7,20 +9,10 @@
 #include <Qt>
 
 /**
- * @brief Platform-native key code type.
- *
- * On Windows: Windows virtual key codes (VK_*) from QKeyEvent::nativeVirtualKey()
- * On Linux: evdev keycodes (KEY_*) from QKeyEvent::nativeScanCode()
- *
- * @see ButtonInputBox::keyPressEvent() for details on platform differences.
- */
-using KeyCodeType = quint32;
-
-/**
  * @brief A QLineEdit subclass for capturing keyboard and mouse input for key mapping.
  *
- * This widget captures a single key press or mouse button click and stores the
- * platform-native key code for use in input simulation.
+ * This widget captures a single key press or mouse button click as a portable
+ * InputBinding. Platform coding lives in input_types.hpp.
  */
 class ButtonInputBox : public QLineEdit
 {
@@ -29,20 +21,14 @@ class ButtonInputBox : public QLineEdit
 	explicit ButtonInputBox(QWidget *parent = nullptr);
 	~ButtonInputBox() override = default;
 
-	/// @brief Returns the captured platform-native key code.
-	KeyCodeType keyCode() const;
+	/// @brief Returns the captured binding.
+	InputBinding binding() const;
 
-	/// @brief Clears the captured key code and display name.
-	void clearKeyCode();
+	/// @brief Clears the captured binding and display name.
+	void clearBinding();
 
-	/// @brief Returns the human-readable display name of the captured key.
-	QString displayName() const;
-
-	/// @brief Sets the display name without changing the key code.
-	void setDisplayName(const QString &displayName);
-
-	/// @brief Sets both the key code and display name.
-	void setKeyCodeAndDisplayName(KeyCodeType vk, const QString &displayName);
+	/// @brief Sets the captured binding.
+	void setBinding(const InputBinding &binding);
 
   protected:
 	bool event(QEvent *event) override;
@@ -83,7 +69,6 @@ class ButtonInputBox : public QLineEdit
 	void mousePressEvent(QMouseEvent *event) override;
 
   private:
-	KeyCodeType m_vk = 0;
-	QString m_displayName;
+	InputBinding m_binding;
 	void updateDisplay();
 };
