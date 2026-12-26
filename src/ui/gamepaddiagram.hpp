@@ -97,8 +97,7 @@ class GamepadDiagram : public QWidget
   private:
 	int cellIndexAt(const QPointF &position) const;
 
-	QSvgRenderer m_lightRenderer;
-	QSvgRenderer m_nightRenderer;
+	QSvgRenderer m_renderer;
 	std::optional<KeymapTarget> m_selected;
 	std::vector<QString> m_labels;
 };

@@ -1,7 +1,6 @@
 <RCC>
     <qresource prefix="/">
-        <file>diagrams/gamepad_light.svg</file>
-        <file>diagrams/gamepad_night.svg</file>
+        <file>diagrams/gamepad.svg</file>
         <file>logos/GamepadIcon.png</file>
         <file>logos/GamepadIcon.svg</file>
         <file>logos/GamepadIcon_transparent.png</file>
