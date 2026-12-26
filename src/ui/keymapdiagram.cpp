@@ -140,10 +140,10 @@ constexpr GeometryEntry kGeometry[] = {
 	{InputKind::Key, 0x4C, MouseButton::None, 15.25, 2.5, 1.0, 1.0, "Del"},
 	{InputKind::Key, 0x4D, MouseButton::None, 16.25, 2.5, 1.0, 1.0, "End"},
 	{InputKind::Key, 0x4E, MouseButton::None, 17.25, 2.5, 1.0, 1.0, "PgDn"},
-	{InputKind::Key, 0x52, MouseButton::None, 16.25, 3.5, 1.0, 1.0, "Up"},
-	{InputKind::Key, 0x50, MouseButton::None, 15.25, 4.5, 1.0, 1.0, "Left"},
-	{InputKind::Key, 0x51, MouseButton::None, 16.25, 4.5, 1.0, 1.0, "Down"},
-	{InputKind::Key, 0x4F, MouseButton::None, 17.25, 4.5, 1.0, 1.0, "Right"},
+	{InputKind::Key, 0x52, MouseButton::None, 16.25, 4.5, 1.0, 1.0, "Up"},
+	{InputKind::Key, 0x50, MouseButton::None, 15.25, 5.5, 1.0, 1.0, "Left"},
+	{InputKind::Key, 0x51, MouseButton::None, 16.25, 5.5, 1.0, 1.0, "Down"},
+	{InputKind::Key, 0x4F, MouseButton::None, 17.25, 5.5, 1.0, 1.0, "Right"},
 
 	// Numpad
 	{InputKind::Key, 0x53, MouseButton::None, 18.5, 1.5, 1.0, 1.0, "Num"},
