@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../VGP_Data_Exchange/C/GameButtons.h"
+#include "gamepad_types.hpp"
 #include "input_keys.hpp"
 
 #include <QString>
@@ -266,22 +266,4 @@ struct TriggerInput
 {
 	InputBinding binding{}; // The input to execute when trigger is beyond threshold
 	float threshold = 0.5f; // Button press threshold (0.0 to 1.0)
-};
-
-/**
- * Thumbstick enum
- */
-enum Thumbstick
-{
-	Thumbstick_Left,
-	Thumbstick_Right
-};
-
-/**
- * Trigger enum
- */
-enum class Trigger
-{
-	Left,
-	Right
 };

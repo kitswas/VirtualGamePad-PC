@@ -159,7 +159,7 @@
         </widget>
        </item>
        <item>
-        <widget class="KeymapDiagram" name="keymapDiagram" native="true">
+        <widget class="GamepadDiagram" name="gamepadDiagram" native="true">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
            <horstretch>0</horstretch>
@@ -1025,9 +1025,9 @@
    <header>../../../src/ui/buttoninputbox.hpp</header>
   </customwidget>
   <customwidget>
-   <class>KeymapDiagram</class>
+   <class>GamepadDiagram</class>
    <extends>QWidget</extends>
-   <header>../../../src/ui/keymapdiagram.hpp</header>
+   <header>../../../src/ui/gamepaddiagram.hpp</header>
   </customwidget>
  </customwidgets>
  <resources/>

@@ -83,6 +83,7 @@ set(PROJECT_SOURCES
     src/networking/server.cpp
     src/networking/server.hpp
     src/networking/server.ui
+    src/settings/gamepad_types.hpp
     src/settings/input_keys.hpp
     src/settings/settings.hpp
     src/settings/settings_session.cpp
@@ -101,8 +102,8 @@ set(PROJECT_SOURCES
     src/ui/badge.hpp
     src/ui/buttoninputbox.cpp
     src/ui/buttoninputbox.hpp
-    src/ui/keymapdiagram.cpp
-    src/ui/keymapdiagram.hpp
+    src/ui/gamepaddiagram.cpp
+    src/ui/gamepaddiagram.hpp
     src/ui/mainmenu.cpp
     src/ui/mainmenu.hpp
     src/ui/mainmenu.ui

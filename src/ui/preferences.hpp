@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../settings/settings_session.hpp"
-#include "keymapdiagram.hpp"
+#include "gamepaddiagram.hpp"
 
 #include <QString>
 #include <QWidget>
@@ -42,10 +42,10 @@ class Preferences : public QWidget
 	void change_key_inputs();
 	void change_thumbstick_inputs();
 	void change_trigger_inputs();
-	void setup_keymap_diagram();
-	void refresh_keymap_diagram();
-	void select_keymap_target(KeymapTarget target);
-	void focus_keymap_target(KeymapTarget target);
+	void setup_gamepad_diagram();
+	void refresh_gamepad_diagram();
+	void select_gamepad_target(KeymapTarget target);
+	void focus_gamepad_target(KeymapTarget target);
 	void setup_profile_management();
 	void refresh_profile_list();
 	void update_executor_notes();

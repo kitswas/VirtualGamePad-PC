@@ -1,12 +1,12 @@
 #pragma once
 
-#include "../settings/input_types.hpp"
+#include "../settings/gamepad_types.hpp"
 
 #include <QPointF>
 #include <QSize>
 #include <QString>
 #include <QWidget>
-#include <cstdint>
+#include <QtGlobal>
 #include <optional>
 #include <vector>
 
@@ -29,7 +29,7 @@ struct KeymapTarget
 
 	Kind kind = Kind::Button;
 	GamepadButtons button = GamepadButtons_None;
-	Thumbstick thumbstick = Thumbstick_Left;
+	Thumbstick thumbstick = Thumbstick::Left;
 	ThumbstickDirection direction = ThumbstickDirection::Up;
 	Trigger trigger = Trigger::Left;
 
@@ -61,27 +61,26 @@ struct KeymapTarget
 	bool operator==(const KeymapTarget &) const = default;
 };
 
-struct KeymapDiagramItem
+struct GamepadDiagramItem
 {
 	KeymapTarget target;
 	QString label;
-	InputBinding hardware;
 };
 
-struct KeymapDiagramSnapshot
+struct GamepadDiagramSnapshot
 {
-	std::vector<KeymapDiagramItem> items;
+	std::vector<GamepadDiagramItem> items;
 	std::optional<KeymapTarget> selected;
 };
 
-class KeymapDiagram : public QWidget
+class GamepadDiagram : public QWidget
 {
 	Q_OBJECT
 
   public:
-	explicit KeymapDiagram(QWidget *parent = nullptr);
+	explicit GamepadDiagram(QWidget *parent = nullptr);
 
-	void setSnapshot(KeymapDiagramSnapshot snapshot);
+	void setSnapshot(GamepadDiagramSnapshot snapshot);
 	QSize sizeHint() const override;
 	bool hasHeightForWidth() const override;
 	int heightForWidth(int width) const override;
@@ -95,14 +94,8 @@ class KeymapDiagram : public QWidget
 	void mousePressEvent(QMouseEvent *event) override;
 
   private:
-	struct PositionGroup
-	{
-		std::vector<KeymapDiagramItem> items;
-		bool selected = false;
-	};
-
-	int groupIndexAt(const QPointF &position) const;
+	int cellIndexAt(const QPointF &position) const;
 
 	std::optional<KeymapTarget> m_selected;
-	std::vector<PositionGroup> m_groups;
+	std::vector<QString> m_labels;
 };

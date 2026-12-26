@@ -78,7 +78,7 @@ struct ThumbstickProfileEntry
 };
 
 constexpr ThumbstickProfileEntry kThumbstickTable[] = {
-	{Thumbstick_Left,
+	{Thumbstick::Left,
 	 "thumbsticks/LeftThumbstickMode",
 	 {DirectionProfileEntry{"thumbsticks/LeftThumbstickUp",
 							"thumbstick_display_names/LeftThumbstickUp",
@@ -96,7 +96,7 @@ constexpr ThumbstickProfileEntry kThumbstickTable[] = {
 							"thumbstick_display_names/LeftThumbstickRight",
 							"D",
 							hid::D}}},
-	{Thumbstick_Right,
+	{Thumbstick::Right,
 	 "thumbsticks/RightThumbstickMode",
 	 {DirectionProfileEntry{"thumbsticks/RightThumbstickUp",
 							"thumbstick_display_names/RightThumbstickUp",

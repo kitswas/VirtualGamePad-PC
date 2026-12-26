@@ -389,12 +389,12 @@ bool KeyboardMouseExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_readi
 			handleButtonUp(binding);
 	}
 
-	handleThumbstickInput(profile.thumbstickInput(Thumbstick_Left),
+	handleThumbstickInput(profile.thumbstickInput(Thumbstick::Left),
 						  reading.left_thumbstick_x,
 						  reading.left_thumbstick_y,
 						  THRESHOLD);
 
-	handleThumbstickInput(profile.thumbstickInput(Thumbstick_Right),
+	handleThumbstickInput(profile.thumbstickInput(Thumbstick::Right),
 						  reading.right_thumbstick_x,
 						  reading.right_thumbstick_y,
 						  THRESHOLD);
