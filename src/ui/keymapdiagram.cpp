@@ -1,9 +1,12 @@
 #include "keymapdiagram.hpp"
 
+#include <QApplication>
 #include <QEvent>
 #include <QFont>
 #include <QFontMetricsF>
+#include <QGuiApplication>
 #include <QHelpEvent>
+#include <QInputMethod>
 #include <QMouseEvent>
 #include <QPaintEvent>
 #include <QPainter>
@@ -298,7 +301,23 @@ KeymapDiagram::KeymapDiagram(QWidget *parent) : QWidget(parent)
 	setSizePolicy(policy);
 
 	m_groups.resize(std::size(kGeometry));
+	refreshLegends();
 
+	qApp->installEventFilter(this);
+	if (QInputMethod *inputMethod = QGuiApplication::inputMethod())
+		connect(inputMethod,
+				&QInputMethod::localeChanged,
+				this,
+				[this]
+				{
+					refreshLegends();
+				});
+}
+
+void KeymapDiagram::refreshLegends()
+{
+	m_layoutLegends.reload();
+	m_legends.clear();
 	m_legends.reserve(std::size(kGeometry));
 	for (const GeometryEntry &entry : kGeometry)
 	{
@@ -308,6 +327,7 @@ KeymapDiagram::KeymapDiagram(QWidget *parent) : QWidget(parent)
 		else
 			m_legends.push_back(fallback);
 	}
+	update();
 }
 
 void KeymapDiagram::setSnapshot(KeymapDiagramSnapshot snapshot)
@@ -409,8 +429,18 @@ void KeymapDiagram::mousePressEvent(QMouseEvent *event)
 	QWidget::mousePressEvent(event);
 }
 
+bool KeymapDiagram::eventFilter(QObject *watched, QEvent *event)
+{
+	if (watched == qApp &&
+		(event->type() == QEvent::ApplicationActivate || event->type() == QEvent::LocaleChange))
+		refreshLegends();
+	return QWidget::eventFilter(watched, event);
+}
+
 bool KeymapDiagram::event(QEvent *event)
 {
+	if (event->type() == QEvent::LocaleChange)
+		refreshLegends();
 	if (event->type() == QEvent::ToolTip)
 	{
 		const QHelpEvent *helpEvent = static_cast<QHelpEvent *>(event);

@@ -87,6 +87,7 @@ class KeymapDiagram : public QWidget
 	bool hasHeightForWidth() const override;
 	int heightForWidth(int width) const override;
 	bool event(QEvent *event) override;
+	bool eventFilter(QObject *watched, QEvent *event) override;
 
   signals:
 	void targetActivated(KeymapTarget target);
@@ -103,6 +104,7 @@ class KeymapDiagram : public QWidget
 	};
 
 	int groupIndexAt(const QPointF &position) const;
+	void refreshLegends();
 
 	std::optional<KeymapTarget> m_selected;
 	std::vector<PositionGroup> m_groups;

@@ -20,6 +20,7 @@ class LayoutLegends
 	LayoutLegends &operator=(LayoutLegends &&) = delete;
 
 	QString legendForUsage(quint16 usage, const QString &fallback) const;
+	void reload();
 
   private:
 	struct State;

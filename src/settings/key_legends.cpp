@@ -27,6 +27,8 @@ QString normalizeLegend(const QString &raw, const QString &fallback)
 	const QString trimmed = raw.trimmed();
 	if (trimmed.isEmpty() || trimmed.size() > 5)
 		return fallback;
+	if (trimmed == QStringLiteral("?") && fallback != trimmed)
+		return fallback;
 	for (const QChar ch : trimmed)
 	{
 		if (ch.category() == QChar::Other_Control)
@@ -60,8 +62,14 @@ struct LayoutLegends::State
 #endif
 };
 
-LayoutLegends::LayoutLegends() : m_state(std::make_unique<State>())
+LayoutLegends::LayoutLegends()
 {
+	reload();
+}
+
+void LayoutLegends::reload()
+{
+	m_state = std::make_unique<State>();
 #if defined(__linux__) && defined(HAVE_XKBCOMMON)
 	m_state->context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
 	if (!m_state->context)
@@ -86,14 +94,22 @@ QString LayoutLegends::legendForUsage(quint16 usage, const QString &fallback) co
 	const quint16 scan = input_keys::windowsScanForUsage(usage);
 	if (scan == 0)
 		return fallback;
-	LONG lParam = static_cast<LONG>(scan & 0xFF) << 16;
-	if ((scan & 0xE000) != 0)
-		lParam |= static_cast<LONG>(0x01000000);
-	wchar_t buffer[64] = {};
-	const int length = GetKeyNameTextW(lParam, buffer, 64);
-	if (length <= 0)
+	const HKL layout = GetKeyboardLayout(0);
+	const UINT scanByte = scan & 0xFFu;
+	const UINT vk = MapVirtualKeyExW(scanByte, MAPVK_VSC_TO_VK_EX, layout);
+	if (vk == 0)
 		return fallback;
-	return normalizeLegend(QString::fromWCharArray(buffer, length), fallback);
+	BYTE keyState[256] = {};
+	wchar_t buffer[64] = {};
+	// Flag 0x4: do not change kernel keyboard/dead-key state.
+	const int length = ToUnicodeEx(vk, scanByte, keyState, buffer, 64, 0x4, layout);
+	if (length == 0)
+		return fallback;
+	const int charCount = length < 0 ? -length : length;
+	if (charCount > 64)
+		return fallback;
+	return normalizeLegend(QString::fromUtf16(reinterpret_cast<const char16_t *>(buffer), charCount),
+						   fallback);
 #elif defined(__linux__) && defined(HAVE_XKBCOMMON)
 	if (!m_state->state)
 		return fallback;
