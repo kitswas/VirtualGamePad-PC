@@ -67,7 +67,7 @@ const std::array<CellGeometry, 24> kCells = {{
 	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Down), QStringView(u"\u2193"), QStringView(u"Left Stick Down"), QPointF(200.0, 300.0), 150.0, ControlShape::Stick, QPointF(200.0, 190.0), 160.0, QRectF()},
 	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Left), QStringView(u"\u2190"), QStringView(u"Left Stick Left"), QPointF(90.0, 190.0), 120.0, ControlShape::Stick, QPointF(200.0, 190.0), 160.0, QRectF()},
 	{KeymapTarget::forThumbstick(Thumbstick::Left, ThumbstickDirection::Right), QStringView(u"\u2192"), QStringView(u"Left Stick Right"), QPointF(310.0, 190.0), 120.0, ControlShape::Stick, QPointF(200.0, 190.0), 160.0, QRectF()},
-	{KeymapTarget::forButton(GamepadButtons_LeftThumbstick), QStringView(u"L3"), QStringView(u"Left Stick Click"), QPointF(200.0, 394.0), 200.0, ControlShape::Circle, QPointF(200.0, 190.0), kStickKnobRadiusU, QRectF()},
+	{KeymapTarget::forButton(GamepadButtons_LeftThumbstick), QStringView(u"L3"), QStringView(u"Left Stick Long Press"), QPointF(200.0, 394.0), 200.0, ControlShape::Circle, QPointF(200.0, 190.0), kStickKnobRadiusU, QRectF()},
 
 	{KeymapTarget::forButton(GamepadButtons_DPadUp), QStringView(), QStringView(u"D-Pad Up"), QPointF(375.0, 500.0), 150.0, ControlShape::Circle, QPointF(520.0, 500.0), 60.0, QRectF()},
 	{KeymapTarget::forButton(GamepadButtons_DPadDown), QStringView(), QStringView(u"D-Pad Down"), QPointF(520.0, 772.0), 160.0, ControlShape::Circle, QPointF(520.0, 680.0), 60.0, QRectF()},
@@ -78,7 +78,7 @@ const std::array<CellGeometry, 24> kCells = {{
 	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Down), QStringView(u"\u2193"), QStringView(u"Right Stick Down"), QPointF(1025.0, 714.0), 160.0, ControlShape::Stick, QPointF(1025.0, 610.0), 150.0, QRectF()},
 	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Left), QStringView(u"\u2190"), QStringView(u"Right Stick Left"), QPointF(921.0, 610.0), 120.0, ControlShape::Stick, QPointF(1025.0, 610.0), 150.0, QRectF()},
 	{KeymapTarget::forThumbstick(Thumbstick::Right, ThumbstickDirection::Right), QStringView(u"\u2192"), QStringView(u"Right Stick Right"), QPointF(1129.0, 610.0), 120.0, ControlShape::Stick, QPointF(1025.0, 610.0), 150.0, QRectF()},
-	{KeymapTarget::forButton(GamepadButtons_RightThumbstick), QStringView(u"R3"), QStringView(u"Right Stick Click"), QPointF(790.0, 714.0), 170.0, ControlShape::Circle, QPointF(1025.0, 610.0), kStickKnobRadiusU, QRectF()},
+	{KeymapTarget::forButton(GamepadButtons_RightThumbstick), QStringView(u"R3"), QStringView(u"Right Stick Long Press"), QPointF(790.0, 714.0), 170.0, ControlShape::Circle, QPointF(1025.0, 610.0), kStickKnobRadiusU, QRectF()},
 
 	{KeymapTarget::forButton(GamepadButtons_Y), QStringView(), QStringView(u"Y Button"), QPointF(1050.0, 95.0), 140.0, ControlShape::Circle, QPointF(1170.0, 105.0), 56.0, QRectF()},
 	{KeymapTarget::forButton(GamepadButtons_X), QStringView(), QStringView(u"X Button"), QPointF(950.0, 190.0), 150.0, ControlShape::Circle, QPointF(1085.0, 190.0), 56.0, QRectF()},
