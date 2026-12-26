@@ -8,6 +8,7 @@ ButtonInputBox::ButtonInputBox(QWidget *parent) : QLineEdit(parent)
 {
 	setReadOnly(false);
 	setClearButtonEnabled(true);
+	setMinimumHeight(26);
 }
 
 InputBinding ButtonInputBox::binding() const
