@@ -16,8 +16,9 @@ enum class ProfileChangeResult
 {
 	Ok,
 	EmptyName,
+	InvalidName,
 	AlreadyExists,
-	ActiveProfile,
+	LastProfile,
 	NotFound,
 	Failed
 };
@@ -31,9 +32,11 @@ class SettingsSession
 {
   public:
 	static constexpr const char *DEFAULT_PROFILE_NAME = "Default";
-	static constexpr int DEFAULT_MOUSE_SENSITIVITY = 10;
-	static constexpr int MOUSE_SENSITIVITY_MULTIPLIER = 10;
+	static constexpr int DEFAULT_MOUSE_SENSITIVITY = 10;	   // ini units
+	static constexpr int MOUSE_SENSITIVITY_MULTIPLIER = 10;	   // ini units per internal multiplier
 	static constexpr int MOUSE_SENSITIVITY_SLIDER_SCALE = 100; // internal units per slider step
+	static constexpr int MIN_MOUSE_SENSITIVITY_SLIDER = 1;
+	static constexpr int MAX_MOUSE_SENSITIVITY_SLIDER = 18;
 	static constexpr quint16 DEFAULT_PORT_NUMBER = 0;
 	static constexpr ExecutorType DEFAULT_EXECUTOR_TYPE = ExecutorType::KeyboardMouseExecutor;
 
@@ -68,14 +71,8 @@ class SettingsSession
 	{
 		return m_activeProfileName;
 	}
-	const KeymapProfile &activeProfile() const
-	{
-		return m_profile;
-	}
-	KeymapProfile &activeProfile()
-	{
-		return m_profile;
-	}
+	const KeymapProfile &activeProfile() const;
+	KeymapProfile &activeProfile();
 
 	QStringList availableProfiles() const;
 	ProfileChangeResult switchProfile(const QString &profileName);
@@ -94,6 +91,9 @@ class SettingsSession
 		return m_profilesDir;
 	}
 
+	static int triggerThresholdPercent(float threshold);
+	static float triggerThresholdFromPercent(double percent);
+
   private:
 	QString m_settingsFilePath;
 	QString m_profilesDir;
@@ -101,10 +101,10 @@ class SettingsSession
 	quint16 m_port = DEFAULT_PORT_NUMBER;
 	ExecutorType m_executorType = DEFAULT_EXECUTOR_TYPE;
 	QString m_activeProfileName = DEFAULT_PROFILE_NAME;
-	KeymapProfile m_profile;
-	QMap<QString, KeymapProfile> m_newProfiles;
+	QMap<QString, KeymapProfile> m_profiles;
 	QStringList m_deletedProfiles;
 
 	QString profilePath(const QString &profileName) const;
+	bool isValidProfileName(const QString &profileName) const;
 	void load();
 };

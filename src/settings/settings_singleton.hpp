@@ -33,11 +33,6 @@ class SettingsSingleton
 		return m_session.executorType();
 	}
 
-	QString activeProfileName() const
-	{
-		return m_session.activeProfileName();
-	}
-
 	const KeymapProfile &activeKeymapProfile() const
 	{
 		return m_session.activeProfile();

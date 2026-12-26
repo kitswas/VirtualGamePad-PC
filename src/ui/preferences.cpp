@@ -12,10 +12,81 @@
 #include <QMessageBox>
 #include <QSlider>
 #include <QStandardPaths>
+#include <array>
 
 #if defined(__linux__) || defined(__unix__)
 #include <unistd.h>
 #endif
+
+namespace
+{
+struct ButtonWidgetEntry
+{
+	ButtonInputBox *Ui::Preferences::*widget;
+	GamepadButtons button;
+};
+
+const std::array<ButtonWidgetEntry, KeymapProfile::kButtonCount> kButtonWidgets = {{
+	{&Ui::Preferences::menumap, GamepadButtons_Menu},
+	{&Ui::Preferences::viewmap, GamepadButtons_View},
+	{&Ui::Preferences::amap, GamepadButtons_A},
+	{&Ui::Preferences::bmap, GamepadButtons_B},
+	{&Ui::Preferences::xmap, GamepadButtons_X},
+	{&Ui::Preferences::ymap, GamepadButtons_Y},
+	{&Ui::Preferences::dupmap, GamepadButtons_DPadUp},
+	{&Ui::Preferences::ddownmap, GamepadButtons_DPadDown},
+	{&Ui::Preferences::dleftmap, GamepadButtons_DPadLeft},
+	{&Ui::Preferences::drightmap, GamepadButtons_DPadRight},
+	{&Ui::Preferences::Ltmap, GamepadButtons_LeftShoulder},
+	{&Ui::Preferences::Rtmap, GamepadButtons_RightShoulder},
+	{&Ui::Preferences::lthumbmap, GamepadButtons_LeftThumbstick},
+	{&Ui::Preferences::rthumbmap, GamepadButtons_RightThumbstick},
+}};
+
+struct ThumbstickWidgetEntry
+{
+	QCheckBox *Ui::Preferences::*mouseMove;
+	ButtonInputBox *Ui::Preferences::*up;
+	ButtonInputBox *Ui::Preferences::*down;
+	ButtonInputBox *Ui::Preferences::*left;
+	ButtonInputBox *Ui::Preferences::*right;
+};
+
+const std::array<ThumbstickWidgetEntry, KeymapProfile::kThumbstickCount> kThumbstickWidgets = {{
+	{&Ui::Preferences::leftThumbMouseMove,
+	 &Ui::Preferences::leftThumbUpMap,
+	 &Ui::Preferences::leftThumbDownMap,
+	 &Ui::Preferences::leftThumbLeftMap,
+	 &Ui::Preferences::leftThumbRightMap},
+	{&Ui::Preferences::rightThumbMouseMove,
+	 &Ui::Preferences::rightThumbUpMap,
+	 &Ui::Preferences::rightThumbDownMap,
+	 &Ui::Preferences::rightThumbLeftMap,
+	 &Ui::Preferences::rightThumbRightMap},
+}};
+
+QString profileChangeMessage(ProfileChangeResult result, const QString &profileName, const QString &action)
+{
+	switch (result)
+	{
+	case ProfileChangeResult::EmptyName:
+		return "Profile name cannot be empty.";
+	case ProfileChangeResult::InvalidName:
+		return "Profile name contains characters that are not allowed.";
+	case ProfileChangeResult::AlreadyExists:
+		return "A profile named '" + profileName + "' already exists.";
+	case ProfileChangeResult::LastProfile:
+		return "At least one profile must remain.";
+	case ProfileChangeResult::NotFound:
+		return "Profile '" + profileName + "' was not found.";
+	case ProfileChangeResult::Failed:
+		return "Failed to " + action + " profile '" + profileName + "'.";
+	case ProfileChangeResult::Ok:
+		break;
+	}
+	return {};
+}
+} // namespace
 
 Preferences::Preferences(QWidget *parent)
 	: QWidget(parent), ui(new Ui::Preferences), m_session(SettingsSingleton::instance().settingsFilePath(),
@@ -128,7 +199,7 @@ void Preferences::new_profile()
 	bool ok;
 	QString profileName =
 		QInputDialog::getText(this, "New Profile", "Enter profile name:", QLineEdit::Normal, "", &ok);
-	if (!ok || profileName.isEmpty())
+	if (!ok)
 		return;
 
 	qInfo() << "Creating new profile:" << profileName;
@@ -136,37 +207,36 @@ void Preferences::new_profile()
 	// Ensure current UI values are captured by the draft profile.
 	change_key_inputs();
 
-	switch (m_session.createProfile(profileName))
+	const ProfileChangeResult result = m_session.createProfile(profileName);
+	if (result != ProfileChangeResult::Ok)
 	{
-	case ProfileChangeResult::Ok:
-		qInfo() << "Profile created in draft:" << profileName;
-		refresh_profile_list();
-		ui->profileComboBox->setCurrentText(profileName);
-		currentProfile = profileName;
-		QMessageBox::information(this,
-								 "Profile Created",
-								 "Profile '" + profileName + "' created. Press OK to save.");
-		break;
-	case ProfileChangeResult::AlreadyExists:
-		qWarning() << "Profile creation failed - profile already exists:" << profileName;
-		QMessageBox::warning(this,
-							 "Profile Exists",
-							 "A profile with this name already exists. Please choose a different name.");
-		break;
-	default:
-		qCritical() << "Failed to create profile:" << profileName;
-		QMessageBox::warning(this, "Error", "Failed to create profile '" + profileName + "'");
-		break;
+		const QString message = profileChangeMessage(result, profileName, "create");
+		if (result == ProfileChangeResult::AlreadyExists)
+		{
+			qWarning() << "Profile creation failed - profile already exists:" << profileName;
+			QMessageBox::warning(this, "Profile Exists", message);
+		}
+		else
+		{
+			qCritical() << "Failed to create profile:" << profileName << message;
+			QMessageBox::warning(this, "Profile Error", message);
+		}
+		return;
 	}
+
+	qInfo() << "Profile created in draft:" << profileName;
+	refresh_profile_list();
+	ui->profileComboBox->setCurrentText(profileName);
+	currentProfile = profileName;
+	QMessageBox::information(this,
+							 "Profile Created",
+							 "Profile '" + profileName + "' created. Press OK to save.");
 }
 
 void Preferences::delete_profile()
 {
 	QString profileName = ui->profileComboBox->currentText();
 	qInfo() << "Attempting to delete profile:" << profileName;
-
-	if (profileName.isEmpty())
-		return;
 
 	// Confirm deletion
 	QMessageBox::StandardButton reply;
@@ -177,73 +247,66 @@ void Preferences::delete_profile()
 	if (reply != QMessageBox::Yes)
 		return;
 
-	switch (m_session.deleteProfile(profileName))
+	const ProfileChangeResult result = m_session.deleteProfile(profileName);
+	if (result != ProfileChangeResult::Ok)
 	{
-	case ProfileChangeResult::Ok:
-		qInfo() << "Profile marked for deletion:" << profileName;
-		refresh_profile_list();
-		ui->profileComboBox->blockSignals(true);
-		ui->profileComboBox->setCurrentText(m_session.activeProfileName());
-		currentProfile = m_session.activeProfileName();
-		ui->profileComboBox->blockSignals(false);
-		QMessageBox::information(this,
-								 "Profile Deleted",
-								 "Profile '" + profileName + "' deleted. Press OK to save.");
-		break;
-	case ProfileChangeResult::ActiveProfile:
-		QMessageBox::warning(this,
-							 "Cannot Delete",
-							 "Cannot delete the active profile. Switch to another profile first.");
-		break;
-	case ProfileChangeResult::NotFound:
-		QMessageBox::warning(this, "Error", "Failed to delete profile '" + profileName + "'");
-		break;
-	default:
-		qCritical() << "Failed to delete profile:" << profileName;
-		QMessageBox::warning(this, "Error", "Failed to delete profile '" + profileName + "'");
-		break;
+		const QString title =
+			result == ProfileChangeResult::LastProfile ? "Cannot Delete" : "Profile Error";
+		const QString message = profileChangeMessage(result, profileName, "delete");
+		qCritical() << "Failed to delete profile:" << profileName << message;
+		QMessageBox::warning(this, title, message);
+		return;
 	}
+
+	qInfo() << "Profile marked for deletion:" << profileName;
+	refresh_profile_list();
+	ui->profileComboBox->blockSignals(true);
+	ui->profileComboBox->setCurrentText(m_session.activeProfileName());
+	currentProfile = m_session.activeProfileName();
+	ui->profileComboBox->blockSignals(false);
+	load_keys();
+	QMessageBox::information(this,
+							 "Profile Deleted",
+							 "Profile '" + profileName + "' deleted. Press OK to save.");
 }
 
 void Preferences::profile_selection_changed(const QString &profileName)
 {
-	if (profileName.isEmpty())
-		return;
-
 	qDebug() << "Profile selection changed to:" << profileName;
 
-	switch (m_session.switchProfile(profileName))
+	const ProfileChangeResult result = m_session.switchProfile(profileName);
+	if (result != ProfileChangeResult::Ok)
 	{
-	case ProfileChangeResult::Ok:
-		qInfo() << "Profile loaded into draft:" << profileName;
-		currentProfile = profileName;
-		load_keys();
-		break;
-	default:
-		qCritical() << "Failed to load profile:" << profileName;
-		QMessageBox::warning(this, "Error", "Failed to load profile '" + profileName + "'");
-		break;
+		if (result != ProfileChangeResult::EmptyName)
+		{
+			const QString message = profileChangeMessage(result, profileName, "load");
+			qCritical() << "Failed to load profile:" << profileName << message;
+			QMessageBox::warning(this, "Profile Error", message);
+		}
+		ui->profileComboBox->blockSignals(true);
+		ui->profileComboBox->setCurrentText(currentProfile);
+		ui->profileComboBox->blockSignals(false);
+		return;
 	}
+
+	qInfo() << "Profile loaded into draft:" << profileName;
+	currentProfile = profileName;
+	load_keys();
 }
 
 void Preferences::load_thumbsticks()
 {
-	auto const &profile = m_session.activeProfile();
-	// Left thumbstick
-	const auto &left = profile.thumbstickInput(Thumbstick_Left);
-	ui->leftThumbMouseMove->setChecked(left.is_mouse_move);
-	ui->leftThumbUpMap->setBinding(left.up);
-	ui->leftThumbDownMap->setBinding(left.down);
-	ui->leftThumbLeftMap->setBinding(left.left);
-	ui->leftThumbRightMap->setBinding(left.right);
-
-	// Right thumbstick
-	const auto &right = profile.thumbstickInput(Thumbstick_Right);
-	ui->rightThumbMouseMove->setChecked(right.is_mouse_move);
-	ui->rightThumbUpMap->setBinding(right.up);
-	ui->rightThumbDownMap->setBinding(right.down);
-	ui->rightThumbLeftMap->setBinding(right.left);
-	ui->rightThumbRightMap->setBinding(right.right);
+	const auto &profile = m_session.activeProfile();
+	for (std::size_t i = 0; i < kThumbstickWidgets.size(); ++i)
+	{
+		const auto &widgets = kThumbstickWidgets[i];
+		const ThumbstickInput &input = profile.thumbstickInput(static_cast<Thumbstick>(i));
+		(ui->*widgets.mouseMove)->setChecked(input.is_mouse_move);
+		(ui->*widgets.up)->setBinding(input.up);
+		(ui->*widgets.down)->setBinding(input.down);
+		(ui->*widgets.left)->setBinding(input.left);
+		(ui->*widgets.right)->setBinding(input.right);
+	}
 }
 
 void Preferences::load_triggers()
@@ -253,36 +316,19 @@ void Preferences::load_triggers()
 	// Left trigger
 	const auto &leftTrigger = profile.triggerInput(Trigger::Left);
 	ui->leftTriggerButtonMap->setBinding(leftTrigger.binding);
-	ui->leftTriggerThreshold->setValue(leftTrigger.threshold * 100.0); // Convert from [0.0-1.0] to [0-100]%
+	ui->leftTriggerThreshold->setValue(SettingsSession::triggerThresholdPercent(leftTrigger.threshold));
 
 	// Right trigger
 	const auto &rightTrigger = profile.triggerInput(Trigger::Right);
 	ui->rightTriggerButtonMap->setBinding(rightTrigger.binding);
-	ui->rightTriggerThreshold->setValue(rightTrigger.threshold *
-										100.0); // Convert from [0.0-1.0] to [0-100]%
+	ui->rightTriggerThreshold->setValue(SettingsSession::triggerThresholdPercent(rightTrigger.threshold));
 }
 
 void Preferences::change_key_inputs()
 {
 	auto &profile = m_session.activeProfile();
-	auto getBox = [&](ButtonInputBox const *box, GamepadButtons btn)
-	{
-		profile.setButtonBinding(btn, box->binding());
-	};
-	getBox(ui->xmap, GamepadButtons_X);
-	getBox(ui->ymap, GamepadButtons_Y);
-	getBox(ui->amap, GamepadButtons_A);
-	getBox(ui->bmap, GamepadButtons_B);
-	getBox(ui->Ltmap, GamepadButtons_LeftShoulder);
-	getBox(ui->Rtmap, GamepadButtons_RightShoulder);
-	getBox(ui->ddownmap, GamepadButtons_DPadDown);
-	getBox(ui->dupmap, GamepadButtons_DPadUp);
-	getBox(ui->drightmap, GamepadButtons_DPadRight);
-	getBox(ui->dleftmap, GamepadButtons_DPadLeft);
-	getBox(ui->viewmap, GamepadButtons_View);
-	getBox(ui->menumap, GamepadButtons_Menu);
-	getBox(ui->lthumbmap, GamepadButtons_LeftThumbstick);
-	getBox(ui->rthumbmap, GamepadButtons_RightThumbstick);
+	for (const auto &entry : kButtonWidgets)
+		profile.setButtonBinding(entry.button, (ui->*entry.widget)->binding());
 	change_thumbstick_inputs();
 	change_trigger_inputs();
 }
@@ -290,23 +336,17 @@ void Preferences::change_key_inputs()
 void Preferences::change_thumbstick_inputs()
 {
 	auto &profile = m_session.activeProfile();
-	// Left thumbstick
-	ThumbstickInput left;
-	left.is_mouse_move = ui->leftThumbMouseMove->isChecked();
-	left.up = ui->leftThumbUpMap->binding();
-	left.down = ui->leftThumbDownMap->binding();
-	left.left = ui->leftThumbLeftMap->binding();
-	left.right = ui->leftThumbRightMap->binding();
-	profile.setThumbstickInput(Thumbstick_Left, left);
-
-	// Right thumbstick
-	ThumbstickInput right;
-	right.is_mouse_move = ui->rightThumbMouseMove->isChecked();
-	right.up = ui->rightThumbUpMap->binding();
-	right.down = ui->rightThumbDownMap->binding();
-	right.left = ui->rightThumbLeftMap->binding();
-	right.right = ui->rightThumbRightMap->binding();
-	profile.setThumbstickInput(Thumbstick_Right, right);
+	for (std::size_t i = 0; i < kThumbstickWidgets.size(); ++i)
+	{
+		const auto &widgets = kThumbstickWidgets[i];
+		ThumbstickInput input;
+		input.is_mouse_move = (ui->*widgets.mouseMove)->isChecked();
+		input.up = (ui->*widgets.up)->binding();
+		input.down = (ui->*widgets.down)->binding();
+		input.left = (ui->*widgets.left)->binding();
+		input.right = (ui->*widgets.right)->binding();
+		profile.setThumbstickInput(static_cast<Thumbstick>(i), input);
+	}
 }
 
 void Preferences::change_trigger_inputs()
@@ -316,43 +356,26 @@ void Preferences::change_trigger_inputs()
 	// Left trigger
 	TriggerInput leftTrigger;
 	leftTrigger.binding = ui->leftTriggerButtonMap->binding();
-	// Convert from [0-100]% to [0.0-1.0]
-	leftTrigger.threshold = static_cast<float>(ui->leftTriggerThreshold->value() / 100.0);
+	leftTrigger.threshold = SettingsSession::triggerThresholdFromPercent(ui->leftTriggerThreshold->value());
 	profile.setTriggerInput(Trigger::Left, leftTrigger);
 
 	// Right trigger
 	TriggerInput rightTrigger;
 	rightTrigger.binding = ui->rightTriggerButtonMap->binding();
-	// Convert from [0-100]% to [0.0-1.0]
-	rightTrigger.threshold = static_cast<float>(ui->rightTriggerThreshold->value() / 100.0);
+	rightTrigger.threshold =
+		SettingsSession::triggerThresholdFromPercent(ui->rightTriggerThreshold->value());
 	profile.setTriggerInput(Trigger::Right, rightTrigger);
 }
 
 /**
- * Displays the key to which each button is mapped to.
- * Saves the initial key maps in variables that can be changed later if user wants to.
+ * Loads button, thumbstick, and trigger mappings from the active draft profile
+ * into the Preferences widgets.
  */
 void Preferences::load_keys()
 {
-	auto const &profile = m_session.activeProfile();
-	auto setBox = [&](ButtonInputBox *box, GamepadButtons btn)
-	{
-		box->setBinding(profile.buttonBinding(btn));
-	};
-	setBox(ui->xmap, GamepadButtons_X);
-	setBox(ui->ymap, GamepadButtons_Y);
-	setBox(ui->amap, GamepadButtons_A);
-	setBox(ui->bmap, GamepadButtons_B);
-	setBox(ui->Rtmap, GamepadButtons_RightShoulder);
-	setBox(ui->Ltmap, GamepadButtons_LeftShoulder);
-	setBox(ui->ddownmap, GamepadButtons_DPadDown);
-	setBox(ui->dupmap, GamepadButtons_DPadUp);
-	setBox(ui->drightmap, GamepadButtons_DPadRight);
-	setBox(ui->dleftmap, GamepadButtons_DPadLeft);
-	setBox(ui->viewmap, GamepadButtons_View);
-	setBox(ui->menumap, GamepadButtons_Menu);
-	setBox(ui->lthumbmap, GamepadButtons_LeftThumbstick);
-	setBox(ui->rthumbmap, GamepadButtons_RightThumbstick);
+	const auto &profile = m_session.activeProfile();
+	for (const auto &entry : kButtonWidgets)
+		(ui->*entry.widget)->setBinding(profile.buttonBinding(entry.button));
 	load_thumbsticks();
 	load_triggers();
 }
