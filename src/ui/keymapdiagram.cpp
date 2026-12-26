@@ -1,12 +1,9 @@
 #include "keymapdiagram.hpp"
 
-#include <QApplication>
 #include <QEvent>
 #include <QFont>
 #include <QFontMetricsF>
-#include <QGuiApplication>
 #include <QHelpEvent>
-#include <QInputMethod>
 #include <QMouseEvent>
 #include <QPaintEvent>
 #include <QPainter>
@@ -41,136 +38,135 @@ struct GeometryEntry
 	double y;
 	double w;
 	double h;
-	const char *legend;
 };
 
 // All positions are in key units: keyboard 22.5u x 6.5u, mouse 4u x 6.5u at x=23.5u.
 // clang-format off
 constexpr GeometryEntry kGeometry[] = {
 	// Function row
-	{InputKind::Key, 0x29, MouseButton::None, 0.0, 0.0, 1.0, 1.0, "Esc"},
-	{InputKind::Key, 0x3A, MouseButton::None, 2.0, 0.0, 1.0, 1.0, "F1"},
-	{InputKind::Key, 0x3B, MouseButton::None, 3.0, 0.0, 1.0, 1.0, "F2"},
-	{InputKind::Key, 0x3C, MouseButton::None, 4.0, 0.0, 1.0, 1.0, "F3"},
-	{InputKind::Key, 0x3D, MouseButton::None, 5.0, 0.0, 1.0, 1.0, "F4"},
-	{InputKind::Key, 0x3E, MouseButton::None, 6.5, 0.0, 1.0, 1.0, "F5"},
-	{InputKind::Key, 0x3F, MouseButton::None, 7.5, 0.0, 1.0, 1.0, "F6"},
-	{InputKind::Key, 0x40, MouseButton::None, 8.5, 0.0, 1.0, 1.0, "F7"},
-	{InputKind::Key, 0x41, MouseButton::None, 9.5, 0.0, 1.0, 1.0, "F8"},
-	{InputKind::Key, 0x42, MouseButton::None, 11.0, 0.0, 1.0, 1.0, "F9"},
-	{InputKind::Key, 0x43, MouseButton::None, 12.0, 0.0, 1.0, 1.0, "F10"},
-	{InputKind::Key, 0x44, MouseButton::None, 13.0, 0.0, 1.0, 1.0, "F11"},
-	{InputKind::Key, 0x45, MouseButton::None, 14.0, 0.0, 1.0, 1.0, "F12"},
-	{InputKind::Key, 0x46, MouseButton::None, 15.25, 0.0, 1.0, 1.0, "PrtSc"},
-	{InputKind::Key, 0x47, MouseButton::None, 16.25, 0.0, 1.0, 1.0, "ScrLk"},
+	{InputKind::Key, 0x29, MouseButton::None, 0.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x3A, MouseButton::None, 2.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x3B, MouseButton::None, 3.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x3C, MouseButton::None, 4.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x3D, MouseButton::None, 5.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x3E, MouseButton::None, 6.5, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x3F, MouseButton::None, 7.5, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x40, MouseButton::None, 8.5, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x41, MouseButton::None, 9.5, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x42, MouseButton::None, 11.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x43, MouseButton::None, 12.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x44, MouseButton::None, 13.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x45, MouseButton::None, 14.0, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x46, MouseButton::None, 15.25, 0.0, 1.0, 1.0},
+	{InputKind::Key, 0x47, MouseButton::None, 16.25, 0.0, 1.0, 1.0},
 
 	// Number row
-	{InputKind::Key, 0x35, MouseButton::None, 0.0, 1.5, 1.0, 1.0, "`"},
-	{InputKind::Key, 0x1E, MouseButton::None, 1.0, 1.5, 1.0, 1.0, "1"},
-	{InputKind::Key, 0x1F, MouseButton::None, 2.0, 1.5, 1.0, 1.0, "2"},
-	{InputKind::Key, 0x20, MouseButton::None, 3.0, 1.5, 1.0, 1.0, "3"},
-	{InputKind::Key, 0x21, MouseButton::None, 4.0, 1.5, 1.0, 1.0, "4"},
-	{InputKind::Key, 0x22, MouseButton::None, 5.0, 1.5, 1.0, 1.0, "5"},
-	{InputKind::Key, 0x23, MouseButton::None, 6.0, 1.5, 1.0, 1.0, "6"},
-	{InputKind::Key, 0x24, MouseButton::None, 7.0, 1.5, 1.0, 1.0, "7"},
-	{InputKind::Key, 0x25, MouseButton::None, 8.0, 1.5, 1.0, 1.0, "8"},
-	{InputKind::Key, 0x26, MouseButton::None, 9.0, 1.5, 1.0, 1.0, "9"},
-	{InputKind::Key, 0x27, MouseButton::None, 10.0, 1.5, 1.0, 1.0, "0"},
-	{InputKind::Key, 0x2D, MouseButton::None, 11.0, 1.5, 1.0, 1.0, "-"},
-	{InputKind::Key, 0x2E, MouseButton::None, 12.0, 1.5, 1.0, 1.0, "="},
-	{InputKind::Key, 0x2A, MouseButton::None, 13.0, 1.5, 2.0, 1.0, "Bksp"},
+	{InputKind::Key, 0x35, MouseButton::None, 0.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x1E, MouseButton::None, 1.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x1F, MouseButton::None, 2.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x20, MouseButton::None, 3.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x21, MouseButton::None, 4.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x22, MouseButton::None, 5.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x23, MouseButton::None, 6.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x24, MouseButton::None, 7.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x25, MouseButton::None, 8.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x26, MouseButton::None, 9.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x27, MouseButton::None, 10.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x2D, MouseButton::None, 11.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x2E, MouseButton::None, 12.0, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x2A, MouseButton::None, 13.0, 1.5, 2.0, 1.0},
 
 	// QWERTY row
-	{InputKind::Key, 0x2B, MouseButton::None, 0.0, 2.5, 1.5, 1.0, "Tab"},
-	{InputKind::Key, 0x14, MouseButton::None, 1.5, 2.5, 1.0, 1.0, "Q"},
-	{InputKind::Key, 0x1A, MouseButton::None, 2.5, 2.5, 1.0, 1.0, "W"},
-	{InputKind::Key, 0x08, MouseButton::None, 3.5, 2.5, 1.0, 1.0, "E"},
-	{InputKind::Key, 0x15, MouseButton::None, 4.5, 2.5, 1.0, 1.0, "R"},
-	{InputKind::Key, 0x17, MouseButton::None, 5.5, 2.5, 1.0, 1.0, "T"},
-	{InputKind::Key, 0x1C, MouseButton::None, 6.5, 2.5, 1.0, 1.0, "Y"},
-	{InputKind::Key, 0x18, MouseButton::None, 7.5, 2.5, 1.0, 1.0, "U"},
-	{InputKind::Key, 0x0C, MouseButton::None, 8.5, 2.5, 1.0, 1.0, "I"},
-	{InputKind::Key, 0x12, MouseButton::None, 9.5, 2.5, 1.0, 1.0, "O"},
-	{InputKind::Key, 0x13, MouseButton::None, 10.5, 2.5, 1.0, 1.0, "P"},
-	{InputKind::Key, 0x2F, MouseButton::None, 11.5, 2.5, 1.0, 1.0, "["},
-	{InputKind::Key, 0x30, MouseButton::None, 12.5, 2.5, 1.0, 1.0, "]"},
-	{InputKind::Key, 0x31, MouseButton::None, 13.5, 2.5, 1.5, 1.0, "\\"},
+	{InputKind::Key, 0x2B, MouseButton::None, 0.0, 2.5, 1.5, 1.0},
+	{InputKind::Key, 0x14, MouseButton::None, 1.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x1A, MouseButton::None, 2.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x08, MouseButton::None, 3.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x15, MouseButton::None, 4.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x17, MouseButton::None, 5.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x1C, MouseButton::None, 6.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x18, MouseButton::None, 7.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x0C, MouseButton::None, 8.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x12, MouseButton::None, 9.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x13, MouseButton::None, 10.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x2F, MouseButton::None, 11.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x30, MouseButton::None, 12.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x31, MouseButton::None, 13.5, 2.5, 1.5, 1.0},
 
 	// Home row
-	{InputKind::Key, 0x39, MouseButton::None, 0.0, 3.5, 1.75, 1.0, "Caps"},
-	{InputKind::Key, 0x04, MouseButton::None, 1.75, 3.5, 1.0, 1.0, "A"},
-	{InputKind::Key, 0x16, MouseButton::None, 2.75, 3.5, 1.0, 1.0, "S"},
-	{InputKind::Key, 0x07, MouseButton::None, 3.75, 3.5, 1.0, 1.0, "D"},
-	{InputKind::Key, 0x09, MouseButton::None, 4.75, 3.5, 1.0, 1.0, "F"},
-	{InputKind::Key, 0x0A, MouseButton::None, 5.75, 3.5, 1.0, 1.0, "G"},
-	{InputKind::Key, 0x0B, MouseButton::None, 6.75, 3.5, 1.0, 1.0, "H"},
-	{InputKind::Key, 0x0D, MouseButton::None, 7.75, 3.5, 1.0, 1.0, "J"},
-	{InputKind::Key, 0x0E, MouseButton::None, 8.75, 3.5, 1.0, 1.0, "K"},
-	{InputKind::Key, 0x0F, MouseButton::None, 9.75, 3.5, 1.0, 1.0, "L"},
-	{InputKind::Key, 0x33, MouseButton::None, 10.75, 3.5, 1.0, 1.0, ";"},
-	{InputKind::Key, 0x34, MouseButton::None, 11.75, 3.5, 1.0, 1.0, "'"},
-	{InputKind::Key, 0x28, MouseButton::None, 12.75, 3.5, 2.25, 1.0, "Enter"},
+	{InputKind::Key, 0x39, MouseButton::None, 0.0, 3.5, 1.75, 1.0},
+	{InputKind::Key, 0x04, MouseButton::None, 1.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x16, MouseButton::None, 2.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x07, MouseButton::None, 3.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x09, MouseButton::None, 4.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x0A, MouseButton::None, 5.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x0B, MouseButton::None, 6.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x0D, MouseButton::None, 7.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x0E, MouseButton::None, 8.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x0F, MouseButton::None, 9.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x33, MouseButton::None, 10.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x34, MouseButton::None, 11.75, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x28, MouseButton::None, 12.75, 3.5, 2.25, 1.0},
 
 	// Shift row (ISO: 1.25u left shift, 102nd key at 1.25u, Z still starts at 2.25u)
-	{InputKind::Key, 0xE1, MouseButton::None, 0.0, 4.5, 1.25, 1.0, "Shift"},
-	{InputKind::Key, 0x64, MouseButton::None, 1.25, 4.5, 1.0, 1.0, "\\"},
-	{InputKind::Key, 0x1D, MouseButton::None, 2.25, 4.5, 1.0, 1.0, "Z"},
-	{InputKind::Key, 0x1B, MouseButton::None, 3.25, 4.5, 1.0, 1.0, "X"},
-	{InputKind::Key, 0x06, MouseButton::None, 4.25, 4.5, 1.0, 1.0, "C"},
-	{InputKind::Key, 0x19, MouseButton::None, 5.25, 4.5, 1.0, 1.0, "V"},
-	{InputKind::Key, 0x05, MouseButton::None, 6.25, 4.5, 1.0, 1.0, "B"},
-	{InputKind::Key, 0x11, MouseButton::None, 7.25, 4.5, 1.0, 1.0, "N"},
-	{InputKind::Key, 0x10, MouseButton::None, 8.25, 4.5, 1.0, 1.0, "M"},
-	{InputKind::Key, 0x36, MouseButton::None, 9.25, 4.5, 1.0, 1.0, ","},
-	{InputKind::Key, 0x37, MouseButton::None, 10.25, 4.5, 1.0, 1.0, "."},
-	{InputKind::Key, 0x38, MouseButton::None, 11.25, 4.5, 1.0, 1.0, "/"},
-	{InputKind::Key, 0xE5, MouseButton::None, 12.25, 4.5, 2.75, 1.0, "Shift"},
+	{InputKind::Key, 0xE1, MouseButton::None, 0.0, 4.5, 1.25, 1.0},
+	{InputKind::Key, 0x64, MouseButton::None, 1.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x1D, MouseButton::None, 2.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x1B, MouseButton::None, 3.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x06, MouseButton::None, 4.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x19, MouseButton::None, 5.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x05, MouseButton::None, 6.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x11, MouseButton::None, 7.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x10, MouseButton::None, 8.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x36, MouseButton::None, 9.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x37, MouseButton::None, 10.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x38, MouseButton::None, 11.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0xE5, MouseButton::None, 12.25, 4.5, 2.75, 1.0},
 
 	// Bottom row
-	{InputKind::Key, 0xE0, MouseButton::None, 0.0, 5.5, 1.25, 1.0, "Ctrl"},
-	{InputKind::Key, 0xE3, MouseButton::None, 1.25, 5.5, 1.25, 1.0, "Win"},
-	{InputKind::Key, 0xE2, MouseButton::None, 2.5, 5.5, 1.25, 1.0, "Alt"},
-	{InputKind::Key, 0x2C, MouseButton::None, 3.75, 5.5, 6.25, 1.0, "Space"},
-	{InputKind::Key, 0xE6, MouseButton::None, 10.0, 5.5, 1.25, 1.0, "Alt"},
-	{InputKind::Key, 0xE7, MouseButton::None, 11.25, 5.5, 1.25, 1.0, "Win"},
-	{InputKind::Key, 0x65, MouseButton::None, 12.5, 5.5, 1.25, 1.0, "Menu"},
-	{InputKind::Key, 0xE4, MouseButton::None, 13.75, 5.5, 1.25, 1.0, "Ctrl"},
+	{InputKind::Key, 0xE0, MouseButton::None, 0.0, 5.5, 1.25, 1.0},
+	{InputKind::Key, 0xE3, MouseButton::None, 1.25, 5.5, 1.25, 1.0},
+	{InputKind::Key, 0xE2, MouseButton::None, 2.5, 5.5, 1.25, 1.0},
+	{InputKind::Key, 0x2C, MouseButton::None, 3.75, 5.5, 6.25, 1.0},
+	{InputKind::Key, 0xE6, MouseButton::None, 10.0, 5.5, 1.25, 1.0},
+	{InputKind::Key, 0xE7, MouseButton::None, 11.25, 5.5, 1.25, 1.0},
+	{InputKind::Key, 0x65, MouseButton::None, 12.5, 5.5, 1.25, 1.0},
+	{InputKind::Key, 0xE4, MouseButton::None, 13.75, 5.5, 1.25, 1.0},
 
 	// Navigation cluster
-	{InputKind::Key, 0x49, MouseButton::None, 15.25, 1.5, 1.0, 1.0, "Ins"},
-	{InputKind::Key, 0x4A, MouseButton::None, 16.25, 1.5, 1.0, 1.0, "Home"},
-	{InputKind::Key, 0x4B, MouseButton::None, 17.25, 1.5, 1.0, 1.0, "PgUp"},
-	{InputKind::Key, 0x4C, MouseButton::None, 15.25, 2.5, 1.0, 1.0, "Del"},
-	{InputKind::Key, 0x4D, MouseButton::None, 16.25, 2.5, 1.0, 1.0, "End"},
-	{InputKind::Key, 0x4E, MouseButton::None, 17.25, 2.5, 1.0, 1.0, "PgDn"},
-	{InputKind::Key, 0x52, MouseButton::None, 16.25, 4.5, 1.0, 1.0, "Up"},
-	{InputKind::Key, 0x50, MouseButton::None, 15.25, 5.5, 1.0, 1.0, "Left"},
-	{InputKind::Key, 0x51, MouseButton::None, 16.25, 5.5, 1.0, 1.0, "Down"},
-	{InputKind::Key, 0x4F, MouseButton::None, 17.25, 5.5, 1.0, 1.0, "Right"},
+	{InputKind::Key, 0x49, MouseButton::None, 15.25, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x4A, MouseButton::None, 16.25, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x4B, MouseButton::None, 17.25, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x4C, MouseButton::None, 15.25, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x4D, MouseButton::None, 16.25, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x4E, MouseButton::None, 17.25, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x52, MouseButton::None, 16.25, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x50, MouseButton::None, 15.25, 5.5, 1.0, 1.0},
+	{InputKind::Key, 0x51, MouseButton::None, 16.25, 5.5, 1.0, 1.0},
+	{InputKind::Key, 0x4F, MouseButton::None, 17.25, 5.5, 1.0, 1.0},
 
 	// Numpad
-	{InputKind::Key, 0x53, MouseButton::None, 18.5, 1.5, 1.0, 1.0, "Num"},
-	{InputKind::Key, 0x54, MouseButton::None, 19.5, 1.5, 1.0, 1.0, "/"},
-	{InputKind::Key, 0x55, MouseButton::None, 20.5, 1.5, 1.0, 1.0, "*"},
-	{InputKind::Key, 0x56, MouseButton::None, 21.5, 1.5, 1.0, 1.0, "-"},
-	{InputKind::Key, 0x5F, MouseButton::None, 18.5, 2.5, 1.0, 1.0, "7"},
-	{InputKind::Key, 0x60, MouseButton::None, 19.5, 2.5, 1.0, 1.0, "8"},
-	{InputKind::Key, 0x61, MouseButton::None, 20.5, 2.5, 1.0, 1.0, "9"},
-	{InputKind::Key, 0x57, MouseButton::None, 21.5, 2.5, 1.0, 2.0, "+"},
-	{InputKind::Key, 0x5C, MouseButton::None, 18.5, 3.5, 1.0, 1.0, "4"},
-	{InputKind::Key, 0x5D, MouseButton::None, 19.5, 3.5, 1.0, 1.0, "5"},
-	{InputKind::Key, 0x5E, MouseButton::None, 20.5, 3.5, 1.0, 1.0, "6"},
-	{InputKind::Key, 0x59, MouseButton::None, 18.5, 4.5, 1.0, 1.0, "1"},
-	{InputKind::Key, 0x5A, MouseButton::None, 19.5, 4.5, 1.0, 1.0, "2"},
-	{InputKind::Key, 0x5B, MouseButton::None, 20.5, 4.5, 1.0, 1.0, "3"},
-	{InputKind::Key, 0x58, MouseButton::None, 21.5, 4.5, 1.0, 2.0, "Enter"},
-	{InputKind::Key, 0x62, MouseButton::None, 18.5, 5.5, 2.0, 1.0, "0"},
-	{InputKind::Key, 0x63, MouseButton::None, 20.5, 5.5, 1.0, 1.0, "."},
+	{InputKind::Key, 0x53, MouseButton::None, 18.5, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x54, MouseButton::None, 19.5, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x55, MouseButton::None, 20.5, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x56, MouseButton::None, 21.5, 1.5, 1.0, 1.0},
+	{InputKind::Key, 0x5F, MouseButton::None, 18.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x60, MouseButton::None, 19.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x61, MouseButton::None, 20.5, 2.5, 1.0, 1.0},
+	{InputKind::Key, 0x57, MouseButton::None, 21.5, 2.5, 1.0, 2.0},
+	{InputKind::Key, 0x5C, MouseButton::None, 18.5, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x5D, MouseButton::None, 19.5, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x5E, MouseButton::None, 20.5, 3.5, 1.0, 1.0},
+	{InputKind::Key, 0x59, MouseButton::None, 18.5, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x5A, MouseButton::None, 19.5, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x5B, MouseButton::None, 20.5, 4.5, 1.0, 1.0},
+	{InputKind::Key, 0x58, MouseButton::None, 21.5, 4.5, 1.0, 2.0},
+	{InputKind::Key, 0x62, MouseButton::None, 18.5, 5.5, 2.0, 1.0},
+	{InputKind::Key, 0x63, MouseButton::None, 20.5, 5.5, 1.0, 1.0},
 
 	// Three-button mouse
-	{InputKind::MouseButton, 0, MouseButton::Left, 23.5, 0.0, 1.35, 2.4, "L"},
-	{InputKind::MouseButton, 0, MouseButton::Middle, 24.85, 0.0, 1.3, 2.4, "M"},
-	{InputKind::MouseButton, 0, MouseButton::Right, 26.15, 0.0, 1.35, 2.4, "R"},
+	{InputKind::MouseButton, 0, MouseButton::Left, 23.5, 0.0, 1.35, 2.4},
+	{InputKind::MouseButton, 0, MouseButton::Middle, 24.85, 0.0, 1.3, 2.4},
+	{InputKind::MouseButton, 0, MouseButton::Right, 26.15, 0.0, 1.35, 2.4},
 };
 // clang-format on
 
@@ -222,14 +218,11 @@ struct LabelLayout
 	QFont font;
 	QStringList lines;
 	double rowHeight = 0.0;
-	int overflow = 0;
-	bool fitsAll = false;
 };
 
 LabelLayout layoutLabels(const QStringList &labels, const QRectF &area, const QFont &baseFont)
 {
 	LabelLayout result;
-	result.fitsAll = labels.isEmpty();
 	if (labels.isEmpty() || area.width() <= 0.0 || area.height() <= 0.0)
 		return result;
 
@@ -253,8 +246,6 @@ LabelLayout layoutLabels(const QStringList &labels, const QRectF &area, const QF
 			result.font = font;
 			result.lines = labels;
 			result.rowHeight = rowHeight;
-			result.overflow = 0;
-			result.fitsAll = true;
 			return result;
 		}
 	}
@@ -264,14 +255,10 @@ LabelLayout layoutLabels(const QStringList &labels, const QRectF &area, const QF
 	const QFontMetricsF metrics(font);
 	result.font = font;
 	result.rowHeight = metrics.height();
-	result.fitsAll = false;
 
 	const int capacity = static_cast<int>(std::floor(area.height() / result.rowHeight));
 	if (capacity <= 0)
-	{
-		result.overflow = static_cast<int>(labels.size());
 		return result;
-	}
 
 	QStringList fitting;
 	for (const QString &label : labels)
@@ -286,10 +273,7 @@ LabelLayout layoutLabels(const QStringList &labels, const QRectF &area, const QF
 
 	const int remaining = static_cast<int>(labels.size()) - shown;
 	if (remaining > 0)
-	{
 		result.lines.append(QStringLiteral("+%1").arg(remaining));
-		result.overflow = remaining;
-	}
 	return result;
 }
 } // namespace
@@ -301,33 +285,6 @@ KeymapDiagram::KeymapDiagram(QWidget *parent) : QWidget(parent)
 	setSizePolicy(policy);
 
 	m_groups.resize(std::size(kGeometry));
-	refreshLegends();
-
-	qApp->installEventFilter(this);
-	if (QInputMethod *inputMethod = QGuiApplication::inputMethod())
-		connect(inputMethod,
-				&QInputMethod::localeChanged,
-				this,
-				[this]
-				{
-					refreshLegends();
-				});
-}
-
-void KeymapDiagram::refreshLegends()
-{
-	m_layoutLegends.reload();
-	m_legends.clear();
-	m_legends.reserve(std::size(kGeometry));
-	for (const GeometryEntry &entry : kGeometry)
-	{
-		const QString fallback = QString::fromUtf8(entry.legend);
-		if (entry.kind == InputKind::Key)
-			m_legends.push_back(m_layoutLegends.legendForUsage(entry.keyUsage, fallback));
-		else
-			m_legends.push_back(fallback);
-	}
-	update();
 }
 
 void KeymapDiagram::setSnapshot(KeymapDiagramSnapshot snapshot)
@@ -429,18 +386,8 @@ void KeymapDiagram::mousePressEvent(QMouseEvent *event)
 	QWidget::mousePressEvent(event);
 }
 
-bool KeymapDiagram::eventFilter(QObject *watched, QEvent *event)
-{
-	if (watched == qApp &&
-		(event->type() == QEvent::ApplicationActivate || event->type() == QEvent::LocaleChange))
-		refreshLegends();
-	return QWidget::eventFilter(watched, event);
-}
-
 bool KeymapDiagram::event(QEvent *event)
 {
-	if (event->type() == QEvent::LocaleChange)
-		refreshLegends();
 	if (event->type() == QEvent::ToolTip)
 	{
 		const QHelpEvent *helpEvent = static_cast<QHelpEvent *>(event);
@@ -504,15 +451,6 @@ void KeymapDiagram::paintEvent(QPaintEvent *event)
 	painter.drawRoundedRect(mouseBody, 1.2 * scale, 1.2 * scale);
 
 	const QFont baseFont = font();
-	const QFont legendFontForMetrics = [&]()
-	{
-		QFont legendFont = baseFont;
-		const int legendPx = std::clamp(static_cast<int>(std::lround(0.30 * scale)), 6, 12);
-		legendFont.setPixelSize(legendPx);
-		return legendFont;
-	}();
-	const QFontMetricsF legendMetrics(legendFontForMetrics);
-	const double legendHeight = legendMetrics.height();
 
 	for (std::size_t i = 0; i < std::size(kGeometry); ++i)
 	{
@@ -556,58 +494,26 @@ void KeymapDiagram::paintEvent(QPaintEvent *event)
 		painter.setBrush(faceFill);
 		painter.drawRoundedRect(face, radius, radius);
 
-		const QString legend = m_legends[i];
 		const double innerPad = std::max(1.0, 0.06 * scale);
 		const QRectF inner = face.adjusted(innerPad, innerPad, -innerPad, -innerPad);
 		if (inner.width() <= 0.0 || inner.height() <= 0.0)
 			continue;
 
 		const QColor actionColor = selected ? highlightedTextColor : textColor;
-		QColor legendColor = selected ? highlightedTextColor : mixColor(faceFill, textColor, 0.48);
-		if (selected)
-			legendColor.setAlphaF(0.8f);
 
 		painter.save();
 		painter.setClipRect(inner);
 
-		const QRectF legendArea(inner.left(), inner.bottom() - legendHeight, inner.width(), legendHeight);
-		const QRectF innerWithLegend(inner.left(),
-									 inner.top(),
-									 inner.width(),
-									 std::max(0.0, inner.height() - legendHeight));
-
-		bool showLegend = !legend.isEmpty();
-		QRectF labelArea = innerWithLegend;
-		LabelLayout layout = layoutLabels(labels, innerWithLegend, baseFont);
-		if (showLegend && !labels.isEmpty() && !layout.fitsAll)
-		{
-			showLegend = false;
-			labelArea = inner;
-			layout = layoutLabels(labels, inner, baseFont);
-		}
-		else if (labels.isEmpty())
-		{
-			showLegend = !legend.isEmpty();
-			labelArea = inner;
-		}
-
-		if (showLegend)
-		{
-			painter.setFont(legendFontForMetrics);
-			painter.setPen(legendColor);
-			const QString legendText = legendMetrics.elidedText(legend, Qt::ElideRight, inner.width());
-			painter.drawText(legendArea, Qt::AlignHCenter | Qt::AlignVCenter, legendText);
-		}
-
+		const LabelLayout layout = layoutLabels(labels, inner, baseFont);
 		if (!layout.lines.isEmpty())
 		{
 			painter.setFont(layout.font);
 			painter.setPen(actionColor);
 			const double totalHeight = layout.rowHeight * static_cast<double>(layout.lines.size());
-			double y = labelArea.top() + (labelArea.height() - totalHeight) / 2.0;
+			double y = inner.top() + (inner.height() - totalHeight) / 2.0;
 			for (const QString &line : layout.lines)
 			{
-				const QRectF lineRect(labelArea.left(), y, labelArea.width(), layout.rowHeight);
+				const QRectF lineRect(inner.left(), y, inner.width(), layout.rowHeight);
 				painter.drawText(lineRect, Qt::AlignCenter, line);
 				y += layout.rowHeight;
 			}
