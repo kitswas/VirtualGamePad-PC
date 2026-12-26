@@ -21,7 +21,9 @@ SettingsSingleton::SettingsSingleton()
 	{
 		QString profilePath =
 			QDir::toNativeSeparators(getDataDir() + "/profiles/" + m_activeProfileName + ".ini");
-		m_activeKeymapProfile.load(profilePath);
+		if (!m_activeKeymapProfile.load(profilePath))
+			qWarning() << "Failed to load active profile:" << m_activeProfileName
+					   << "- using defaults until saved.";
 	}
 }
 
@@ -217,12 +219,6 @@ bool SettingsSingleton::loadProfile(const QString &profileName)
 	{
 		qInfo() << "Creating new profile at:" << profilePath;
 
-		// Use default profile as template, or create new if none exists
-		if (m_activeKeymapProfile.buttonMappings.empty())
-		{
-			m_activeKeymapProfile.initializeDefaultMappings();
-		}
-
 		if (!m_activeKeymapProfile.save(profilePath))
 		{
 			qWarning() << "Failed to save new profile at:" << profilePath;
@@ -290,7 +286,7 @@ void SettingsSingleton::resetToDefaults()
 	setExecutorType(DEFAULT_EXECUTOR_TYPE);
 
 	// Reset keymapping in active profile to defaults
-	m_activeKeymapProfile.initializeDefaultMappings();
+	m_activeKeymapProfile.resetToDefaults();
 
 	// Do not save anything till the user confirms in the UI
 	qInfo() << "Settings reset to defaults in UI.";

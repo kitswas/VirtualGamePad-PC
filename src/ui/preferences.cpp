@@ -270,16 +270,16 @@ void Preferences::load_thumbsticks()
 {
 	auto const &profile = SettingsSingleton::instance().activeKeymapProfile();
 	// Left thumbstick
-	ui->leftThumbMouseMove->setChecked(profile.leftThumbMouseMove());
-	auto left = profile.thumbstickInput(Thumbstick_Left);
+	const auto &left = profile.thumbstickInput(Thumbstick_Left);
+	ui->leftThumbMouseMove->setChecked(left.is_mouse_move);
 	ui->leftThumbUpMap->setKeyCodeAndDisplayName(left.up.vk, left.up.displayName);
 	ui->leftThumbDownMap->setKeyCodeAndDisplayName(left.down.vk, left.down.displayName);
 	ui->leftThumbLeftMap->setKeyCodeAndDisplayName(left.left.vk, left.left.displayName);
 	ui->leftThumbRightMap->setKeyCodeAndDisplayName(left.right.vk, left.right.displayName);
 
 	// Right thumbstick
-	ui->rightThumbMouseMove->setChecked(profile.rightThumbMouseMove());
-	auto right = profile.thumbstickInput(Thumbstick_Right);
+	const auto &right = profile.thumbstickInput(Thumbstick_Right);
+	ui->rightThumbMouseMove->setChecked(right.is_mouse_move);
 	ui->rightThumbUpMap->setKeyCodeAndDisplayName(right.up.vk, right.up.displayName);
 	ui->rightThumbDownMap->setKeyCodeAndDisplayName(right.down.vk, right.down.displayName);
 	ui->rightThumbLeftMap->setKeyCodeAndDisplayName(right.left.vk, right.left.displayName);
@@ -291,13 +291,13 @@ void Preferences::load_triggers()
 	auto const &profile = SettingsSingleton::instance().activeKeymapProfile();
 
 	// Left trigger
-	auto leftTrigger = profile.triggerInput(Trigger::Left);
+	const auto &leftTrigger = profile.triggerInput(Trigger::Left);
 	ui->leftTriggerButtonMap->setKeyCodeAndDisplayName(leftTrigger.button_input.vk,
 													   leftTrigger.button_input.displayName);
 	ui->leftTriggerThreshold->setValue(leftTrigger.threshold * 100.0); // Convert from [0.0-1.0] to [0-100]%
 
 	// Right trigger
-	auto rightTrigger = profile.triggerInput(Trigger::Right);
+	const auto &rightTrigger = profile.triggerInput(Trigger::Right);
 	ui->rightTriggerButtonMap->setKeyCodeAndDisplayName(rightTrigger.button_input.vk,
 														rightTrigger.button_input.displayName);
 	ui->rightTriggerThreshold->setValue(rightTrigger.threshold *
@@ -307,11 +307,17 @@ void Preferences::load_triggers()
 void Preferences::change_key_inputs()
 {
 	auto &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto getBinding = [](ButtonInputBox const *box)
+	{
+		ButtonInput input;
+		input.vk = box->keyCode();
+		input.is_mouse_button = input.vk != 0 && is_mouse_button(input.vk);
+		input.displayName = box->displayName();
+		return input;
+	};
 	auto getBox = [&](ButtonInputBox const *box, GamepadButtons btn)
 	{
-		InputKeyCode vk = box->keyCode();
-		QString displayName = box->displayName();
-		profile.setButtonInput(btn, vk, displayName);
+		profile.setButtonBinding(btn, getBinding(box));
 	};
 	getBox(ui->xmap, GamepadButtons_X);
 	getBox(ui->ymap, GamepadButtons_Y);
@@ -334,51 +340,55 @@ void Preferences::change_key_inputs()
 void Preferences::change_thumbstick_inputs()
 {
 	auto &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto getBinding = [](ButtonInputBox const *box)
+	{
+		ButtonInput input;
+		input.vk = box->keyCode();
+		input.is_mouse_button = input.vk != 0 && is_mouse_button(input.vk);
+		input.displayName = box->displayName();
+		return input;
+	};
 	// Left thumbstick
 	ThumbstickInput left;
 	left.is_mouse_move = ui->leftThumbMouseMove->isChecked();
-	left.up.vk = ui->leftThumbUpMap->keyCode();
-	left.up.displayName = ui->leftThumbUpMap->displayName();
-	left.down.vk = ui->leftThumbDownMap->keyCode();
-	left.down.displayName = ui->leftThumbDownMap->displayName();
-	left.left.vk = ui->leftThumbLeftMap->keyCode();
-	left.left.displayName = ui->leftThumbLeftMap->displayName();
-	left.right.vk = ui->leftThumbRightMap->keyCode();
-	left.right.displayName = ui->leftThumbRightMap->displayName();
+	left.up = getBinding(ui->leftThumbUpMap);
+	left.down = getBinding(ui->leftThumbDownMap);
+	left.left = getBinding(ui->leftThumbLeftMap);
+	left.right = getBinding(ui->leftThumbRightMap);
 	profile.setThumbstickInput(Thumbstick_Left, left);
 
 	// Right thumbstick
 	ThumbstickInput right;
 	right.is_mouse_move = ui->rightThumbMouseMove->isChecked();
-	right.up.vk = ui->rightThumbUpMap->keyCode();
-	right.up.displayName = ui->rightThumbUpMap->displayName();
-	right.down.vk = ui->rightThumbDownMap->keyCode();
-	right.down.displayName = ui->rightThumbDownMap->displayName();
-	right.left.vk = ui->rightThumbLeftMap->keyCode();
-	right.left.displayName = ui->rightThumbLeftMap->displayName();
-	right.right.vk = ui->rightThumbRightMap->keyCode();
-	right.right.displayName = ui->rightThumbRightMap->displayName();
+	right.up = getBinding(ui->rightThumbUpMap);
+	right.down = getBinding(ui->rightThumbDownMap);
+	right.left = getBinding(ui->rightThumbLeftMap);
+	right.right = getBinding(ui->rightThumbRightMap);
 	profile.setThumbstickInput(Thumbstick_Right, right);
 }
 
 void Preferences::change_trigger_inputs()
 {
 	auto &profile = SettingsSingleton::instance().activeKeymapProfile();
+	auto getBinding = [](ButtonInputBox const *box)
+	{
+		ButtonInput input;
+		input.vk = box->keyCode();
+		input.is_mouse_button = input.vk != 0 && is_mouse_button(input.vk);
+		input.displayName = box->displayName();
+		return input;
+	};
 
 	// Left trigger
 	TriggerInput leftTrigger;
-	leftTrigger.button_input.vk = ui->leftTriggerButtonMap->keyCode();
-	leftTrigger.button_input.displayName = ui->leftTriggerButtonMap->displayName();
-	leftTrigger.button_input.is_mouse_button = is_mouse_button(leftTrigger.button_input.vk);
+	leftTrigger.button_input = getBinding(ui->leftTriggerButtonMap);
 	// Convert from [0-100]% to [0.0-1.0]
 	leftTrigger.threshold = static_cast<float>(ui->leftTriggerThreshold->value() / 100.0);
 	profile.setTriggerInput(Trigger::Left, leftTrigger);
 
 	// Right trigger
 	TriggerInput rightTrigger;
-	rightTrigger.button_input.vk = ui->rightTriggerButtonMap->keyCode();
-	rightTrigger.button_input.displayName = ui->rightTriggerButtonMap->displayName();
-	rightTrigger.button_input.is_mouse_button = is_mouse_button(rightTrigger.button_input.vk);
+	rightTrigger.button_input = getBinding(ui->rightTriggerButtonMap);
 	// Convert from [0-100]% to [0.0-1.0]
 	rightTrigger.threshold = static_cast<float>(ui->rightTriggerThreshold->value() / 100.0);
 	profile.setTriggerInput(Trigger::Right, rightTrigger);
@@ -393,7 +403,8 @@ void Preferences::load_keys()
 	auto const &profile = SettingsSingleton::instance().activeKeymapProfile();
 	auto setBox = [&](ButtonInputBox *box, GamepadButtons btn)
 	{
-		box->setKeyCodeAndDisplayName(profile.buttonMap(btn), profile.buttonDisplayName(btn));
+		const ButtonInput &binding = profile.buttonBinding(btn);
+		box->setKeyCodeAndDisplayName(binding.vk, binding.displayName);
 	};
 	setBox(ui->xmap, GamepadButtons_X);
 	setBox(ui->ymap, GamepadButtons_Y);

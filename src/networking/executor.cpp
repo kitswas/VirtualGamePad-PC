@@ -319,33 +319,27 @@ bool KeyboardMouseExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_readi
 														GamepadButtons_RightThumbstick};
 	for (auto button : buttons)
 	{
-		InputKeyCode vk = profile.buttonMap(button);
-		if (vk == 0)
+		const ButtonInput &binding = profile.buttonBinding(button);
+		if (binding.vk == 0)
 			continue;
-		ButtonInput input{vk, is_mouse_button(vk), ""};
 		if (reading.buttons_down & button)
-			handleButtonDown(input);
+			handleButtonDown(binding);
 		if (reading.buttons_up & button)
-			handleButtonUp(input);
+			handleButtonUp(binding);
 	}
 
-	handleThumbstickInput(
-		SettingsSingleton::instance().activeKeymapProfile().thumbstickInput(Thumbstick_Left),
-		reading.left_thumbstick_x,
-		reading.left_thumbstick_y,
-		THRESHOLD);
+	handleThumbstickInput(profile.thumbstickInput(Thumbstick_Left),
+						  reading.left_thumbstick_x,
+						  reading.left_thumbstick_y,
+						  THRESHOLD);
 
-	handleThumbstickInput(
-		SettingsSingleton::instance().activeKeymapProfile().thumbstickInput(Thumbstick_Right),
-		reading.right_thumbstick_x,
-		reading.right_thumbstick_y,
-		THRESHOLD);
+	handleThumbstickInput(profile.thumbstickInput(Thumbstick_Right),
+						  reading.right_thumbstick_x,
+						  reading.right_thumbstick_y,
+						  THRESHOLD);
 
-	handleTriggerInput(SettingsSingleton::instance().activeKeymapProfile().triggerInput(Trigger::Left),
-					   reading.left_trigger);
-
-	handleTriggerInput(SettingsSingleton::instance().activeKeymapProfile().triggerInput(Trigger::Right),
-					   reading.right_trigger);
+	handleTriggerInput(profile.triggerInput(Trigger::Left), reading.left_trigger);
+	handleTriggerInput(profile.triggerInput(Trigger::Right), reading.right_trigger);
 
 	return true;
 }
