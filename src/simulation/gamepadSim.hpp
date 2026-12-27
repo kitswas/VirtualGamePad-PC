@@ -40,6 +40,7 @@ class GamepadInjector
 #ifdef _WIN32
 	InjectedInputGamepadInfo gamepadState;
 	InputInjector injector;
+	bool injectionFailureLogged = false;
 #elif defined(__linux__)
 	std::unique_ptr<libevdev, void (*)(libevdev *)> dev;
 	std::unique_ptr<libevdev_uinput, void (*)(libevdev_uinput *)> uidev;

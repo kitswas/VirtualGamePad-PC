@@ -81,15 +81,37 @@ void GamepadInjector::releaseButton(WinRTGamepadButtons button)
 
 void GamepadInjector::inject()
 {
-	if (injector)
+	if (!injector)
+		return;
+
+	try
 	{
-		try
+		injector.InjectGamepadInput(gamepadState);
+		injectionFailureLogged = false;
+	}
+	catch (const winrt::hresult_error &error)
+	{
+		if (!injectionFailureLogged)
 		{
-			injector.InjectGamepadInput(gamepadState);
+			qWarning() << "Failed to inject gamepad input:"
+					   << QString::fromWCharArray(error.message().c_str());
+			injectionFailureLogged = true;
 		}
-		catch (...)
+	}
+	catch (const std::exception &error)
+	{
+		if (!injectionFailureLogged)
 		{
-			qDebug() << "Failed to inject gamepad input";
+			qWarning() << "Failed to inject gamepad input:" << error.what();
+			injectionFailureLogged = true;
+		}
+	}
+	catch (...)
+	{
+		if (!injectionFailureLogged)
+		{
+			qWarning() << "Failed to inject gamepad input: unknown error";
+			injectionFailureLogged = true;
 		}
 	}
 }
