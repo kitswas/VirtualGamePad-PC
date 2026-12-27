@@ -4,6 +4,9 @@
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QStringList>
+#include <QTextStream>
+#include <cstdio>
+#include <cstdlib>
 
 CliOptions parseCommandLine(QCoreApplication &app)
 {
@@ -17,9 +20,38 @@ CliOptions parseCommandLine(QCoreApplication &app)
 		QCoreApplication::translate("main", "Start the server automatically after launch."));
 	parser.addOption(startOption);
 
+	QCommandLineOption logLevelOption(
+		QStringList{"log-level"},
+		QCoreApplication::translate(
+			"main",
+			"Minimum log severity written to the log file: debug, info, warning, critical, or off "
+			"(default: info)."),
+		QCoreApplication::translate("main", "level"));
+	parser.addOption(logLevelOption);
+
 	parser.process(app);
 
 	CliOptions options;
 	options.startServer = parser.isSet(startOption);
+	if (parser.isSet(logLevelOption))
+	{
+		const QString value = parser.value(logLevelOption);
+		const std::optional<LogLevel> level = parseLogLevel(value);
+		if (!level)
+		{
+			{
+				QTextStream err(stderr);
+				err << QCoreApplication::translate(
+						   "main",
+						   "Invalid value '%1' for option '--log-level'. Allowed values: debug, info, "
+						   "warning, critical, off.")
+						   .arg(value)
+					<< '\n'
+					<< parser.helpText() << Qt::flush;
+			}
+			std::exit(EXIT_FAILURE);
+		}
+		options.logLevel = *level;
+	}
 	return options;
 }
