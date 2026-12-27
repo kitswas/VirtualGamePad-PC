@@ -82,7 +82,8 @@ QString filterRulesFor(LogLevel level)
 	const bool info = debug || level == LogLevel::Info;
 	const bool warning = info || level == LogLevel::Warning;
 	const bool critical = warning || level == LogLevel::Critical;
-	return QStringLiteral("*.debug=%1\n*.info=%2\n*.warning=%3\n*.critical=%4")
+	// Restrict rules to Qt's default category so Qt-internal categories keep their own defaults.
+	return QStringLiteral("default.debug=%1\ndefault.info=%2\ndefault.warning=%3\ndefault.critical=%4")
 		.arg(flag(debug), flag(info), flag(warning), flag(critical));
 }
 
