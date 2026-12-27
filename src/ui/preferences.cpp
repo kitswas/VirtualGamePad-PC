@@ -267,11 +267,8 @@ void Preferences::connect_edit_signals()
 				this,
 				[this, entry](const InputBinding &binding)
 				{
-					editProfile(
-						[entry, binding](KeymapProfile &profile)
-						{
-							profile.setButtonBinding(entry.button, binding);
-						});
+					m_session.setButtonBinding(entry.button, binding);
+					updateProfileControls();
 				});
 	}
 
@@ -282,13 +279,10 @@ void Preferences::connect_edit_signals()
 				this,
 				[this, widgets](bool checked)
 				{
-					editProfile(
-						[widgets, checked](KeymapProfile &profile)
-						{
-							ThumbstickInput input = profile.thumbstickInput(widgets.thumbstick);
-							input.is_mouse_move = checked;
-							profile.setThumbstickInput(widgets.thumbstick, input);
-						});
+					ThumbstickInput input = m_session.activeProfile().thumbstickInput(widgets.thumbstick);
+					input.is_mouse_move = checked;
+					m_session.setThumbstickInput(widgets.thumbstick, input);
+					updateProfileControls();
 				});
 
 		auto connectDirection =
@@ -299,13 +293,11 @@ void Preferences::connect_edit_signals()
 					this,
 					[this, widgets, field](const InputBinding &binding)
 					{
-						editProfile(
-							[widgets, field, binding](KeymapProfile &profile)
-							{
-								ThumbstickInput input = profile.thumbstickInput(widgets.thumbstick);
-								input.*field = binding;
-								profile.setThumbstickInput(widgets.thumbstick, input);
-							});
+						ThumbstickInput input =
+							m_session.activeProfile().thumbstickInput(widgets.thumbstick);
+						input.*field = binding;
+						m_session.setThumbstickInput(widgets.thumbstick, input);
+						updateProfileControls();
 					});
 		};
 		connectDirection(widgets.up, &ThumbstickInput::up);
@@ -321,26 +313,20 @@ void Preferences::connect_edit_signals()
 				this,
 				[this, entry](const InputBinding &binding)
 				{
-					editProfile(
-						[entry, binding](KeymapProfile &profile)
-						{
-							TriggerInput input = profile.triggerInput(entry.trigger);
-							input.binding = binding;
-							profile.setTriggerInput(entry.trigger, input);
-						});
+					TriggerInput input = m_session.activeProfile().triggerInput(entry.trigger);
+					input.binding = binding;
+					m_session.setTriggerInput(entry.trigger, input);
+					updateProfileControls();
 				});
 		connect(ui->*entry.threshold,
 				&QDoubleSpinBox::valueChanged,
 				this,
 				[this, entry](double value)
 				{
-					editProfile(
-						[entry, value](KeymapProfile &profile)
-						{
-							TriggerInput input = profile.triggerInput(entry.trigger);
-							input.threshold = SettingsSession::triggerThresholdFromPercent(value);
-							profile.setTriggerInput(entry.trigger, input);
-						});
+					TriggerInput input = m_session.activeProfile().triggerInput(entry.trigger);
+					input.threshold = SettingsSession::triggerThresholdFromPercent(value);
+					m_session.setTriggerInput(entry.trigger, input);
+					updateProfileControls();
 				});
 	}
 

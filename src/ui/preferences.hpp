@@ -5,7 +5,6 @@
 
 #include <QString>
 #include <QWidget>
-#include <utility>
 
 QT_BEGIN_NAMESPACE
 namespace Ui
@@ -34,12 +33,6 @@ class Preferences : public QWidget
 	void executor_type_changed();
 
   private:
-	template <typename Edit> void editProfile(Edit &&edit)
-	{
-		m_session.editActiveProfile(std::forward<Edit>(edit));
-		updateProfileControls();
-	}
-
 	void setup_profile_management();
 	void refresh_profile_list();
 	void updateProfileControls();

@@ -3,10 +3,8 @@
 #include "keymap_profile.hpp"
 
 #include <QMap>
-#include <QSet>
 #include <QString>
 #include <QStringList>
-#include <utility>
 
 enum class ExecutorType
 {
@@ -95,12 +93,9 @@ class SettingsSession
 	{
 		return m_activeProfileDirty;
 	}
-	template <typename Edit> void editActiveProfile(Edit &&edit)
-	{
-		std::forward<Edit>(edit)(mutableActiveProfile());
-		m_activeProfileDirty = true;
-		m_preservedProfiles.remove(m_activeProfileName);
-	}
+	void setButtonBinding(GamepadButtons button, const InputBinding &binding);
+	void setThumbstickInput(Thumbstick thumbstick, const ThumbstickInput &input);
+	void setTriggerInput(Trigger trigger, const TriggerInput &input);
 
 	QStringList availableProfiles() const;
 	ProfileChangeResult switchProfile(const QString &profileName);
@@ -131,9 +126,9 @@ class SettingsSession
 	QString m_activeProfileName = DEFAULT_PROFILE_NAME;
 	QMap<QString, KeymapProfile> m_profiles;
 	bool m_activeProfileDirty = false;
-	QSet<QString> m_preservedProfiles;
 
 	KeymapProfile &mutableActiveProfile();
+	void markActiveProfileEdited();
 	bool isValidProfileName(const QString &profileName) const;
 	void load();
 };
