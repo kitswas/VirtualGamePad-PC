@@ -13,9 +13,11 @@ directory under `profiles/`, as `<ProfileName>.ini`.
 - **Portable build (default):** both directories are the application directory
   (the parent of `bin/`).
 - **Installable build (`-DPORTABLE_BUILD=OFF`):** Qt's standard per-user
-  locations are used (`~/.config` for settings and `~/.local/share` for
-  profiles on Linux; `%LOCALAPPDATA%` for both on Windows).
-- **Debug builds:** the application directory is always used.
+  locations are used (`~/.config/VirtualGamePad` for settings and
+  `~/.local/share/VirtualGamePad` for profiles on Linux;
+  `%LOCALAPPDATA%/<org>/<app>` for both on Windows).
+- **Debug builds:** both directories are the executable directory
+  (`QApplication::applicationDirPath()`, i.e. `bin/`).
 
 The exact paths are shown in Preferences' Help dialog. The active profile name
 is stored in `VirtualGamePad.ini` under `profiles/active`; the default profile
@@ -29,20 +31,39 @@ They do not contain key labels, so a profile can be shared by copying its
 
 ## Session draft and commit
 
-Preferences opens a `SettingsSession` with in-memory copies of settings and
-profiles:
+Preferences opens a `SettingsSession` that loads the settings and all `*.ini`
+profiles eagerly into memory.
 
-- Switching, creating, or deleting profiles, restoring defaults, and editing
-  bindings only change the draft. **Cancel** discards it.
-- A new profile starts as a copy of the active profile. Deleting a profile is
-  staged and switches away if it was active; the file is removed only on
-  commit.
-- **OK** stages every profile and the settings in a temporary sibling directory
-  and backs up the existing live files. It then replaces each live file using
-  `QSaveFile` (atomic per-file replace) and removes deleted profile files only
-  after every replacement succeeds. On any failure, newly placed files are
-  removed and backups restored, so live files stay unchanged; Preferences shows
-  an error and the draft is not applied to the running server.
+- Preferences edits the active profile directly in the in-memory draft;
+  widgets are views of the draft, with no separate capture buffer. Editing the
+  active profile marks it `dirty`.
+- While the active profile is dirty, the profile combo box, **New Profile**,
+  and **Delete Profile** are disabled, and a hint tells the user to press
+  **OK** to save or **Cancel** to discard. Settings-only edits (port, mouse
+  sensitivity, executor) do not mark the profile dirty or block profile
+  switching. **Cancel** drops the whole draft.
+- **Restore Defaults** resets all settings and the active profile to defaults
+  and marks the active profile dirty, so the profile controls stay disabled
+  until **OK** or **Cancel**.
+- A new profile starts as a copy of the active profile. Switching, creating,
+  or deleting profiles mutates the in-memory map only; deleted profile files
+  are simply absent from the next staged folder. None of these changes, nor
+  saves, are applied to disk until **OK**.
+- An unreadable or corrupt profile is loaded as defaults in the draft, but its
+  original file is preserved unchanged on commit unless the user edits that
+  profile (or restores its defaults), in which case the edited draft replaces
+  it. A successful **OK** writes every loaded profile in the current schema,
+  so untouched valid profiles are normalized to schema version 2.
+- **OK** creates a sibling temporary staging directory and stages a complete
+  new `profiles` folder and a settings file in it. It backs up the existing
+  settings file, replaces the live settings file using `QSaveFile`, then swaps
+  the profiles folder by renaming the live folder to a staged backup and the
+  staged folder into place.
+- Any failure rolls back the installed profiles folder and restores the
+  backed-up settings file (or removes a newly created one), leaving live files
+  unchanged; the draft is not applied to the running server. If restoring the
+  backup itself fails, the backup files remain in the staging directory and
+  Preferences shows a critical error with that backup path.
 - Only after a successful commit does the runtime settings snapshot used by the
   server pick up the new values.
 
@@ -124,7 +145,8 @@ sections.
 
 Keyboard bindings use USB HID physical usage IDs rather than characters, so a
 binding refers to the same physical key regardless of keyboard layout or OS.
-Mouse buttons are stored as portable enum values.
+Mouse buttons are stored as portable `mouse:` tokens (`mouse:left`,
+`mouse:right`, `mouse:middle`), not platform codes.
 
 When a key is captured in Preferences, the OS-native event is converted to a
 HID usage: Windows maps virtual-key codes to scan codes and then to HID usages
@@ -165,9 +187,10 @@ layout does not leave stale legends behind.
 - **Windows:** character keys are translated with the active keyboard layout
   (`GetKeyboardLayout(0)` and `ToUnicodeEx` without changing dead-key state);
   other keys use the OS key name (`GetKeyNameTextW`). Layout labels are trimmed,
-  limited to four characters, reject `?` and control characters, and single
-  letters are uppercased. OS key names are trimmed, limited to 24 characters,
-  and reject `?` and control characters.
+  limited to four characters, reject a label that is exactly `?` or contains
+  control characters, and single letters are uppercased. OS key names are
+  trimmed, limited to 24 characters, and reject a label that is exactly `?` or
+  contains control characters.
 - **Linux:** when built with `libxkbcommon` (`libxkbcommon-dev`, optional), the
   label comes from the active xkb keymap for the key's evdev code; the same
   normalization rules apply. Without `libxkbcommon`, labels fall back to the

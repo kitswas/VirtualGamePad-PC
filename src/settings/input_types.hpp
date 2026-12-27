@@ -136,6 +136,11 @@ struct InputBinding
 	}
 };
 
+constexpr bool operator==(const InputBinding &lhs, const InputBinding &rhs)
+{
+	return lhs.kind == rhs.kind && lhs.keyUsage == rhs.keyUsage && lhs.mouseButton == rhs.mouseButton;
+}
+
 inline InputBinding keyBinding(quint16 keyUsage)
 {
 	InputBinding binding;

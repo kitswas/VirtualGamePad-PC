@@ -30,6 +30,12 @@ enum class Trigger
 };
 
 /**
+ * Canonical trigger order.
+ */
+inline constexpr Trigger kTriggerOrder[] = {Trigger::Left, Trigger::Right};
+inline constexpr std::size_t kTriggerCount = std::size(kTriggerOrder);
+
+/**
  * Canonical metadata for a gamepad button.
  *
  * Entries are ordered by bitIndex, matching the wire flag order. profileKey is

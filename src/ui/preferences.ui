@@ -130,28 +130,45 @@
          <property name="title">
           <string>Profiles</string>
          </property>
-         <layout class="QHBoxLayout" name="profilesLayout">
+         <layout class="QVBoxLayout" name="profilesGroupLayout">
           <item>
-           <widget class="QComboBox" name="profileComboBox">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-           </widget>
+           <layout class="QHBoxLayout" name="profilesLayout">
+            <item>
+             <widget class="QComboBox" name="profileComboBox">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="newProfileButton">
+              <property name="text">
+               <string>New</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="deleteProfileButton">
+              <property name="text">
+               <string>Delete</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </item>
           <item>
-           <widget class="QPushButton" name="newProfileButton">
-            <property name="text">
-             <string>New</string>
+           <widget class="QLabel" name="profileDirtyHint">
+            <property name="visible">
+             <bool>false</bool>
             </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="deleteProfileButton">
             <property name="text">
-             <string>Delete</string>
+             <string>Press OK to save or Cancel to discard before switching profiles.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
             </property>
            </widget>
           </item>

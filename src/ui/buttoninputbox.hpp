@@ -35,6 +35,9 @@ class ButtonInputBox : public QLineEdit
 	/// @brief Sets the label resolver for the active keyboard layout.
 	void setLabels(const input_keys::KeyLabels *labels);
 
+  signals:
+	void bindingChanged(const InputBinding &binding);
+
   protected:
 	bool event(QEvent *event) override;
 

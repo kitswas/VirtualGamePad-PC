@@ -3,8 +3,10 @@
 #include "keymap_profile.hpp"
 
 #include <QMap>
+#include <QSet>
 #include <QString>
 #include <QStringList>
+#include <utility>
 
 enum class ExecutorType
 {
@@ -20,13 +22,30 @@ enum class ProfileChangeResult
 	AlreadyExists,
 	LastProfile,
 	NotFound,
+	UnsavedChanges,
 	Failed
+};
+
+enum class CommitStatus
+{
+	Ok,
+	Failed,
+	RollbackFailed
+};
+
+struct CommitResult
+{
+	CommitStatus status = CommitStatus::Failed;
+	QString backupDir; // set when RollbackFailed and backups retained
 };
 
 /**
  * @brief Editable settings and profile draft backed by files on commit().
  *
- * All edits stay in memory until commit(). Cancel simply drops the session.
+ * Loads all profiles eagerly. Unreadable original files are preserved and copied
+ * unchanged on commit unless edited. A successful commit writes loaded profiles in
+ * the current schema. All edits stay in memory until commit(). Cancel simply drops
+ * the session.
  */
 class SettingsSession
 {
@@ -72,7 +91,16 @@ class SettingsSession
 		return m_activeProfileName;
 	}
 	const KeymapProfile &activeProfile() const;
-	KeymapProfile &activeProfile();
+	bool isActiveProfileDirty() const
+	{
+		return m_activeProfileDirty;
+	}
+	template <typename Edit> void editActiveProfile(Edit &&edit)
+	{
+		std::forward<Edit>(edit)(mutableActiveProfile());
+		m_activeProfileDirty = true;
+		m_preservedProfiles.remove(m_activeProfileName);
+	}
 
 	QStringList availableProfiles() const;
 	ProfileChangeResult switchProfile(const QString &profileName);
@@ -80,7 +108,7 @@ class SettingsSession
 	ProfileChangeResult deleteProfile(const QString &profileName);
 	void restoreDefaults();
 
-	bool commit();
+	CommitResult commit();
 
 	QString settingsFilePath() const
 	{
@@ -102,9 +130,10 @@ class SettingsSession
 	ExecutorType m_executorType = DEFAULT_EXECUTOR_TYPE;
 	QString m_activeProfileName = DEFAULT_PROFILE_NAME;
 	QMap<QString, KeymapProfile> m_profiles;
-	QStringList m_deletedProfiles;
+	bool m_activeProfileDirty = false;
+	QSet<QString> m_preservedProfiles;
 
-	QString profilePath(const QString &profileName) const;
+	KeymapProfile &mutableActiveProfile();
 	bool isValidProfileName(const QString &profileName) const;
 	void load();
 };

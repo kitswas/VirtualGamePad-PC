@@ -3,6 +3,7 @@
 #include <QDebug>
 #include <QFile>
 #include <QSettings>
+#include <QStringConverter>
 #include <algorithm>
 #include <cmath>
 #include <exception>
@@ -13,8 +14,6 @@ namespace
 {
 // Profiles without schema_version were written by builds that stored raw platform codes (v1).
 constexpr int kLegacyDefaultSchemaVersion = 1;
-// Schema v2 stores portable "key:/mouse:" tokens instead of raw platform codes.
-constexpr int kPortableTokenSchemaVersion = 2;
 
 std::optional<std::size_t> buttonIndex(GamepadButtons button)
 {
@@ -34,10 +33,9 @@ constexpr std::size_t thumbstickIndex(Thumbstick thumbstick)
 
 constexpr std::size_t triggerIndex(Trigger trigger)
 {
-	if (trigger == Trigger::Left)
-		return 0;
-	if (trigger == Trigger::Right)
-		return 1;
+	for (std::size_t i = 0; i < std::size(kTriggerOrder); ++i)
+		if (kTriggerOrder[i] == trigger)
+			return i;
 	return KeymapProfile::kTriggerCount;
 }
 
@@ -124,7 +122,17 @@ constexpr float kDefaultTriggerThreshold = 0.5f;
 constexpr TriggerProfileEntry kTriggerTable[] = {
 	{Trigger::Left, "triggers/LeftTriggerKey", "triggers/LeftTriggerThreshold", hid::LeftShift},
 	{Trigger::Right, "triggers/RightTriggerKey", "triggers/RightTriggerThreshold", hid::LeftCtrl}};
-static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerCount);
+static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerCount,
+			  "kTriggerTable must have one entry per trigger");
+
+constexpr bool triggerTableIsConsistent()
+{
+	for (std::size_t i = 0; i < std::size(kTriggerTable); ++i)
+		if (kTriggerTable[i].trigger != kTriggerOrder[i])
+			return false;
+	return true;
+}
+static_assert(triggerTableIsConsistent(), "kTriggerTable order must match kTriggerOrder canonical order");
 
 InputBinding defaultButtonBinding(const ButtonProfileDefaults &entry)
 {
@@ -143,7 +151,7 @@ InputBinding loadBinding(const QSettings &settings,
 	{
 		binding = defaultValue;
 	}
-	else if (schemaVersion >= kPortableTokenSchemaVersion)
+	else if (schemaVersion >= kProfileSchemaVersion)
 	{
 		const QString stored = settings.value(valueKey).toString();
 		binding = decodeBinding(stored);
@@ -206,6 +214,45 @@ float validateThreshold(float value, float fallback)
 	return std::clamp(value, 0.0f, 1.0f);
 }
 
+bool isReadableIniText(QString text)
+{
+	if (text.startsWith(QChar::ByteOrderMark))
+		text.remove(0, 1);
+	const QStringList lines = text.split('\n');
+	for (QString line : lines)
+	{
+		if (line.endsWith('\r'))
+			line.chop(1);
+		const QString trimmed = line.trimmed();
+		if (trimmed.isEmpty() || trimmed.startsWith(';') || trimmed.startsWith('#'))
+			continue;
+		for (const QChar ch : trimmed)
+		{
+			if (ch.unicode() < 0x20 && ch != '\t')
+				return false;
+		}
+		if (trimmed.startsWith('['))
+		{
+			if (!trimmed.endsWith(']') || trimmed.size() <= 2)
+				return false;
+			continue;
+		}
+		if (trimmed.indexOf('=') <= 0)
+			return false;
+	}
+	return true;
+}
+
+bool isValidProfileFile(const QString &profilePath)
+{
+	QFile file(profilePath);
+	if (!file.open(QIODevice::ReadOnly))
+		return false;
+	QStringDecoder decoder(QStringDecoder::Utf8);
+	const QString text = decoder.decode(file.readAll());
+	return !decoder.hasError() && isReadableIniText(text);
+}
+
 } // namespace
 
 KeymapProfile::KeymapProfile()
@@ -224,6 +271,12 @@ bool KeymapProfile::load(const QString &profilePath)
 
 	try
 	{
+		if (!isValidProfileFile(profilePath))
+		{
+			qWarning() << "Failed to parse keymap profile:" << profilePath;
+			resetToDefaults();
+			return false;
+		}
 		QSettings settings(profilePath, QSettings::IniFormat);
 		if (settings.status() != QSettings::NoError)
 		{

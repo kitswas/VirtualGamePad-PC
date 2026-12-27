@@ -15,7 +15,7 @@ class KeymapProfile
   public:
 	static constexpr std::size_t kButtonCount = std::size(kGamepadButtons);
 	static constexpr std::size_t kThumbstickCount = std::size(kThumbstickOrder);
-	static constexpr std::size_t kTriggerCount = 2;
+	static constexpr std::size_t kTriggerCount = std::size(kTriggerOrder);
 
 	KeymapProfile();
 	~KeymapProfile() = default;

@@ -12,12 +12,15 @@ ButtonInputBox::ButtonInputBox(QWidget *parent) : QLineEdit(parent)
 	setClearButtonEnabled(true);
 	setMinimumHeight(26);
 	connect(this,
-			&QLineEdit::textChanged,
+			&QLineEdit::textEdited,
 			this,
 			[this](const QString &text)
 			{
-				if (text.isEmpty())
+				if (text.isEmpty() && m_binding.isBound())
+				{
 					m_binding = {};
+					emit bindingChanged(m_binding);
+				}
 			});
 }
 
@@ -28,8 +31,7 @@ InputBinding ButtonInputBox::binding() const
 
 void ButtonInputBox::setBinding(const InputBinding &binding)
 {
-	if (m_binding.kind != binding.kind || m_binding.keyUsage != binding.keyUsage ||
-		m_binding.mouseButton != binding.mouseButton)
+	if (!(m_binding == binding))
 	{
 		m_binding = binding;
 		updateDisplay();
@@ -91,6 +93,7 @@ void ButtonInputBox::keyPressEvent(QKeyEvent *event)
 			 << event->nativeVirtualKey() << "Native scan code" << event->nativeScanCode();
 
 	updateDisplay();
+	emit bindingChanged(m_binding);
 }
 
 void ButtonInputBox::mousePressEvent(QMouseEvent *event)
@@ -106,6 +109,7 @@ void ButtonInputBox::mousePressEvent(QMouseEvent *event)
 		}
 		m_binding = binding;
 		updateDisplay();
+		emit bindingChanged(m_binding);
 	}
 
 	// Always set focus when clicking on the field
