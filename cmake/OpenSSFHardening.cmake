@@ -25,9 +25,9 @@ include(CheckCXXCompilerFlag)
 include(CheckLinkerFlag)
 check_cxx_compiler_flag("-ftrivial-auto-var-init=zero"    OpenSSF_HARDENING_HAS_TRIVIAL_AUTO_INIT)
 check_cxx_compiler_flag("-fno-delete-null-pointer-checks" OpenSSF_HARDENING_HAS_NO_DELETE_NULL)
-check_cxx_compiler_flag("-fhardened"                      OpenSSF_HARDENING_HAS_HARDENED)
-check_cxx_compiler_flag("-fsanitize=undefined"            OpenSSF_HARDENING_HAS_UB_SAN)
-check_linker_flag(CXX "-fsanitize=undefined"              OpenSSF_HARDENING_LINK_HAS_UB_SAN)
+if(NOT WIN32)
+	check_cxx_compiler_flag("-fhardened" OpenSSF_HARDENING_HAS_HARDENED)
+endif()
 check_linker_flag(CXX "-Wl,--no-copy-dt-needed-entries"   OpenSSF_HARDENING_LINK_HAS_NO_COPY_DT_NEEDED)
 
 # 2. Base hardening flags (C & C++)
@@ -40,12 +40,18 @@ set(OpenSSF_Hardening_FLAGS
 	-Wimplicit-fallthrough
 	-Wnull-dereference
 	-Werror=format-security
-	-fstack-clash-protection
 	-fstack-protector-strong
 	-fno-strict-aliasing
 	-fno-strict-overflow
 )
 set(OpenSSF_Hardening_LINK_FLAGS)
+
+# Clang's Windows targets do not implement stack-clash protection and warn when the flag is passed.
+if(NOT (WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang"))
+	list(APPEND OpenSSF_Hardening_FLAGS
+		-fstack-clash-protection
+	)
+endif()
 
 if(OpenSSF_HARDENING_HAS_TRIVIAL_AUTO_INIT)
 	list(APPEND OpenSSF_Hardening_FLAGS
@@ -62,14 +68,6 @@ if(OpenSSF_HARDENING_HAS_HARDENED)
 		-fhardened
 	)
 endif()
-if(OpenSSF_HARDENING_HAS_UB_SAN AND OpenSSF_HARDENING_LINK_HAS_UB_SAN)
-	list(APPEND OpenSSF_Hardening_FLAGS
-		-fsanitize=undefined
-	)
-	list(APPEND OpenSSF_Hardening_LINK_FLAGS
-		-fsanitize=undefined
-	)
-endif()
 
 
 # 3. Compiler-version‐specific flags
@@ -83,6 +81,13 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
 	if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "16.0")
 		list(APPEND OpenSSF_Hardening_FLAGS -fstrict-flex-arrays=3)
+	endif()
+	if(WIN32)
+		check_cxx_compiler_flag("-mguard=cf" OpenSSF_HARDENING_HAS_GUARD_CF)
+		if(OpenSSF_HARDENING_HAS_GUARD_CF)
+			list(APPEND OpenSSF_Hardening_FLAGS -mguard=cf)
+			list(APPEND OpenSSF_Hardening_LINK_FLAGS -mguard=cf)
+		endif()
 	endif()
 endif()
 
