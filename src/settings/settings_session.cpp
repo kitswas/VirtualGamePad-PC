@@ -25,6 +25,7 @@ const QString OLD_SETTINGS_FILE_NAME = QStringLiteral("old-settings.ini");
 const QString PROFILE_FILE_SUFFIX = QStringLiteral(".ini");
 const QString PROFILE_FILE_FILTER = QStringLiteral("*.ini");
 const QString STAGING_DIR_SUFFIX = QStringLiteral(".staging-XXXXXX");
+constexpr int kTriggerThresholdPercentScale = 100;
 
 QString profileFilePath(const QDir &profilesDir, const QString &profileName)
 {
@@ -367,17 +368,16 @@ void SettingsSession::restoreDefaults()
 
 int SettingsSession::triggerThresholdPercent(float threshold)
 {
-	if (!std::isfinite(threshold))
-		return 50;
-	const float clamped = std::clamp(threshold, 0.0f, 1.0f);
-	return static_cast<int>(std::lround(clamped * 100.0f));
+	const float clamped = normalizeTriggerThreshold(threshold);
+	return static_cast<int>(std::lround(clamped * kTriggerThresholdPercentScale));
 }
 
 float SettingsSession::triggerThresholdFromPercent(double percent)
 {
 	if (!std::isfinite(percent))
-		return 0.5f;
-	return static_cast<float>(std::clamp(percent, 0.0, 100.0)) / 100.0f;
+		return kDefaultTriggerThreshold;
+	const double clamped = std::clamp(percent, 0.0, static_cast<double>(kTriggerThresholdPercentScale));
+	return normalizeTriggerThreshold(static_cast<float>(clamped / kTriggerThresholdPercentScale));
 }
 
 CommitResult SettingsSession::commit()

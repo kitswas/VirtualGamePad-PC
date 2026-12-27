@@ -5,8 +5,6 @@
 #include <QFileInfo>
 #include <QSettings>
 #include <QStringConverter>
-#include <algorithm>
-#include <cmath>
 #include <exception>
 #include <iterator>
 #include <optional>
@@ -118,8 +116,6 @@ struct TriggerProfileEntry
 	quint16 defaultUsage;
 };
 
-constexpr float kDefaultTriggerThreshold = 0.5f;
-
 constexpr TriggerProfileEntry kTriggerTable[] = {
 	{Trigger::Left, "triggers/LeftTriggerKey", "triggers/LeftTriggerThreshold", hid::LeftShift},
 	{Trigger::Right, "triggers/RightTriggerKey", "triggers/RightTriggerThreshold", hid::LeftCtrl}};
@@ -207,13 +203,6 @@ void saveDirection(QSettings &settings, const DirectionProfileEntry &entry, cons
 
 constexpr std::array<InputBinding ThumbstickInput::*, kDirectionCount> kDirectionMembers =
 	{&ThumbstickInput::up, &ThumbstickInput::down, &ThumbstickInput::left, &ThumbstickInput::right};
-
-float validateThreshold(float value, float fallback)
-{
-	if (!std::isfinite(value))
-		return fallback;
-	return std::clamp(value, 0.0f, 1.0f);
-}
 
 bool isReadableIniText(QString text)
 {
@@ -414,7 +403,7 @@ void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 		return;
 	m_preserveOriginal = false;
 	TriggerInput stored = input;
-	stored.threshold = validateThreshold(stored.threshold, kDefaultTriggerThreshold);
+	stored.threshold = normalizeTriggerThreshold(stored.threshold);
 	m_triggers[index] = stored;
 }
 
@@ -478,7 +467,7 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 			loadBinding(settings, schemaVersion, QString(entry.key), keyBinding(entry.defaultUsage));
 		const float loadedThreshold =
 			settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat();
-		input.threshold = validateThreshold(loadedThreshold, kDefaultTriggerThreshold);
+		input.threshold = normalizeTriggerThreshold(loadedThreshold);
 		m_triggers[triggerIndex(entry.trigger)] = input;
 	}
 }

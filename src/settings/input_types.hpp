@@ -5,6 +5,8 @@
 
 #include <QString>
 #include <Qt>
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -298,11 +300,20 @@ struct ThumbstickInput
 	InputBinding up{}, down{}, left{}, right{}; // up, down, left, right directions of the thumbstick
 };
 
+inline constexpr float kDefaultTriggerThreshold = 0.5f;
+
+inline float normalizeTriggerThreshold(float value)
+{
+	if (!std::isfinite(value))
+		return kDefaultTriggerThreshold;
+	return std::clamp(value, 0.0f, 1.0f);
+}
+
 /**
  * A trigger can be mapped to execute an InputBinding when beyond a threshold
  */
 struct TriggerInput
 {
-	InputBinding binding{}; // The input to execute when trigger is beyond threshold
-	float threshold = 0.5f; // Button press threshold (0.0 to 1.0)
+	InputBinding binding{};						// The input to execute when trigger is beyond threshold
+	float threshold = kDefaultTriggerThreshold; // Button press threshold (0.0 to 1.0)
 };
