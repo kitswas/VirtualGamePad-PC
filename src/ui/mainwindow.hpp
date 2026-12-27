@@ -7,6 +7,8 @@ namespace Ui
 class MainWindow;
 }
 
+class MainMenu;
+
 class MainWindow final : public QMainWindow
 {
 	Q_OBJECT
@@ -15,6 +17,9 @@ class MainWindow final : public QMainWindow
 	explicit MainWindow(QWidget *parent = nullptr);
 	~MainWindow() override;
 
+	void startServer();
+
   private:
 	Ui::MainWindow *ui;
+	MainMenu *m_mainMenu;
 };

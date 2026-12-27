@@ -1,4 +1,5 @@
 #include "appdir.hpp"
+#include "cli/command_line.hpp"
 #include "platform/windows/console.hpp"
 #include "ui/mainwindow.hpp"
 
@@ -112,8 +113,14 @@ int main(int argc, char *argv[])
 	qInfo() << "Config directory:" << getConfigDir();
 	qInfo() << "Data directory:" << getDataDir();
 
+	const CliOptions options = parseCommandLine(a);
+
 	MainWindow w;
 	w.show();
+	if (options.startServer)
+	{
+		w.startServer();
+	}
 	qInfo() << "Application initialized successfully. Version:" << QApplication::applicationVersion();
 	int result = QApplication::exec();
 	qInfo() << "Application shutting down with exit code:" << result;

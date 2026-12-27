@@ -22,6 +22,12 @@ MainMenu::~MainMenu()
 	delete ui;
 }
 
+void MainMenu::triggerStart()
+{
+	// Server launch is connected to pressed; click() emits the same signals as a user click.
+	ui->startButton->click();
+}
+
 void MainMenu::launch_server()
 {
 	qInfo() << "Launching server from main menu";

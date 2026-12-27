@@ -48,6 +48,10 @@ This is also when I figured that a GUI is worth the effort.
 5. Security and Privacy:  
    All communication is local (Wi-Fi/LAN). No ads, tracking, or telemetry. Source code is open for review.
 
+## Command-line Options
+
+See [Command-line options](documentation/command-line.md) for `--start`, `--help`, and `--version`.
+
 ## Source Layout
 
 - src - Main source code (networking, simulation, UI, platform-specific code)
