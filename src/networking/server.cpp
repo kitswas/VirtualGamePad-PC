@@ -157,10 +157,8 @@ void Server::handleConnection()
 	isGamepadConnected = true;
 	QString connectionMessage;
 	connectionMessage =
-		tr("Connected to %1 at `%2 : %3`")
-			.arg(clientConnection->peerName().isEmpty() ? "Unknown device" : clientConnection->peerName(),
-				 clientConnection->peerAddress().toString(),
-				 QString::number(clientConnection->peerPort()));
+		tr("Connected to device at `%1 : %2`")
+			.arg(clientConnection->peerAddress().toString(), QString::number(clientConnection->peerPort()));
 	qInfo().noquote() << connectionMessage;
 	ui->clientLabel->setText(connectionMessage);
 	tcpServer->pauseAccepting();
