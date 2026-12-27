@@ -1,5 +1,5 @@
 <map id="ParseResult" name="ParseResult">
-<area shape="rect" id="Node000001" title=" " alt="" coords="66,116,165,141"/>
-<area shape="rect" id="Node000002" href="$structvgp__data__exchange__gamepad__reading.html" title=" " alt="" coords="5,5,225,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="118,59,118,116,113,116,113,59"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="66,123,164,151"/>
+<area shape="rect" id="Node000002" href="$structvgp__data__exchange__gamepad__reading.html" title=" " alt="" coords="5,5,225,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="117,64,118,124,112,122,113,67"/>
 </map>

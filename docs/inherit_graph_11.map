@@ -1,7 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" title=" " alt="" coords="5,31,80,56"/>
-<area shape="rect" id="Node000001" href="$classKeymapProfile.html" title=" " alt="" coords="138,5,254,31"/>
-<area shape="poly" id="edge6_Node000000_Node000001" title=" " alt="" coords="93,32,137,25,138,30,94,38"/>
-<area shape="rect" id="Node000002" href="$classSettingsSingleton.html" title=" " alt="" coords="128,55,264,80"/>
-<area shape="poly" id="edge7_Node000000_Node000002" title=" " alt="" coords="94,49,128,54,127,59,93,54"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,32,79,60"/>
+<area shape="rect" id="Node000001" href="$classKeymapProfile.html" title=" " alt="" coords="137,5,252,33"/>
+<area shape="poly" id="edge6_Node000000_Node000001" title=" " alt="" coords="93,34,139,28,134,30,95,39"/>
+<area shape="rect" id="Node000002" href="$classSettingsSingleton.html" title=" " alt="" coords="127,57,262,85"/>
+<area shape="poly" id="edge7_Node000000_Node000002" title=" " alt="" coords="94,52,129,59,124,60,94,57"/>
 </map>

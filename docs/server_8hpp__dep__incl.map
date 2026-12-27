@@ -1,7 +1,7 @@
 <map id="src/networking/server.hpp" name="src/networking/server.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="103,5,294,31"/>
-<area shape="rect" id="Node000002" href="$server_8cpp.html" title=" " alt="" coords="5,79,195,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="174,41,118,81,115,76,170,36"/>
-<area shape="rect" id="Node000003" href="$mainmenu_8cpp.html" title=" " alt="" coords="219,79,378,104"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="227,36,284,76,281,81,224,41"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="104,5,293,33"/>
+<area shape="rect" id="Node000002" href="$server_8cpp.html" title=" " alt="" coords="5,81,194,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="171,42,118,83,116,78,166,43"/>
+<area shape="rect" id="Node000003" href="$mainmenu_8cpp.html" title=" " alt="" coords="218,81,376,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="229,40,282,81,277,80,227,45"/>
 </map>

@@ -1,9 +1,9 @@
 <map id="src/simulation/keyboardSim.hpp" name="src/simulation/keyboardSim.hpp">
-<area shape="rect" id="Node000001" title="Simulates keyboard input across platforms." alt="" coords="15,5,245,31"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,79,76,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="117,33,68,72,64,68,114,29"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="101,79,159,104"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="133,31,133,65,127,65,127,31"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="184,79,247,104"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="145,29,193,68,189,72,142,33"/>
+<area shape="rect" id="Node000001" title="Simulates keyboard input across platforms." alt="" coords="13,5,243,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,75,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="115,33,69,73,65,69,110,34"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="99,81,157,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="130,32,130,66,126,64,126,36"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="181,81,243,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="144,31,188,70,183,71,142,36"/>
 </map>

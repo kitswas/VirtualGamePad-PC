@@ -1,9 +1,9 @@
 <map id="src/settings/input_types.hpp" name="src/settings/input_types.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="179,5,314,45"/>
-<area shape="rect" id="Node000002" href="$GameButtons_8h.html" title=" " alt="" coords="5,93,187,133"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="215,48,142,89,139,84,212,43"/>
-<area shape="rect" id="Node000003" title=" " alt="" coords="211,101,282,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="249,46,249,87,244,87,244,46"/>
-<area shape="rect" id="Node000004" title=" " alt="" coords="306,101,345,126"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="266,44,307,88,303,92,262,47"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="178,5,312,50"/>
+<area shape="rect" id="Node000002" href="$GameButtons_8h.html" title=" " alt="" coords="5,98,186,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="212,50,145,92,142,88,207,52"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="210,106,280,134"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="247,48,247,92,243,90,243,52"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="303,106,341,134"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="264,48,304,95,298,94,262,53"/>
 </map>

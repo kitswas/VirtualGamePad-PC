@@ -1,8 +1,8 @@
 <map id="SettingsSingleton" name="SettingsSingleton">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,176,141,201"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="31,5,105,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="71,45,76,176,70,176,66,45"/>
-<area shape="rect" id="Node000003" href="$classKeymapProfile.html" title=" " alt="" coords="90,80,206,105"/>
-<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="93,38,137,78,133,82,89,42"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="132,118,85,177,80,174,128,114"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,183,141,211"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="31,5,104,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="71,48,75,183,70,182,66,49"/>
+<area shape="rect" id="Node000003" href="$classKeymapProfile.html" title=" " alt="" coords="89,82,204,110"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="93,41,135,81,130,83,92,46"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="130,122,85,184,81,181,125,122"/>
 </map>

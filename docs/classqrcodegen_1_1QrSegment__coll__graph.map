@@ -1,6 +1,6 @@
 <map id="qrcodegen::QrSegment" name="qrcodegen::QrSegment">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,179,176,204"/>
-<area shape="rect" id="Node000002" href="$classqrcodegen_1_1QrSegment_1_1Mode.html" title=" " alt="" coords="5,37,176,77"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="93,90,93,179,88,179,88,90"/>
-<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="191,43,199,48,203,57,195,68,177,74,176,69,192,64,197,56,195,52,188,47"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,193,176,220"/>
+<area shape="rect" id="Node000002" href="$classqrcodegen_1_1QrSegment_1_1Mode.html" title=" " alt="" coords="5,40,176,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="93,99,93,193,88,192,88,102"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="191,48,199,54,202,63,195,75,177,81,175,76,191,71,197,62,195,57,191,53"/>
 </map>

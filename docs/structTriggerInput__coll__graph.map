@@ -1,5 +1,5 @@
 <map id="TriggerInput" name="TriggerInput">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,101,104,127"/>
-<area shape="rect" id="Node000002" href="$structButtonInput.html" title=" " alt="" coords="5,5,104,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="57,45,57,101,52,101,52,45"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,104,134"/>
+<area shape="rect" id="Node000002" href="$structButtonInput.html" title=" " alt="" coords="6,5,103,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="57,47,57,106,52,105,52,50"/>
 </map>

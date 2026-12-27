@@ -1,5 +1,5 @@
 <map id="src/ui/mainwindow.hpp" name="src/ui/mainwindow.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,176,31"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="33,79,149,104"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="93,31,93,65,88,65,88,31"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,176,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="33,81,148,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,32,93,66,88,64,89,36"/>
 </map>
