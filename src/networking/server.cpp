@@ -1,5 +1,6 @@
 #include "server.hpp"
 
+#include "../platform/network_rtt.hpp"
 #include "../settings/settings_singleton.hpp"
 #include "qrcodegen.hpp"
 #include "ui_server.h"
@@ -11,16 +12,11 @@
 #include <QMessageBox>
 #include <QNetworkInterface>
 #include <QThread>
-#include <algorithm>
-#include <numeric>
+#include <QTimer>
 
-static int percentile(const QList<int> &sortedValues, int percentileRank)
+namespace
 {
-	if (sortedValues.isEmpty())
-		return 0;
-	const qsizetype rank =
-		qBound<qsizetype>(1, (percentileRank * sortedValues.size() + 99) / 100, sortedValues.size());
-	return sortedValues.at(rank - 1);
+constexpr int kStatsSampleIntervalMs = 1000;
 }
 
 /**
@@ -67,6 +63,9 @@ Server::Server(QWidget *parent) : QWidget(parent), ui(new Ui::Server)
 	clientConnection = nullptr;
 	tcpServer = new QTcpServer(this);
 	isGamepadConnected = false;
+	statsTimer_ = new QTimer(this);
+	statsTimer_->setInterval(kStatsSampleIntervalMs);
+	connect(statsTimer_, &QTimer::timeout, this, &Server::sampleConnectionMetrics);
 
 	// Initialize the executor with try-catch for better error handling
 	switch (SettingsSingleton::instance().executorType())
@@ -166,12 +165,13 @@ void Server::handleConnection()
 	// disable Nagle's algorithm to avoid delay and bunching of small packages
 	clientConnection->setSocketOption(QAbstractSocket::LowDelayOption, 1);
 	isGamepadConnected = true;
-	QString connectionMessage;
-	connectionMessage =
+	connectionMetrics_.reset();
+
+	connectedDeviceText_ =
 		tr("Connected to device at `%1 : %2`")
 			.arg(clientConnection->peerAddress().toString(), QString::number(clientConnection->peerPort()));
-	qInfo().noquote() << connectionMessage;
-	ui->clientLabel->setText(connectionMessage);
+	qInfo().noquote() << connectedDeviceText_;
+	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
 	tcpServer->pauseAccepting();
 	connect(clientConnection, &QAbstractSocket::disconnected, clientConnection, &QObject::deleteLater);
 	connect(clientConnection,
@@ -179,31 +179,39 @@ void Server::handleConnection()
 			this,
 			[this]()
 			{
-				ui->clientLabel->setText(tr("No device connected"));
+				statsTimer_->stop();
+				const ConnectionStats stats = connectionMetrics_.snapshot();
 				qInfo() << "Device disconnected.";
-				std::sort(requestIntervals.begin(), requestIntervals.end());
-				const qsizetype intervalCount = requestIntervals.size();
-				const double averageInterval =
-					intervalCount > 0 ? static_cast<double>(std::accumulate(requestIntervals.begin(),
-																			requestIntervals.end(),
-																			qint64{0})) /
-											intervalCount
-									  : 0.0;
-				qInfo() << "Average Request Interval" << averageInterval
-						<< "ms, P50:" << percentile(requestIntervals, 50)
-						<< "ms, P95:" << percentile(requestIntervals, 95)
-						<< "ms, P99:" << percentile(requestIntervals, 99)
-						<< "ms, Request Count:" << requestCount;
-				requestIntervals.clear();
-				requestCount = 0;
-				lastRequestTimer.invalidate();
+				qInfo() << "Average Request Interval" << stats.intervals.averageMs
+						<< "ms, P50:" << stats.intervals.p50Ms << "ms, P95:" << stats.intervals.p95Ms
+						<< "ms, P99:" << stats.intervals.p99Ms
+						<< "ms, Request Count:" << stats.intervals.requestCount;
+				showConnectionView(ConnectionView::LastSession, tr("No device connected"));
+				connectionMetrics_.reset();
 				isGamepadConnected = false;
 				dataBuffer.clear(); // Drop stale bytes from the disconnected client
 				tcpServer->resumeAccepting();
 			});
 	connect(clientConnection, &QAbstractSocket::readyRead, this, &Server::serveClient);
+	statsTimer_->start();
 
 	qInfo() << "New client connection received";
+}
+
+void Server::sampleConnectionMetrics()
+{
+	if (clientConnection)
+		connectionMetrics_.recordRttSample(queryTcpRttMs(clientConnection));
+	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
+}
+
+void Server::showConnectionView(ConnectionView view, const QString &deviceText)
+{
+	ConnectionViewState state;
+	state.view = view;
+	state.deviceText = deviceText;
+	state.stats = connectionMetrics_.snapshot();
+	ui->connectionStatusPanel->setState(state);
 }
 
 void Server::serveClient()
@@ -249,15 +257,7 @@ void Server::serveClient()
 		}
 
 		// Process the gamepad reading
-		requestCount++;
-		if (lastRequestTimer.isValid())
-		{
-			requestIntervals.append(static_cast<int>(lastRequestTimer.restart()));
-		}
-		else
-		{
-			lastRequestTimer.start();
-		}
+		connectionMetrics_.recordRequest();
 
 		executor->inject_gamepad_state(result.reading);
 

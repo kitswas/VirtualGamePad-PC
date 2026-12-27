@@ -81,6 +81,8 @@ set(PROJECT_SOURCES
     src/cli/command_line.cpp
     src/cli/command_line.hpp
     src/main.cpp
+    src/networking/connection_metrics.cpp
+    src/networking/connection_metrics.hpp
     src/networking/executor.cpp
     src/networking/executor.hpp
     src/networking/server.cpp
@@ -88,6 +90,8 @@ set(PROJECT_SOURCES
     src/networking/server.ui
     src/platform/logging.cpp
     src/platform/logging.hpp
+    src/platform/network_rtt.cpp
+    src/platform/network_rtt.hpp
     src/settings/gamepad_types.hpp
     src/settings/input_keys.hpp
     src/settings/key_labels.cpp
@@ -109,6 +113,9 @@ set(PROJECT_SOURCES
     src/ui/badge.hpp
     src/ui/buttoninputbox.cpp
     src/ui/buttoninputbox.hpp
+    src/ui/connectionstatuspanel.cpp
+    src/ui/connectionstatuspanel.hpp
+    src/ui/connectionstatuspanel.ui
     src/ui/mainmenu.cpp
     src/ui/mainmenu.hpp
     src/ui/mainmenu.ui
