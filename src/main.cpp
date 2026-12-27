@@ -106,6 +106,7 @@ int main(int argc, char *argv[])
 	QApplication::setOrganizationName("kitswas");
 	QApplication::setOrganizationDomain("io.github.kitswas");
 	QApplication::setApplicationName("VirtualGamePad");
+	QApplication::setDesktopFileName("io.github.kitswas.VirtualGamePad-PC");
 	QApplication::setApplicationVersion(APP_VERSION);
 	qInfo() << "Build mode:" << (isPortableMode() ? "PORTABLE" : "INSTALLABLE");
 	qInfo() << "Config directory:" << getConfigDir();
