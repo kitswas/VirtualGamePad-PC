@@ -43,7 +43,6 @@ struct InputBinding
 	InputKind kind = InputKind::None;
 	quint16 keyUsage = 0; // USB HID usage when kind == Key
 	MouseButton mouseButton = MouseButton::None;
-	QString displayName;
 
 	bool isBound() const
 	{
@@ -56,26 +55,24 @@ struct InputBinding
 	}
 };
 
-inline InputBinding keyBinding(quint16 keyUsage, const QString &displayName = {})
+inline InputBinding keyBinding(quint16 keyUsage)
 {
 	InputBinding binding;
 	if (input_keys::isKnownUsage(keyUsage))
 	{
 		binding.kind = InputKind::Key;
 		binding.keyUsage = keyUsage;
-		binding.displayName = displayName;
 	}
 	return binding;
 }
 
-inline InputBinding mouseBinding(MouseButton button, const QString &displayName = {})
+inline InputBinding mouseBinding(MouseButton button)
 {
 	InputBinding binding;
 	if (button == MouseButton::Left || button == MouseButton::Right || button == MouseButton::Middle)
 	{
 		binding.kind = InputKind::MouseButton;
 		binding.mouseButton = button;
-		binding.displayName = displayName;
 	}
 	return binding;
 }
@@ -85,26 +82,24 @@ inline InputBinding bindingFromQtMouseButton(Qt::MouseButton button)
 	switch (button)
 	{
 	case Qt::LeftButton:
-		return mouseBinding(MouseButton::Left, "Left Button");
+		return mouseBinding(MouseButton::Left);
 	case Qt::RightButton:
-		return mouseBinding(MouseButton::Right, "Right Button");
+		return mouseBinding(MouseButton::Right);
 	case Qt::MiddleButton:
-		return mouseBinding(MouseButton::Middle, "Middle Button");
+		return mouseBinding(MouseButton::Middle);
 	default:
 		return {};
 	}
 }
 
-inline InputBinding bindingFromQtKeyEvent(quint32 nativeVirtualKey,
-										  quint32 nativeScanCode,
-										  const QString &displayName)
+inline InputBinding bindingFromQtKeyEvent(quint32 nativeVirtualKey, quint32 nativeScanCode)
 {
 #ifdef __linux__
 	// X11 native scan codes are evdev codes shifted up by 8.
 	if (nativeScanCode <= 8)
 		return {};
 	const quint16 usage = input_keys::usageForLinuxKey(static_cast<quint16>(nativeScanCode - 8));
-	return keyBinding(usage, displayName);
+	return keyBinding(usage);
 #elif defined(WIN32)
 	Q_UNUSED(nativeScanCode);
 	const WORD vk = static_cast<WORD>(nativeVirtualKey);
@@ -112,11 +107,10 @@ inline InputBinding bindingFromQtKeyEvent(quint32 nativeVirtualKey,
 	if (scan == 0)
 		scan = static_cast<quint16>(nativeScanCode);
 	const quint16 usage = input_keys::usageForWindowsScan(scan);
-	return keyBinding(usage, displayName);
+	return keyBinding(usage);
 #else
 	Q_UNUSED(nativeVirtualKey);
 	Q_UNUSED(nativeScanCode);
-	Q_UNUSED(displayName);
 	return {};
 #endif
 }

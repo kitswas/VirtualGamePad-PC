@@ -1,6 +1,7 @@
 #include "preferences.hpp"
 
 #include "../settings/input_types.hpp"
+#include "../settings/key_labels.hpp"
 #include "../settings/settings_singleton.hpp"
 #include "buttoninputbox.hpp"
 #include "ui_preferences.h"
@@ -95,6 +96,8 @@ Preferences::Preferences(QWidget *parent)
 	qDebug() << "Initializing Preferences dialog";
 
 	ui->setupUi(this);
+	for (ButtonInputBox *box : findChildren<ButtonInputBox *>())
+		box->setLabels(&m_labels);
 	ui->pointerSlider->adjustSize();
 
 	connect(ui->buttonBox,

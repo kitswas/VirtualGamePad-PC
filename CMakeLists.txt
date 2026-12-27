@@ -85,6 +85,8 @@ set(PROJECT_SOURCES
     src/networking/server.ui
     src/settings/gamepad_types.hpp
     src/settings/input_keys.hpp
+    src/settings/key_labels.cpp
+    src/settings/key_labels.hpp
     src/settings/settings.hpp
     src/settings/settings_session.cpp
     src/settings/settings_session.hpp
@@ -163,6 +165,12 @@ elseif(LINUX)
     target_include_directories(VGamepadPC PRIVATE
         ${UINPUT_INCLUDE_DIRS}
     )
+    if(LIBXKBCOMMON_FOUND)
+        target_link_libraries(VGamepadPC PRIVATE
+            PkgConfig::LIBXKBCOMMON
+        )
+        target_compile_definitions(VGamepadPC PRIVATE HAVE_XKBCOMMON=1)
+    endif()
 endif()
 
 # Apply hardening

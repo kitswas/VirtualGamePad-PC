@@ -1,5 +1,7 @@
 #include "buttoninputbox.hpp"
 
+#include "../settings/key_labels.hpp"
+
 #include <QEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -9,6 +11,14 @@ ButtonInputBox::ButtonInputBox(QWidget *parent) : QLineEdit(parent)
 	setReadOnly(false);
 	setClearButtonEnabled(true);
 	setMinimumHeight(26);
+	connect(this,
+			&QLineEdit::textChanged,
+			this,
+			[this](const QString &text)
+			{
+				if (text.isEmpty())
+					m_binding = {};
+			});
 }
 
 InputBinding ButtonInputBox::binding() const
@@ -19,11 +29,17 @@ InputBinding ButtonInputBox::binding() const
 void ButtonInputBox::setBinding(const InputBinding &binding)
 {
 	if (m_binding.kind != binding.kind || m_binding.keyUsage != binding.keyUsage ||
-		m_binding.mouseButton != binding.mouseButton || m_binding.displayName != binding.displayName)
+		m_binding.mouseButton != binding.mouseButton)
 	{
 		m_binding = binding;
 		updateDisplay();
 	}
+}
+
+void ButtonInputBox::setLabels(const input_keys::KeyLabels *labels)
+{
+	m_labels = labels;
+	updateDisplay();
 }
 
 void ButtonInputBox::updateDisplay()
@@ -35,30 +51,18 @@ void ButtonInputBox::updateDisplay()
 	}
 	else
 	{
-		setText(m_binding.displayName);
+		setText(m_labels ? m_labels->labelFor(m_binding) : input_keys::builtInLabel(m_binding));
 	}
 }
 
 bool ButtonInputBox::event(QEvent *event)
 {
-	// Check for clear button click
-	if (event->type() == QEvent::MouseButtonRelease)
-	{
-		QMouseEvent const *mouseEvent = static_cast<QMouseEvent *>(event);
-		// Check if click is in the clear button area
-		if (!text().isEmpty() && mouseEvent->pos().x() > width() - 20)
-		{
-			clear();
-			m_binding = {};
-			return true;
-		}
-	}
-	else if (event->type() == QEvent::KeyPress)
+	if (event->type() == QEvent::KeyPress)
 	{
 		keyPressEvent(static_cast<QKeyEvent *>(event));
 		return true;
 	}
-	else if (event->type() == QEvent::MouseButtonPress)
+	if (event->type() == QEvent::MouseButtonPress)
 	{
 		mousePressEvent(static_cast<QMouseEvent *>(event));
 		return true;
@@ -75,9 +79,7 @@ void ButtonInputBox::keyPressEvent(QKeyEvent *event)
 		return;
 	}
 
-	QString displayName = QKeySequence(event->key()).toString(QKeySequence::PortableText);
-	InputBinding binding =
-		bindingFromQtKeyEvent(event->nativeVirtualKey(), event->nativeScanCode(), displayName);
+	InputBinding binding = bindingFromQtKeyEvent(event->nativeVirtualKey(), event->nativeScanCode());
 	if (!binding.isBound())
 	{
 		qWarning() << "Unsupported key event ignored";
@@ -86,8 +88,7 @@ void ButtonInputBox::keyPressEvent(QKeyEvent *event)
 
 	m_binding = binding;
 	qDebug() << "Key captured - Qt Key code:" << event->key() << "Native virtual key code"
-			 << event->nativeVirtualKey() << "Native scan code" << event->nativeScanCode()
-			 << "Key:" << displayName;
+			 << event->nativeVirtualKey() << "Native scan code" << event->nativeScanCode();
 
 	updateDisplay();
 }

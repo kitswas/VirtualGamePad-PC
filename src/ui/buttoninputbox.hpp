@@ -8,6 +8,11 @@
 #include <QMouseEvent>
 #include <Qt>
 
+namespace input_keys
+{
+class KeyLabels;
+}
+
 /**
  * @brief A QLineEdit subclass for capturing keyboard and mouse input for key mapping.
  *
@@ -26,6 +31,9 @@ class ButtonInputBox : public QLineEdit
 
 	/// @brief Sets the captured binding.
 	void setBinding(const InputBinding &binding);
+
+	/// @brief Sets the label resolver for the active keyboard layout.
+	void setLabels(const input_keys::KeyLabels *labels);
 
   protected:
 	bool event(QEvent *event) override;
@@ -67,5 +75,6 @@ class ButtonInputBox : public QLineEdit
 
   private:
 	InputBinding m_binding;
+	const input_keys::KeyLabels *m_labels = nullptr;
 	void updateDisplay();
 };

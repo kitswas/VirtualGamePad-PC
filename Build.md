@@ -18,6 +18,8 @@
   sudo apt-get install -y libevdev-dev
   ```
 
+  `libxkbcommon-dev` is optional on Linux: with it, Preferences shows key labels for the current keyboard layout; without it, built-in labels are shown.
+
 ## Quick Start
 
 Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks prerequisites and `mise run build` configures and builds Release (using your system Qt if found, or provisioning Qt via `aqtinstall` if missing). `mise tasks ls` lists the rest.

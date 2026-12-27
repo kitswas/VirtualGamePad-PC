@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../settings/key_labels.hpp"
 #include "../settings/settings_session.hpp"
 
 #include <QString>
@@ -47,4 +48,5 @@ class Preferences : public QWidget
 	Ui::Preferences *ui;
 	QString currentProfile;
 	SettingsSession m_session;
+	input_keys::KeyLabels m_labels;
 };
