@@ -628,7 +628,7 @@
               <item row="5" column="0">
                <widget class="QLabel" name="lthumb">
                 <property name="text">
-                 <string>Long press</string>
+                 <string>L3</string>
                 </property>
                </widget>
               </item>
@@ -787,7 +787,7 @@
               <item row="12" column="0">
                <widget class="QLabel" name="rthumb">
                 <property name="text">
-                 <string>Long press</string>
+                 <string>R3</string>
                 </property>
                </widget>
               </item>
