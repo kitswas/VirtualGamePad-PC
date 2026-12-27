@@ -10,24 +10,13 @@
 
 namespace
 {
-const input_keys::HidKeyRow *rowForUsage(quint16 usage)
+QString mouseButtonLabel(MouseButton button)
 {
-	for (const auto &row : input_keys::kHidKeys)
-	{
-		if (row.usage == usage)
-			return &row;
-	}
-	return nullptr;
+	const MouseButtonInfo *info = mouseButtonInfo(button);
+	return info ? QString::fromUtf8(info->label) : QString();
 }
 
 #if defined(WIN32) || (defined(__linux__) && defined(HAVE_XKBCOMMON))
-#ifdef WIN32
-bool isCharacterUsage(quint16 usage)
-{
-	return (usage >= 0x04 && usage <= 0x27) || (usage >= 0x2D && usage <= 0x38) || usage == 0x64;
-}
-#endif
-
 QString normalizeLayoutLabel(const QString &raw)
 {
 	const QString trimmed = raw.trimmed();
@@ -47,17 +36,25 @@ QString normalizeLayoutLabel(const QString &raw)
 #endif
 
 #ifdef WIN32
+inline constexpr int kKeyNameBufferSize = 64;
+inline constexpr int kKeyNameMaxLength = 24;
+inline constexpr int kUnicodeBufferSize = 16;
+inline constexpr int kScanCodeShift = 16;
+inline constexpr LONG kExtendedKeyFlag = 0x01000000L;
+// ToUnicodeEx flag 0x4 reads the active layout without changing dead-key state.
+inline constexpr UINT kToUnicodeReadWithoutStateChange = 0x4;
+
 QString windowsKeyName(quint16 winScan)
 {
-	LONG lParam = static_cast<LONG>(winScan & 0xFFu) << 16;
+	LONG lParam = static_cast<LONG>(winScan & 0xFFu) << kScanCodeShift;
 	if ((winScan & 0xE000u) != 0)
-		lParam |= 0x01000000L;
-	wchar_t buffer[64] = {};
-	const int length = GetKeyNameTextW(lParam, buffer, 64);
+		lParam |= kExtendedKeyFlag;
+	wchar_t buffer[kKeyNameBufferSize] = {};
+	const int length = GetKeyNameTextW(lParam, buffer, kKeyNameBufferSize);
 	if (length <= 0)
 		return {};
 	const QString name = QString::fromWCharArray(buffer, length).trimmed();
-	if (name.isEmpty() || name.size() > 24 || name == QStringLiteral("?"))
+	if (name.isEmpty() || name.size() > kKeyNameMaxLength || name == QStringLiteral("?"))
 		return {};
 	for (const QChar ch : name)
 	{
@@ -65,6 +62,51 @@ QString windowsKeyName(quint16 winScan)
 			return {};
 	}
 	return name;
+}
+
+QString windowsCharacterLabel(const input_keys::HidKeyRow &row)
+{
+	const HKL layout = GetKeyboardLayout(0);
+	const UINT scan = row.winScan;
+	const UINT vk = MapVirtualKeyExW(scan, MAPVK_VSC_TO_VK_EX, layout);
+	if (vk == 0)
+		return {};
+	BYTE keyState[256] = {};
+	wchar_t buffer[kUnicodeBufferSize] = {};
+	const int length = ToUnicodeEx(vk,
+								   scan,
+								   keyState,
+								   buffer,
+								   kUnicodeBufferSize,
+								   kToUnicodeReadWithoutStateChange,
+								   layout);
+	if (length == 0)
+		return {};
+	// Dead keys return a negative length; count covers the code units produced.
+	const int count = length < 0 ? -length : length;
+	if (count <= 0 || count > kUnicodeBufferSize)
+		return {};
+	return normalizeLayoutLabel(QString::fromUtf16(reinterpret_cast<const char16_t *>(buffer), count));
+}
+#endif
+
+#if defined(__linux__) && defined(HAVE_XKBCOMMON)
+inline constexpr int kXkbUtf8BufferSize = 64;
+
+QString linuxXkbLabel(xkb_state *state, const input_keys::HidKeyRow &row)
+{
+	if (!state)
+		return {};
+	const xkb_keycode_t keycode = static_cast<xkb_keycode_t>(row.linuxKey) + input_keys::kX11ScanCodeOffset;
+	const xkb_keysym_t sym = xkb_state_key_get_one_sym(state, keycode);
+	if (sym == XKB_KEY_NoSymbol)
+		return {};
+	char buffer[kXkbUtf8BufferSize] = {};
+	const int length = xkb_keysym_to_utf8(sym, buffer, sizeof(buffer));
+	if (length <= 1)
+		return {};
+	// xkb_keysym_to_utf8 returns a NUL-terminated string, so length includes the NUL.
+	return normalizeLayoutLabel(QString::fromUtf8(buffer, length - 1));
 }
 #endif
 } // namespace
@@ -110,19 +152,7 @@ QString KeyLabels::labelFor(const InputBinding &binding) const
 	if (binding.kind == InputKind::Key)
 		return labelForUsage(binding.keyUsage);
 	if (binding.kind == InputKind::MouseButton)
-	{
-		switch (binding.mouseButton)
-		{
-		case MouseButton::Left:
-			return QStringLiteral("Left Click");
-		case MouseButton::Right:
-			return QStringLiteral("Right Click");
-		case MouseButton::Middle:
-			return QStringLiteral("Middle Click");
-		default:
-			break;
-		}
-	}
+		return mouseButtonLabel(binding.mouseButton);
 	return {};
 }
 
@@ -134,49 +164,19 @@ QString KeyLabels::labelForUsage(quint16 usage) const
 	const QString fallback = QString::fromUtf8(row->fallbackLabel);
 
 #ifdef WIN32
-	if (isCharacterUsage(usage))
+	if (row->isCharacter)
 	{
-		const HKL layout = GetKeyboardLayout(0);
-		const UINT scan = row->winScan & 0xFFu;
-		const UINT vk = MapVirtualKeyExW(scan, MAPVK_VSC_TO_VK_EX, layout);
-		if (vk != 0)
-		{
-			BYTE keyState[256] = {};
-			wchar_t buffer[16] = {};
-			// Flag 0x4 reads the active layout without changing dead-key state.
-			const int length = ToUnicodeEx(vk, scan, keyState, buffer, 16, 0x4, layout);
-			if (length != 0)
-			{
-				const int count = length < 0 ? -length : length;
-				if (count > 0 && count <= 16)
-				{
-					const QString label = normalizeLayoutLabel(
-						QString::fromUtf16(reinterpret_cast<const char16_t *>(buffer), count));
-					if (!label.isEmpty())
-						return label;
-				}
-			}
-		}
+		const QString label = windowsCharacterLabel(*row);
+		if (!label.isEmpty())
+			return label;
 	}
-	const QString name = windowsKeyName(row->winScan);
+	const QString name = windowsKeyName(windowsScanCode(*row));
 	return name.isEmpty() ? fallback : name;
 #elif defined(__linux__) && defined(HAVE_XKBCOMMON)
 	if (!m_state || !m_state->state)
 		return fallback;
-	const xkb_keycode_t keycode = static_cast<xkb_keycode_t>(row->linuxKey) + 8u;
-	const xkb_keysym_t sym = xkb_state_key_get_one_sym(m_state->state, keycode);
-	if (sym != XKB_KEY_NoSymbol)
-	{
-		char buffer[64] = {};
-		const int length = xkb_keysym_to_utf8(sym, buffer, sizeof(buffer));
-		if (length > 1)
-		{
-			const QString label = normalizeLayoutLabel(QString::fromUtf8(buffer, length - 1));
-			if (!label.isEmpty())
-				return label;
-		}
-	}
-	return fallback;
+	const QString label = linuxXkbLabel(m_state->state, *row);
+	return label.isEmpty() ? fallback : label;
 #else
 	return fallback;
 #endif
@@ -190,19 +190,7 @@ QString builtInLabel(const InputBinding &binding)
 		return row ? QString::fromUtf8(row->fallbackLabel) : QString();
 	}
 	if (binding.kind == InputKind::MouseButton)
-	{
-		switch (binding.mouseButton)
-		{
-		case MouseButton::Left:
-			return QStringLiteral("Left Click");
-		case MouseButton::Right:
-			return QStringLiteral("Right Click");
-		case MouseButton::Middle:
-			return QStringLiteral("Middle Click");
-		default:
-			break;
-		}
-	}
+		return mouseButtonLabel(binding.mouseButton);
 	return {};
 }
 } // namespace input_keys

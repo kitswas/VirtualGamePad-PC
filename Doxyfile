@@ -993,6 +993,7 @@ WARN_LOGFILE           =
 
 INPUT                  = README.MD \
                          Build.md \
+                         ./documentation \
                          ./src \
                          ./VGP_Data_Exchange/C \
                          ./third-party-libs/QR-Code-generator/cpp/qrcodegen.hpp

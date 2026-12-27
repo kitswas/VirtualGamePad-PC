@@ -6,14 +6,30 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QList>
 #include <QSaveFile>
 #include <QSettings>
+#include <QTemporaryDir>
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <utility>
 
 namespace
 {
+const QString PROFILES_DIR_NAME = QStringLiteral("profiles");
+const QString BACKUPS_DIR_NAME = QStringLiteral("backups");
+const QString SETTINGS_FILE_NAME = QStringLiteral("settings.ini");
+const QString PROFILE_FILE_SUFFIX = QStringLiteral(".ini");
+const QString PROFILE_FILE_FILTER = QStringLiteral("*.ini");
+const QString STAGING_DIR_SUFFIX = QStringLiteral(".staging-XXXXXX");
+const QString BACKUP_FILE_NAME_TEMPLATE = QStringLiteral("backup-%1");
+
+QString profileFilePath(const QDir &profilesDir, const QString &profileName)
+{
+	return profilesDir.filePath(profileName + PROFILE_FILE_SUFFIX);
+}
+
 ExecutorType parseExecutorType(int value, ExecutorType fallback)
 {
 	switch (value)
@@ -55,6 +71,247 @@ bool replaceFile(const QString &stagedPath, const QString &targetPath)
 	QFile::remove(stagedPath);
 	return true;
 }
+
+struct BackupEntry
+{
+	QString targetPath;
+	QString backupPath;
+};
+
+class CommitGuard
+{
+  public:
+	explicit CommitGuard(const QString &backupDirPath) : m_backupDir(backupDirPath)
+	{
+	}
+
+	~CommitGuard()
+	{
+		if (!m_committed && !rollback())
+			qCritical() << "Rollback failed; target files may be in an inconsistent state";
+		removeBackups();
+	}
+
+	CommitGuard(const CommitGuard &) = delete;
+	CommitGuard &operator=(const CommitGuard &) = delete;
+
+	bool backup(const QString &targetPath)
+	{
+		if (!QFile::exists(targetPath) || findBackup(targetPath))
+			return true;
+		const QString backupPath = m_backupDir.filePath(BACKUP_FILE_NAME_TEMPLATE.arg(m_backups.size()));
+		if (!QFile::copy(targetPath, backupPath))
+		{
+			qWarning() << "Failed to back up file:" << targetPath;
+			return false;
+		}
+		m_backups.append({targetPath, backupPath});
+		return true;
+	}
+
+	void markPlaced(const QString &targetPath)
+	{
+		m_placed.append(targetPath);
+	}
+
+	void markRemoved(const QString &targetPath)
+	{
+		m_removed.append(targetPath);
+	}
+
+	void commit()
+	{
+		m_committed = true;
+	}
+
+  private:
+	const BackupEntry *findBackup(const QString &targetPath) const
+	{
+		for (const BackupEntry &entry : m_backups)
+		{
+			if (entry.targetPath == targetPath)
+				return &entry;
+		}
+		return nullptr;
+	}
+
+	bool restorePlaced(const QString &targetPath)
+	{
+		const BackupEntry *backup = findBackup(targetPath);
+		if (!backup)
+		{
+			if (QFile::exists(targetPath) && !QFile::remove(targetPath))
+			{
+				qWarning() << "Failed to remove placed file during rollback:" << targetPath;
+				return false;
+			}
+			return true;
+		}
+		if (!replaceFile(backup->backupPath, targetPath))
+		{
+			qWarning() << "Failed to restore backup for:" << targetPath;
+			return false;
+		}
+		return true;
+	}
+
+	bool rollback()
+	{
+		bool ok = true;
+		for (const QString &targetPath : std::as_const(m_placed))
+		{
+			if (!restorePlaced(targetPath))
+				ok = false;
+		}
+		for (const QString &targetPath : std::as_const(m_removed))
+		{
+			const BackupEntry *backup = findBackup(targetPath);
+			if (backup && !replaceFile(backup->backupPath, targetPath))
+			{
+				qWarning() << "Failed to restore backup for:" << targetPath;
+				ok = false;
+			}
+		}
+		return ok;
+	}
+
+	void removeBackups()
+	{
+		for (const BackupEntry &entry : std::as_const(m_backups))
+		{
+			if (!QFile::remove(entry.backupPath) && QFile::exists(entry.backupPath))
+				qWarning() << "Failed to remove backup file:" << entry.backupPath;
+		}
+	}
+
+	QDir m_backupDir;
+	QList<BackupEntry> m_backups;
+	QStringList m_placed;
+	QStringList m_removed;
+	bool m_committed = false;
+};
+
+QString stagingDirectoryTemplate(const QDir &profilesParent, const QFileInfo &profilesDirInfo)
+{
+	QString stagingPrefix = profilesDirInfo.fileName();
+	if (stagingPrefix.isEmpty())
+		stagingPrefix = PROFILES_DIR_NAME;
+	return profilesParent.filePath(stagingPrefix + STAGING_DIR_SUFFIX);
+}
+
+bool prepareStagingDirectories(QDir &stagingRoot)
+{
+	if (!stagingRoot.mkpath(PROFILES_DIR_NAME) || !stagingRoot.mkpath(BACKUPS_DIR_NAME))
+	{
+		qWarning() << "Failed to prepare staging directories:" << stagingRoot.path();
+		return false;
+	}
+	return true;
+}
+
+bool stageProfiles(const QMap<QString, KeymapProfile> &profiles,
+				   const QDir &stagedProfilesDir,
+				   QMap<QString, QString> &stagedProfilePaths)
+{
+	for (auto it = profiles.constBegin(); it != profiles.constEnd(); ++it)
+	{
+		const QString stagedPath = stagedProfilesDir.filePath(it.key() + PROFILE_FILE_SUFFIX);
+		if (!it.value().save(stagedPath))
+		{
+			qWarning() << "Failed to stage profile:" << it.key();
+			return false;
+		}
+		stagedProfilePaths.insert(it.key(), stagedPath);
+	}
+	return true;
+}
+
+bool stageSettings(const QString &stagedSettingsPath,
+				   const QString &settingsFilePath,
+				   int sensitivity,
+				   quint16 port,
+				   ExecutorType executorType,
+				   const QString &activeProfileName)
+{
+	QSettings settings(stagedSettingsPath, QSettings::IniFormat);
+	if (settings.status() != QSettings::NoError)
+	{
+		qWarning() << "Failed to stage settings file:" << settingsFilePath;
+		return false;
+	}
+	settings.setValue(setting_keys::mouse_sensitivity, sensitivity);
+	settings.setValue(setting_keys::server_port, port);
+	settings.setValue(setting_keys::executor_type, static_cast<int>(executorType));
+	settings.setValue(setting_keys::profiles_active, activeProfileName);
+	settings.sync();
+	if (settings.status() != QSettings::NoError)
+	{
+		qWarning() << "Failed to stage settings file:" << settingsFilePath;
+		return false;
+	}
+	return true;
+}
+
+bool backupTargets(CommitGuard &guard,
+				   const QDir &profilesDir,
+				   const QMap<QString, KeymapProfile> &profiles,
+				   const QStringList &deletedProfiles,
+				   const QString &settingsFilePath)
+{
+	for (auto it = profiles.constBegin(); it != profiles.constEnd(); ++it)
+	{
+		if (!guard.backup(profileFilePath(profilesDir, it.key())))
+			return false;
+	}
+	for (const QString &name : deletedProfiles)
+	{
+		if (!guard.backup(profileFilePath(profilesDir, name)))
+			return false;
+	}
+	return guard.backup(settingsFilePath);
+}
+
+bool applyStagedFiles(CommitGuard &guard,
+					  const QDir &profilesDir,
+					  const QMap<QString, QString> &stagedProfilePaths,
+					  const QString &stagedSettingsPath,
+					  const QString &settingsFilePath)
+{
+	for (auto it = stagedProfilePaths.constBegin(); it != stagedProfilePaths.constEnd(); ++it)
+	{
+		const QString target = profileFilePath(profilesDir, it.key());
+		if (!replaceFile(it.value(), target))
+		{
+			qWarning() << "Failed to replace profile:" << target;
+			return false;
+		}
+		guard.markPlaced(target);
+	}
+	if (!replaceFile(stagedSettingsPath, settingsFilePath))
+	{
+		qWarning() << "Failed to replace settings file:" << settingsFilePath;
+		return false;
+	}
+	guard.markPlaced(settingsFilePath);
+	return true;
+}
+
+bool removeDeletedProfiles(CommitGuard &guard, const QDir &profilesDir, const QStringList &deletedProfiles)
+{
+	for (const QString &name : deletedProfiles)
+	{
+		const QString path = profileFilePath(profilesDir, name);
+		if (!QFile::exists(path))
+			continue;
+		if (!QFile::remove(path))
+		{
+			qWarning() << "Failed to delete profile:" << path;
+			return false;
+		}
+		guard.markRemoved(path);
+	}
+	return true;
+}
 } // namespace
 
 SettingsSession::SettingsSession(const QString &settingsFilePath, const QString &profilesDir)
@@ -65,7 +322,7 @@ SettingsSession::SettingsSession(const QString &settingsFilePath, const QString 
 
 QString SettingsSession::profilePath(const QString &profileName) const
 {
-	return QDir(m_profilesDir).filePath(profileName + ".ini");
+	return profileFilePath(QDir(m_profilesDir), profileName);
 }
 
 bool SettingsSession::isValidProfileName(const QString &profileName) const
@@ -138,14 +395,16 @@ void SettingsSession::setMouseSensitivitySlider(int sliderValue)
 
 const KeymapProfile &SettingsSession::activeProfile() const
 {
-	static const KeymapProfile empty;
-	auto it = m_profiles.constFind(m_activeProfileName);
-	return it != m_profiles.constEnd() ? it.value() : empty;
+	const auto it = m_profiles.constFind(m_activeProfileName);
+	Q_ASSERT(it != m_profiles.constEnd());
+	return it.value();
 }
 
 KeymapProfile &SettingsSession::activeProfile()
 {
-	return m_profiles[m_activeProfileName];
+	auto it = m_profiles.find(m_activeProfileName);
+	Q_ASSERT(it != m_profiles.end());
+	return it.value();
 }
 
 QStringList SettingsSession::availableProfiles() const
@@ -154,7 +413,8 @@ QStringList SettingsSession::availableProfiles() const
 	QDir dir(m_profilesDir);
 	if (dir.exists())
 	{
-		const QFileInfoList files = dir.entryInfoList(QStringList{"*.ini"}, QDir::Files, QDir::Name);
+		const QFileInfoList files =
+			dir.entryInfoList(QStringList{PROFILE_FILE_FILTER}, QDir::Files, QDir::Name);
 		for (const QFileInfo &file : files)
 		{
 			const QString name = file.baseName();
@@ -219,6 +479,7 @@ ProfileChangeResult SettingsSession::createProfile(const QString &profileName)
 	if (availableProfiles().contains(profileName))
 		return ProfileChangeResult::AlreadyExists;
 
+	m_deletedProfiles.removeAll(profileName);
 	m_profiles.insert(profileName, activeProfile());
 	m_activeProfileName = profileName;
 	return ProfileChangeResult::Ok;
@@ -275,87 +536,56 @@ float SettingsSession::triggerThresholdFromPercent(double percent)
 
 bool SettingsSession::commit()
 {
-	QDir dir(m_profilesDir);
-	if (!dir.exists() && !dir.mkpath("."))
+	QDir profilesDir(m_profilesDir);
+	const QFileInfo profilesDirInfo(QDir::cleanPath(profilesDir.absolutePath()));
+	QDir profilesParent = profilesDirInfo.dir();
+	if (!profilesParent.exists() && !profilesParent.mkpath("."))
+	{
+		qWarning() << "Failed to create profiles directory parent:" << profilesParent.absolutePath();
+		return false;
+	}
+
+	QTemporaryDir stagingDir(stagingDirectoryTemplate(profilesParent, profilesDirInfo));
+	if (!stagingDir.isValid())
+	{
+		qWarning() << "Failed to create staging directory for profiles:" << m_profilesDir;
+		return false;
+	}
+
+	QDir stagingRoot(stagingDir.path());
+	if (!prepareStagingDirectories(stagingRoot))
+		return false;
+
+	const QDir stagedProfilesDir(stagingRoot.filePath(PROFILES_DIR_NAME));
+	QMap<QString, QString> stagedProfilePaths;
+	if (!stageProfiles(m_profiles, stagedProfilesDir, stagedProfilePaths))
+		return false;
+
+	const QString stagedSettingsPath = stagingRoot.filePath(SETTINGS_FILE_NAME);
+	if (!stageSettings(stagedSettingsPath,
+					   m_settingsFilePath,
+					   m_mouseSensitivity / MOUSE_SENSITIVITY_MULTIPLIER,
+					   m_port,
+					   m_executorType,
+					   m_activeProfileName))
+		return false;
+
+	CommitGuard guard(stagingRoot.filePath(BACKUPS_DIR_NAME));
+	if (!backupTargets(guard, profilesDir, m_profiles, m_deletedProfiles, m_settingsFilePath))
+		return false;
+
+	if (!profilesDir.exists() && !profilesDir.mkpath("."))
 	{
 		qWarning() << "Failed to create profiles directory:" << m_profilesDir;
 		return false;
 	}
 
-	QMap<QString, QString> stagedProfiles;
-	QString stagedSettings = m_settingsFilePath + ".new";
-
-	auto removeStagedFiles = [&stagedProfiles, &stagedSettings]()
-	{
-		for (auto it = stagedProfiles.constBegin(); it != stagedProfiles.constEnd(); ++it)
-			QFile::remove(it.value());
-		QFile::remove(stagedSettings);
-	};
-
-	for (auto it = m_profiles.constBegin(); it != m_profiles.constEnd(); ++it)
-	{
-		const QString tempPath = profilePath(it.key()) + ".new";
-		QFile::remove(tempPath);
-		if (!it.value().save(tempPath))
-		{
-			stagedProfiles.insert(it.key(), tempPath);
-			removeStagedFiles();
-			return false;
-		}
-		stagedProfiles.insert(it.key(), tempPath);
-	}
-
-	QFile::remove(stagedSettings);
-	{
-		QSettings settings(stagedSettings, QSettings::IniFormat);
-		if (settings.status() != QSettings::NoError)
-		{
-			removeStagedFiles();
-			return false;
-		}
-		settings.setValue(setting_keys::mouse_sensitivity,
-						  m_mouseSensitivity / MOUSE_SENSITIVITY_MULTIPLIER);
-		settings.setValue(setting_keys::server_port, m_port);
-		settings.setValue(setting_keys::executor_type, static_cast<int>(m_executorType));
-		settings.setValue(setting_keys::profiles_active, m_activeProfileName);
-		settings.sync();
-		if (settings.status() != QSettings::NoError)
-		{
-			qWarning() << "Failed to stage settings file:" << m_settingsFilePath;
-			removeStagedFiles();
-			return false;
-		}
-	}
-
-	for (const QString &name : m_deletedProfiles)
-	{
-		const QString path = profilePath(name);
-		if (QFile::exists(path) && !QFile::remove(path))
-		{
-			qWarning() << "Failed to delete profile:" << path;
-			removeStagedFiles();
-			return false;
-		}
-	}
-
-	for (auto it = stagedProfiles.constBegin(); it != stagedProfiles.constEnd(); ++it)
-	{
-		const QString target = profilePath(it.key());
-		if (!replaceFile(it.value(), target))
-		{
-			qWarning() << "Failed to replace profile:" << target;
-			removeStagedFiles();
-			return false;
-		}
-	}
-
-	if (!replaceFile(stagedSettings, m_settingsFilePath))
-	{
-		qWarning() << "Failed to replace settings file:" << m_settingsFilePath;
-		removeStagedFiles();
+	if (!applyStagedFiles(guard, profilesDir, stagedProfilePaths, stagedSettingsPath, m_settingsFilePath))
 		return false;
-	}
+	if (!removeDeletedProfiles(guard, profilesDir, m_deletedProfiles))
+		return false;
 
+	guard.commit();
 	m_deletedProfiles.clear();
 	return true;
 }

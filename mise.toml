@@ -53,8 +53,8 @@ if [ -f cmake_cache_linux.cmake ] ||
 fi
 qt_dir=$(ls -d "$HOME"/Qt/6.*/gcc_64 /opt/Qt/6.*/gcc_64 2>/dev/null | sort -V | tail -n1)
 if [ -z "$qt_dir" ]; then
-  mise exec uv@latest -- uvx --from "{{ vars.aqt }}" aqt install-qt linux desktop 6.11.0 linux_gcc_64 -O "$HOME/Qt"
-  qt_dir="$HOME/Qt/6.11.0/gcc_64"
+  mise exec uv@latest -- uvx --from "{{ vars.aqt }}" aqt install-qt linux desktop 6.12.1 linux_gcc_64 -O "$HOME/Qt"
+  qt_dir="$HOME/Qt/6.12.1/gcc_64"
 fi
 printf 'set(CMAKE_PREFIX_PATH "%s" CACHE STRING "Qt installation path")\n' "$qt_dir" > cmake_cache_linux.cmake
 echo "Using Qt: $qt_dir"

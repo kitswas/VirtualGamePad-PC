@@ -4,25 +4,32 @@
 #include <QFile>
 #include <QSettings>
 #include <algorithm>
-#include <bit>
 #include <cmath>
 #include <exception>
 #include <iterator>
+#include <optional>
 
 namespace
 {
-constexpr std::size_t buttonIndex(GamepadButtons button)
+// Profiles without schema_version were written by builds that stored raw platform codes (v1).
+constexpr int kLegacyDefaultSchemaVersion = 1;
+// Schema v2 stores portable "key:/mouse:" tokens instead of raw platform codes.
+constexpr int kPortableTokenSchemaVersion = 2;
+
+std::optional<std::size_t> buttonIndex(GamepadButtons button)
 {
-	const unsigned value = static_cast<unsigned>(button);
-	if (value == 0 || (value & (value - 1)) != 0)
-		return KeymapProfile::kButtonCount;
-	const std::size_t index = static_cast<std::size_t>(std::countr_zero(value));
-	return index < KeymapProfile::kButtonCount ? index : KeymapProfile::kButtonCount;
+	for (const auto &info : kGamepadButtons)
+		if (info.button == button)
+			return info.bitIndex;
+	return std::nullopt;
 }
 
 constexpr std::size_t thumbstickIndex(Thumbstick thumbstick)
 {
-	return static_cast<std::size_t>(thumbstick);
+	for (std::size_t i = 0; i < std::size(kThumbstickOrder); ++i)
+		if (kThumbstickOrder[i] == thumbstick)
+			return i;
+	return KeymapProfile::kThumbstickCount;
 }
 
 constexpr std::size_t triggerIndex(Trigger trigger)
@@ -34,30 +41,45 @@ constexpr std::size_t triggerIndex(Trigger trigger)
 	return KeymapProfile::kTriggerCount;
 }
 
-struct ButtonProfileEntry
+struct ButtonProfileDefaults
 {
 	GamepadButtons button;
-	const char *profileKey;
 	quint16 defaultUsage;
 	MouseButton defaultMouseButton;
 };
 
-constexpr ButtonProfileEntry kButtonTable[] = {
-	{GamepadButtons_A, "A", hid::Enter, MouseButton::None},
-	{GamepadButtons_B, "B", hid::Escape, MouseButton::None},
-	{GamepadButtons_X, "X", hid::LeftShift, MouseButton::None},
-	{GamepadButtons_Y, "Y", hid::LeftCtrl, MouseButton::None},
-	{GamepadButtons_RightShoulder, "RS", 0, MouseButton::Right},
-	{GamepadButtons_LeftShoulder, "LS", 0, MouseButton::Left},
-	{GamepadButtons_DPadDown, "DPADDOWN", hid::Down, MouseButton::None},
-	{GamepadButtons_DPadUp, "DPADUP", hid::Up, MouseButton::None},
-	{GamepadButtons_DPadRight, "DPADRIGHT", hid::Right, MouseButton::None},
-	{GamepadButtons_DPadLeft, "DPADLEFT", hid::Left, MouseButton::None},
-	{GamepadButtons_View, "VIEW", hid::Tab, MouseButton::None},
-	{GamepadButtons_Menu, "MENU", hid::Application, MouseButton::None},
-	{GamepadButtons_LeftThumbstick, "LTHUMB", hid::LeftShift, MouseButton::None},
-	{GamepadButtons_RightThumbstick, "RTHUMB", hid::LeftCtrl, MouseButton::None}};
-static_assert(std::size(kButtonTable) == KeymapProfile::kButtonCount);
+// Indexed by GamepadButtonInfo::bitIndex; the static_assert below proves the order
+// matches kGamepadButtons, and INI keys come from kGamepadButtons.
+constexpr ButtonProfileDefaults kButtonTable[] = {
+	{GamepadButtons_Menu, hid::Application, MouseButton::None},
+	{GamepadButtons_View, hid::Tab, MouseButton::None},
+	{GamepadButtons_A, hid::Enter, MouseButton::None},
+	{GamepadButtons_B, hid::Escape, MouseButton::None},
+	{GamepadButtons_X, hid::LeftShift, MouseButton::None},
+	{GamepadButtons_Y, hid::LeftCtrl, MouseButton::None},
+	{GamepadButtons_DPadUp, hid::Up, MouseButton::None},
+	{GamepadButtons_DPadDown, hid::Down, MouseButton::None},
+	{GamepadButtons_DPadLeft, hid::Left, MouseButton::None},
+	{GamepadButtons_DPadRight, hid::Right, MouseButton::None},
+	{GamepadButtons_LeftShoulder, 0, MouseButton::Left},
+	{GamepadButtons_RightShoulder, 0, MouseButton::Right},
+	{GamepadButtons_LeftThumbstick, hid::LeftShift, MouseButton::None},
+	{GamepadButtons_RightThumbstick, hid::LeftCtrl, MouseButton::None}};
+static_assert(std::size(kButtonTable) == KeymapProfile::kButtonCount,
+			  "kButtonTable must have one entry per gamepad button");
+
+constexpr bool buttonTableIsConsistent()
+{
+	for (std::size_t i = 0; i < std::size(kButtonTable); ++i)
+	{
+		if (kButtonTable[i].button != kGamepadButtons[i].button)
+			return false;
+		if (kGamepadButtons[i].bitIndex != i)
+			return false;
+	}
+	return true;
+}
+static_assert(buttonTableIsConsistent(), "kButtonTable order must match kGamepadButtons canonical order");
 
 struct DirectionProfileEntry
 {
@@ -104,7 +126,7 @@ constexpr TriggerProfileEntry kTriggerTable[] = {
 	{Trigger::Right, "triggers/RightTriggerKey", "triggers/RightTriggerThreshold", hid::LeftCtrl}};
 static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerCount);
 
-InputBinding defaultButtonBinding(const ButtonProfileEntry &entry)
+InputBinding defaultButtonBinding(const ButtonProfileDefaults &entry)
 {
 	if (entry.defaultMouseButton != MouseButton::None)
 		return mouseBinding(entry.defaultMouseButton);
@@ -121,7 +143,7 @@ InputBinding loadBinding(const QSettings &settings,
 	{
 		binding = defaultValue;
 	}
-	else if (schemaVersion >= kProfileSchemaVersion)
+	else if (schemaVersion >= kPortableTokenSchemaVersion)
 	{
 		const QString stored = settings.value(valueKey).toString();
 		binding = decodeBinding(stored);
@@ -246,25 +268,26 @@ bool KeymapProfile::save(const QString &profilePath) const
 	return true;
 }
 
-const InputBinding &KeymapProfile::buttonBinding(GamepadButtons button) const
+InputBinding KeymapProfile::buttonBinding(GamepadButtons button) const
 {
-	static const InputBinding empty;
-	const std::size_t index = buttonIndex(button);
-	return index < KeymapProfile::kButtonCount ? m_buttons[index] : empty;
+	const std::optional<std::size_t> index = buttonIndex(button);
+	if (!index)
+		return InputBinding{};
+	return m_buttons[*index];
 }
 
 void KeymapProfile::setButtonBinding(GamepadButtons button, const InputBinding &binding)
 {
-	const std::size_t index = buttonIndex(button);
-	if (index >= KeymapProfile::kButtonCount)
+	const std::optional<std::size_t> index = buttonIndex(button);
+	if (!index)
 		return;
 
 	if (!binding.isBound())
 	{
-		m_buttons[index] = {};
+		m_buttons[*index] = {};
 		return;
 	}
-	m_buttons[index] = binding;
+	m_buttons[*index] = binding;
 }
 
 const ThumbstickInput &KeymapProfile::thumbstickInput(Thumbstick thumbstick) const
@@ -301,8 +324,8 @@ void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 void KeymapProfile::resetToDefaults()
 {
 	m_buttons.fill(InputBinding{});
-	for (const auto &entry : kButtonTable)
-		m_buttons[buttonIndex(entry.button)] = defaultButtonBinding(entry);
+	for (const auto &info : kGamepadButtons)
+		m_buttons[info.bitIndex] = defaultButtonBinding(kButtonTable[info.bitIndex]);
 
 	m_thumbsticks.fill(ThumbstickInput{});
 	for (const auto &entry : kThumbstickTable)
@@ -330,14 +353,14 @@ void KeymapProfile::resetToDefaults()
 void KeymapProfile::loadFromSettings(QSettings const &settings)
 {
 	qDebug() << "Loading mappings from profile:" << settings.fileName();
-	const int schemaVersion = settings.value(kProfileSchemaVersionKey, 1).toInt();
+	const int schemaVersion = settings.value(kProfileSchemaVersionKey, kLegacyDefaultSchemaVersion).toInt();
 
-	for (const auto &entry : kButtonTable)
+	for (const auto &info : kGamepadButtons)
 	{
-		m_buttons[buttonIndex(entry.button)] = loadBinding(settings,
-														   schemaVersion,
-														   QString("buttons/") + entry.profileKey,
-														   defaultButtonBinding(entry));
+		m_buttons[info.bitIndex] = loadBinding(settings,
+											   schemaVersion,
+											   QString("buttons/") + info.profileKey,
+											   defaultButtonBinding(kButtonTable[info.bitIndex]));
 	}
 
 	for (const auto &entry : kThumbstickTable)
@@ -365,7 +388,8 @@ void KeymapProfile::saveToSettings(QSettings &settings) const
 {
 	qDebug() << "Saving mappings to profile:" << settings.fileName();
 
-	// Clear existing sections to ensure clean save
+	// Remove old sections so legacy/unsupported keys from earlier profiles are
+	// dropped instead of lingering alongside the freshly written entries.
 	settings.remove("buttons");
 	settings.remove("button_display_names");
 	settings.remove("thumbsticks");
@@ -374,10 +398,8 @@ void KeymapProfile::saveToSettings(QSettings &settings) const
 	settings.remove("trigger_display_names");
 	settings.setValue(kProfileSchemaVersionKey, kProfileSchemaVersion);
 
-	for (const auto &entry : kButtonTable)
-	{
-		saveBinding(settings, QString("buttons/") + entry.profileKey, m_buttons[buttonIndex(entry.button)]);
-	}
+	for (const auto &info : kGamepadButtons)
+		saveBinding(settings, QString("buttons/") + info.profileKey, m_buttons[info.bitIndex]);
 
 	for (const auto &entry : kThumbstickTable)
 	{

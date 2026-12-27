@@ -93,6 +93,7 @@ class KeyboardMouseExecutor : public ExecutorInterface
 
 	void handleButtonDown(const InputBinding &binding);
 	void handleButtonUp(const InputBinding &binding);
+	void handleButton(const InputBinding &binding, bool pressed);
 	void setMouseButton(MouseButton button, bool down);
 	void handleThumbstickInput(const ThumbstickInput &thumbstick,
 							   float x_value,

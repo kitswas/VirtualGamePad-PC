@@ -1,5 +1,6 @@
 #include "executor.hpp"
 
+#include "../settings/gamepad_types.hpp"
 #include "../settings/input_types.hpp"
 #include "../settings/settings_singleton.hpp"
 #include "../simulation/gamepadSim.hpp"
@@ -38,30 +39,6 @@ std::pair<float, float> circleToSquare(float x, float y)
 	float clampedMagnitude = std::min(magnitude, 1.0f);
 	return {nx * scale * clampedMagnitude, ny * scale * clampedMagnitude};
 }
-
-/**
- * Gamepad buttons in wire order: flag and display name. Drives debug naming,
- * the keymap loop, and platform gamepad injection.
- */
-struct GamepadButtonInfo
-{
-	GamepadButtons flag;
-	const char *name;
-};
-constexpr GamepadButtonInfo kGamepadButtons[] = {{GamepadButtons_Menu, "Menu"},
-												 {GamepadButtons_View, "View"},
-												 {GamepadButtons_A, "A"},
-												 {GamepadButtons_B, "B"},
-												 {GamepadButtons_X, "X"},
-												 {GamepadButtons_Y, "Y"},
-												 {GamepadButtons_DPadUp, "DPadUp"},
-												 {GamepadButtons_DPadDown, "DPadDown"},
-												 {GamepadButtons_DPadLeft, "DPadLeft"},
-												 {GamepadButtons_DPadRight, "DPadRight"},
-												 {GamepadButtons_LeftShoulder, "LeftShoulder"},
-												 {GamepadButtons_RightShoulder, "RightShoulder"},
-												 {GamepadButtons_LeftThumbstick, "LeftThumbstick"},
-												 {GamepadButtons_RightThumbstick, "RightThumbstick"}};
 
 #ifdef _WIN32
 WinRTGamepadButtons winRtButton(GamepadButtons button)
@@ -146,11 +123,11 @@ std::string getButtonNames(uint32_t buttons)
 	std::string names;
 	for (const auto &info : kGamepadButtons)
 	{
-		if (buttons & info.flag)
+		if (buttons & info.button)
 		{
 			if (!names.empty())
 				names += " | ";
-			names += info.name;
+			names += info.debugName;
 		}
 	}
 	return names.empty() ? "None" : names;
@@ -260,42 +237,39 @@ void KeyboardMouseExecutor::setMouseButton(MouseButton button, bool down)
 
 void KeyboardMouseExecutor::handleButtonDown(const InputBinding &binding)
 {
-	switch (binding.kind)
-	{
-	case InputKind::MouseButton:
-		setMouseButton(binding.mouseButton, true);
-		break;
-	case InputKind::Key:
-	{
-		const InputKeyCode nativeCode = nativeKeyCode(binding);
-		if (nativeCode != 0)
-			m_keyboardInjector->keyDown(nativeCode);
-		else
-			qWarning() << "Unsupported key binding usage:" << binding.keyUsage;
-		break;
-	}
-	default:
-		break;
-	}
+	handleButton(binding, true);
 }
 
 void KeyboardMouseExecutor::handleButtonUp(const InputBinding &binding)
 {
+	handleButton(binding, false);
+}
+
+void KeyboardMouseExecutor::handleButton(const InputBinding &binding, bool pressed)
+{
 	switch (binding.kind)
 	{
 	case InputKind::MouseButton:
-		setMouseButton(binding.mouseButton, false);
+		setMouseButton(binding.mouseButton, pressed);
 		break;
 	case InputKind::Key:
 	{
 		const InputKeyCode nativeCode = nativeKeyCode(binding);
 		if (nativeCode != 0)
-			m_keyboardInjector->keyUp(nativeCode);
+		{
+			if (pressed)
+				m_keyboardInjector->keyDown(nativeCode);
+			else
+				m_keyboardInjector->keyUp(nativeCode);
+		}
 		else
 			qWarning() << "Unsupported key binding usage:" << binding.keyUsage;
 		break;
 	}
+	case InputKind::None:
+		break;
 	default:
+		qWarning() << "Unknown input binding kind:" << static_cast<int>(binding.kind);
 		break;
 	}
 }
@@ -380,12 +354,12 @@ bool KeyboardMouseExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_readi
 	const auto &profile = SettingsSingleton::instance().activeKeymapProfile();
 	for (const auto &info : kGamepadButtons)
 	{
-		const InputBinding &binding = profile.buttonBinding(info.flag);
+		const InputBinding &binding = profile.buttonBinding(info.button);
 		if (!binding.isBound())
 			continue;
-		if (reading.buttons_down & info.flag)
+		if (reading.buttons_down & info.button)
 			handleButtonDown(binding);
-		if (reading.buttons_up & info.flag)
+		if (reading.buttons_up & info.button)
 			handleButtonUp(binding);
 	}
 
@@ -430,11 +404,11 @@ bool GamepadExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_reading con
 
 	// Handle button presses, then releases
 	for (const auto &info : kGamepadButtons)
-		if (reading.buttons_down & info.flag)
-			m_injector.pressButton(winRtButton(info.flag));
+		if (reading.buttons_down & info.button)
+			m_injector.pressButton(winRtButton(info.button));
 	for (const auto &info : kGamepadButtons)
-		if (reading.buttons_up & info.flag)
-			m_injector.releaseButton(winRtButton(info.flag));
+		if (reading.buttons_up & info.button)
+			m_injector.releaseButton(winRtButton(info.button));
 
 #elif defined(__linux__)
 	// Linux implementation using libevdev
@@ -448,11 +422,11 @@ bool GamepadExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_reading con
 
 	// Handle button presses, then releases
 	for (const auto &info : kGamepadButtons)
-		if (reading.buttons_down & info.flag)
-			m_injector.pressButton(linuxButtonCode(info.flag));
+		if (reading.buttons_down & info.button)
+			m_injector.pressButton(linuxButtonCode(info.button));
 	for (const auto &info : kGamepadButtons)
-		if (reading.buttons_up & info.flag)
-			m_injector.releaseButton(linuxButtonCode(info.flag));
+		if (reading.buttons_up & info.button)
+			m_injector.releaseButton(linuxButtonCode(info.button));
 #endif
 
 	// Inject the current state

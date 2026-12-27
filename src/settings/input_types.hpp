@@ -5,6 +5,7 @@
 
 #include <QString>
 #include <Qt>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 
@@ -31,8 +32,89 @@ enum class MouseButton : uint8_t
 	None = 0,
 	Left = 1,
 	Right = 2,
-	Middle = 3
+	Middle = 3,
+	Count
 };
+
+#ifdef WIN32
+inline constexpr InputKeyCode kMouseNativeLeft = VK_LBUTTON;
+inline constexpr InputKeyCode kMouseNativeRight = VK_RBUTTON;
+inline constexpr InputKeyCode kMouseNativeMiddle = VK_MBUTTON;
+#elif defined(__linux__)
+inline constexpr InputKeyCode kMouseNativeLeft = BTN_LEFT;
+inline constexpr InputKeyCode kMouseNativeRight = BTN_RIGHT;
+inline constexpr InputKeyCode kMouseNativeMiddle = BTN_MIDDLE;
+#else
+inline constexpr InputKeyCode kMouseNativeLeft = 0;
+inline constexpr InputKeyCode kMouseNativeRight = 0;
+inline constexpr InputKeyCode kMouseNativeMiddle = 0;
+#endif
+
+struct MouseButtonInfo
+{
+	MouseButton button;
+	const char *token; // Portable profile token, encoded as "mouse:<token>"
+	Qt::MouseButton qtButton;
+	const char *label;
+	bool valid;
+	InputKeyCode nativeCode;
+};
+
+inline constexpr MouseButtonInfo kMouseButtons[] = {
+	{MouseButton::None, nullptr, Qt::NoButton, nullptr, false, 0},
+	{MouseButton::Left, "left", Qt::LeftButton, "Left Click", true, kMouseNativeLeft},
+	{MouseButton::Right, "right", Qt::RightButton, "Right Click", true, kMouseNativeRight},
+	{MouseButton::Middle, "middle", Qt::MiddleButton, "Middle Click", true, kMouseNativeMiddle},
+};
+
+inline constexpr std::size_t kMouseButtonCount = sizeof(kMouseButtons) / sizeof(kMouseButtons[0]);
+
+namespace mouse_button_detail
+{
+constexpr bool tableIsComplete()
+{
+	if (kMouseButtonCount != static_cast<std::size_t>(MouseButton::Count))
+		return false;
+	for (std::size_t i = 0; i < kMouseButtonCount; ++i)
+	{
+		if (static_cast<std::size_t>(kMouseButtons[i].button) != i)
+			return false;
+	}
+	return true;
+}
+} // namespace mouse_button_detail
+static_assert(mouse_button_detail::tableIsComplete(),
+			  "MouseButtonInfo table must cover every MouseButton enumerator");
+
+inline constexpr const MouseButtonInfo *mouseButtonInfo(MouseButton button)
+{
+	for (const auto &info : kMouseButtons)
+	{
+		if (info.button == button)
+			return info.valid ? &info : nullptr;
+	}
+	return nullptr;
+}
+
+inline constexpr MouseButton mouseButtonFromQtButton(Qt::MouseButton button)
+{
+	for (const auto &info : kMouseButtons)
+	{
+		if (info.valid && info.qtButton == button)
+			return info.button;
+	}
+	return MouseButton::None;
+}
+
+inline MouseButton mouseButtonFromToken(const QString &token)
+{
+	for (const auto &info : kMouseButtons)
+	{
+		if (info.valid && token.compare(QString::fromLatin1(info.token), Qt::CaseInsensitive) == 0)
+			return info.button;
+	}
+	return MouseButton::None;
+}
 
 /**
  * A portable input binding. Keyboard keys use USB HID physical usage IDs;
@@ -49,8 +131,7 @@ struct InputBinding
 		if (kind == InputKind::Key)
 			return input_keys::isKnownUsage(keyUsage);
 		if (kind == InputKind::MouseButton)
-			return mouseButton == MouseButton::Left || mouseButton == MouseButton::Right ||
-				   mouseButton == MouseButton::Middle;
+			return mouseButtonInfo(mouseButton) != nullptr;
 		return false;
 	}
 };
@@ -69,45 +150,41 @@ inline InputBinding keyBinding(quint16 keyUsage)
 inline InputBinding mouseBinding(MouseButton button)
 {
 	InputBinding binding;
-	if (button == MouseButton::Left || button == MouseButton::Right || button == MouseButton::Middle)
+	if (const MouseButtonInfo *info = mouseButtonInfo(button))
 	{
 		binding.kind = InputKind::MouseButton;
-		binding.mouseButton = button;
+		binding.mouseButton = info->button;
 	}
 	return binding;
 }
 
 inline InputBinding bindingFromQtMouseButton(Qt::MouseButton button)
 {
-	switch (button)
-	{
-	case Qt::LeftButton:
-		return mouseBinding(MouseButton::Left);
-	case Qt::RightButton:
-		return mouseBinding(MouseButton::Right);
-	case Qt::MiddleButton:
-		return mouseBinding(MouseButton::Middle);
-	default:
-		return {};
-	}
+	return mouseBinding(mouseButtonFromQtButton(button));
 }
+
+#ifdef WIN32
+inline InputBinding windowsKeyBinding(quint32 virtualKey, quint32 rawOrFullScanCode)
+{
+	const WORD vk = static_cast<WORD>(virtualKey);
+	quint16 scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
+	if (scan == 0)
+		scan = static_cast<quint16>(rawOrFullScanCode);
+	const quint16 usage = input_keys::usageForWindowsScan(scan);
+	return keyBinding(usage);
+}
+#endif
 
 inline InputBinding bindingFromQtKeyEvent(quint32 nativeVirtualKey, quint32 nativeScanCode)
 {
 #ifdef __linux__
-	// X11 native scan codes are evdev codes shifted up by 8.
-	if (nativeScanCode <= 8)
+	if (nativeScanCode <= input_keys::kX11ScanCodeOffset)
 		return {};
-	const quint16 usage = input_keys::usageForLinuxKey(static_cast<quint16>(nativeScanCode - 8));
+	const quint16 usage =
+		input_keys::usageForLinuxKey(static_cast<quint16>(nativeScanCode - input_keys::kX11ScanCodeOffset));
 	return keyBinding(usage);
 #elif defined(WIN32)
-	Q_UNUSED(nativeScanCode);
-	const WORD vk = static_cast<WORD>(nativeVirtualKey);
-	quint16 scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
-	if (scan == 0)
-		scan = static_cast<quint16>(nativeScanCode);
-	const quint16 usage = input_keys::usageForWindowsScan(scan);
-	return keyBinding(usage);
+	return windowsKeyBinding(nativeVirtualKey, nativeScanCode);
 #else
 	Q_UNUSED(nativeVirtualKey);
 	Q_UNUSED(nativeScanCode);
@@ -130,39 +207,23 @@ inline InputKeyCode nativeKeyCode(const InputBinding &binding)
 
 inline MouseButton mouseButtonFromNativeCode(InputKeyCode code)
 {
-#ifdef WIN32
-	switch (code)
-	{
-	case VK_LBUTTON:
-		return MouseButton::Left;
-	case VK_RBUTTON:
-		return MouseButton::Right;
-	case VK_MBUTTON:
-		return MouseButton::Middle;
-	default:
+	if (code == 0)
 		return MouseButton::None;
-	}
-#elif defined(__linux__)
-	switch (code)
+	for (const auto &info : kMouseButtons)
 	{
-	case BTN_LEFT:
-		return MouseButton::Left;
-	case BTN_RIGHT:
-		return MouseButton::Right;
-	case BTN_MIDDLE:
-		return MouseButton::Middle;
-	default:
-		return MouseButton::None;
+		if (info.valid && info.nativeCode == code)
+			return info.button;
 	}
-#else
-	Q_UNUSED(code);
 	return MouseButton::None;
-#endif
 }
 
 inline constexpr quint32 kMaxNativeKeyCode = 0xFFFFu;
 inline constexpr const char *kProfileSchemaVersionKey = "schema_version";
 inline constexpr int kProfileSchemaVersion = 2;
+
+inline constexpr QLatin1StringView kMouseTokenPrefix("mouse:");
+inline constexpr QLatin1StringView kKeyTokenPrefix("key:");
+inline constexpr QLatin1StringView kHexPrefix("0x");
 
 /**
  * Schema v2 profile token: "key:0x<HID usage>" or "mouse:left|right|middle".
@@ -173,17 +234,10 @@ inline QString encodeBinding(const InputBinding &binding)
 		return {};
 	if (binding.kind == InputKind::MouseButton)
 	{
-		switch (binding.mouseButton)
-		{
-		case MouseButton::Left:
-			return QStringLiteral("mouse:left");
-		case MouseButton::Right:
-			return QStringLiteral("mouse:right");
-		case MouseButton::Middle:
-			return QStringLiteral("mouse:middle");
-		default:
+		const MouseButtonInfo *info = mouseButtonInfo(binding.mouseButton);
+		if (!info)
 			return {};
-		}
+		return QStringLiteral("mouse:%1").arg(QString::fromLatin1(info->token));
 	}
 	return QStringLiteral("key:0x%1").arg(binding.keyUsage, 4, 16, QLatin1Char('0'));
 }
@@ -191,22 +245,13 @@ inline QString encodeBinding(const InputBinding &binding)
 inline InputBinding decodeBinding(const QString &token)
 {
 	const QString value = token.trimmed();
-	if (value.startsWith(QStringLiteral("mouse:"), Qt::CaseInsensitive))
+	if (value.startsWith(kMouseTokenPrefix, Qt::CaseInsensitive))
+		return mouseBinding(mouseButtonFromToken(value.mid(kMouseTokenPrefix.size())));
+	if (value.startsWith(kKeyTokenPrefix, Qt::CaseInsensitive))
 	{
-		const QString name = value.mid(6).toLower();
-		if (name == QStringLiteral("left"))
-			return mouseBinding(MouseButton::Left);
-		if (name == QStringLiteral("right"))
-			return mouseBinding(MouseButton::Right);
-		if (name == QStringLiteral("middle"))
-			return mouseBinding(MouseButton::Middle);
-		return {};
-	}
-	if (value.startsWith(QStringLiteral("key:"), Qt::CaseInsensitive))
-	{
-		QString number = value.mid(4);
-		if (number.startsWith(QStringLiteral("0x"), Qt::CaseInsensitive))
-			number = number.mid(2);
+		QString number = value.mid(kKeyTokenPrefix.size());
+		if (number.startsWith(kHexPrefix, Qt::CaseInsensitive))
+			number = number.mid(kHexPrefix.size());
 		bool ok = false;
 		const uint usage = number.toUInt(&ok, 16);
 		if (ok && usage <= std::numeric_limits<quint16>::max())
@@ -227,16 +272,11 @@ inline InputBinding decodeLegacyBinding(quint32 stored)
 		return mouseBinding(button);
 
 #ifdef WIN32
-	const WORD vk = static_cast<WORD>(stored);
-	quint16 scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
-	if (scan == 0)
-		scan = static_cast<quint16>(stored);
-	return keyBinding(input_keys::usageForWindowsScan(scan));
+	return windowsKeyBinding(stored, stored);
 #elif defined(__linux__)
 	// Old Linux Qt mouse values 1/2/4 stay keys: valid evdev codes overlap them.
 	return keyBinding(input_keys::usageForLinuxKey(static_cast<quint16>(stored)));
 #else
-	Q_UNUSED(stored);
 	return {};
 #endif
 }

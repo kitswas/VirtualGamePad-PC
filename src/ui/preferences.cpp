@@ -1,5 +1,6 @@
 #include "preferences.hpp"
 
+#include "../settings/gamepad_types.hpp"
 #include "../settings/input_types.hpp"
 #include "../settings/key_labels.hpp"
 #include "../settings/settings_singleton.hpp"
@@ -27,7 +28,7 @@ struct ButtonWidgetEntry
 	GamepadButtons button;
 };
 
-const std::array<ButtonWidgetEntry, KeymapProfile::kButtonCount> kButtonWidgets = {{
+constexpr std::array<ButtonWidgetEntry, KeymapProfile::kButtonCount> kButtonWidgets = {{
 	{&Ui::Preferences::menumap, GamepadButtons_Menu},
 	{&Ui::Preferences::viewmap, GamepadButtons_View},
 	{&Ui::Preferences::amap, GamepadButtons_A},
@@ -44,8 +45,36 @@ const std::array<ButtonWidgetEntry, KeymapProfile::kButtonCount> kButtonWidgets 
 	{&Ui::Preferences::rthumbmap, GamepadButtons_RightThumbstick},
 }};
 
+template <typename Entries, typename Entry, typename Member, typename Canonical, typename KeyOf>
+constexpr bool coversCanonical(const Entries &entries,
+							   Member Entry::*member,
+							   const Canonical &canonical,
+							   KeyOf keyOf)
+{
+	for (const auto &item : canonical)
+	{
+		const auto key = keyOf(item);
+		bool found = false;
+		for (const auto &entry : entries)
+			found = found || entry.*member == key;
+		if (!found)
+			return false;
+	}
+	return true;
+}
+
+static_assert(coversCanonical(kButtonWidgets,
+							  &ButtonWidgetEntry::button,
+							  kGamepadButtons,
+							  [](const GamepadButtonInfo &info)
+							  {
+								  return info.button;
+							  }),
+			  "Every canonical GamepadButtons entry must have a matching preferences widget");
+
 struct ThumbstickWidgetEntry
 {
+	Thumbstick thumbstick;
 	QCheckBox *Ui::Preferences::*mouseMove;
 	ButtonInputBox *Ui::Preferences::*up;
 	ButtonInputBox *Ui::Preferences::*down;
@@ -53,18 +82,29 @@ struct ThumbstickWidgetEntry
 	ButtonInputBox *Ui::Preferences::*right;
 };
 
-const std::array<ThumbstickWidgetEntry, KeymapProfile::kThumbstickCount> kThumbstickWidgets = {{
-	{&Ui::Preferences::leftThumbMouseMove,
+constexpr std::array<ThumbstickWidgetEntry, KeymapProfile::kThumbstickCount> kThumbstickWidgets = {{
+	{Thumbstick::Left,
+	 &Ui::Preferences::leftThumbMouseMove,
 	 &Ui::Preferences::leftThumbUpMap,
 	 &Ui::Preferences::leftThumbDownMap,
 	 &Ui::Preferences::leftThumbLeftMap,
 	 &Ui::Preferences::leftThumbRightMap},
-	{&Ui::Preferences::rightThumbMouseMove,
+	{Thumbstick::Right,
+	 &Ui::Preferences::rightThumbMouseMove,
 	 &Ui::Preferences::rightThumbUpMap,
 	 &Ui::Preferences::rightThumbDownMap,
 	 &Ui::Preferences::rightThumbLeftMap,
 	 &Ui::Preferences::rightThumbRightMap},
 }};
+
+static_assert(coversCanonical(kThumbstickWidgets,
+							  &ThumbstickWidgetEntry::thumbstick,
+							  kThumbstickOrder,
+							  [](Thumbstick thumbstick)
+							  {
+								  return thumbstick;
+							  }),
+			  "Every canonical Thumbstick entry must have a matching preferences widget");
 
 QString profileChangeMessage(ProfileChangeResult result, const QString &profileName, const QString &action)
 {
@@ -300,10 +340,9 @@ void Preferences::profile_selection_changed(const QString &profileName)
 void Preferences::load_thumbsticks()
 {
 	const auto &profile = m_session.activeProfile();
-	for (std::size_t i = 0; i < kThumbstickWidgets.size(); ++i)
+	for (const auto &widgets : kThumbstickWidgets)
 	{
-		const auto &widgets = kThumbstickWidgets[i];
-		const ThumbstickInput &input = profile.thumbstickInput(static_cast<Thumbstick>(i));
+		const ThumbstickInput &input = profile.thumbstickInput(widgets.thumbstick);
 		(ui->*widgets.mouseMove)->setChecked(input.is_mouse_move);
 		(ui->*widgets.up)->setBinding(input.up);
 		(ui->*widgets.down)->setBinding(input.down);
@@ -339,16 +378,15 @@ void Preferences::change_key_inputs()
 void Preferences::change_thumbstick_inputs()
 {
 	auto &profile = m_session.activeProfile();
-	for (std::size_t i = 0; i < kThumbstickWidgets.size(); ++i)
+	for (const auto &widgets : kThumbstickWidgets)
 	{
-		const auto &widgets = kThumbstickWidgets[i];
 		ThumbstickInput input;
 		input.is_mouse_move = (ui->*widgets.mouseMove)->isChecked();
 		input.up = (ui->*widgets.up)->binding();
 		input.down = (ui->*widgets.down)->binding();
 		input.left = (ui->*widgets.left)->binding();
 		input.right = (ui->*widgets.right)->binding();
-		profile.setThumbstickInput(static_cast<Thumbstick>(i), input);
+		profile.setThumbstickInput(widgets.thumbstick, input);
 	}
 }
 
@@ -393,7 +431,7 @@ The settings file is located at:
 [`%1`](file:///%1)
 
 You can switch between different keymaps for different games using Profiles.  
-You can share profiles with others (same OS only) by copying the files in the Profiles directory at:  
+You can share profiles with others by copying the files in the Profiles directory at:
 [`%2`](file:///%2)
 )")
 						   .arg(m_session.settingsFilePath())
