@@ -1,5 +1,5 @@
 # mise pins the standalone build CLIs and uses a system Qt 6.8+ install if
-# present, provisioning Qt 6.11.0 via aqtinstall only when missing.
+# present, provisioning Qt via aqtinstall only when missing.
 [tools]
 cmake = "4.4.4"
 ninja = "1.13.2"
@@ -43,7 +43,7 @@ if (Test-Path cmake_cache_windows.cmake) {
 '''
 
 [tasks.setup]
-description = "Use system Qt if present; otherwise install Qt 6.11.0 via aqtinstall and write cmake_cache_<platform>.cmake"
+description = "Use system Qt if present; otherwise install Qt via aqtinstall and write cmake_cache_<platform>.cmake"
 run = '''
 if [ -f cmake_cache_linux.cmake ] ||
   [ -n "${CMAKE_PREFIX_PATH:-$Qt6_DIR}" ] ||
@@ -68,26 +68,42 @@ if ((Test-Path cmake_cache_windows.cmake) -or
     (Get-Command qmake6, qmake -ErrorAction SilentlyContinue)) {
   exit 0
 }
-$qt = Get-ChildItem -Path 'D:/Qt/6.*/mingw_64', 'C:/Qt/6.*/mingw_64', "$HOME/Qt/6.*/mingw_64" -Directory -ErrorAction SilentlyContinue |
+$qt = Get-ChildItem -Path 'D:/Qt/6.*/llvm-mingw_64', 'C:/Qt/6.*/llvm-mingw_64', "$HOME/Qt/6.*/llvm-mingw_64" -Directory -ErrorAction SilentlyContinue |
   Sort-Object { [version]$_.Parent.Name } | Select-Object -Last 1
 if (-not $qt) {
+  $qt = Get-ChildItem -Path 'D:/Qt/6.*/mingw_64', 'C:/Qt/6.*/mingw_64', "$HOME/Qt/6.*/mingw_64" -Directory -ErrorAction SilentlyContinue |
+    Sort-Object { [version]$_.Parent.Name } | Select-Object -Last 1
+}
+if (-not $qt) {
   $root = "$HOME/Qt"
-  mise exec uv@latest -- uvx --from "{{ vars.aqt }}" aqt install-qt windows desktop 6.11.0 win64_mingw -O $root
+  mise exec uv@latest -- uvx --from "{{ vars.aqt }}" aqt install-qt windows desktop 6.12.1 win64_llvm_mingw -O $root
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  mise exec uv@latest -- uvx --from "{{ vars.aqt }}" aqt install-tool windows desktop tools_mingw1310 -O $root
+  mise exec uv@latest -- uvx --from "{{ vars.aqt }}" aqt install-tool windows desktop tools_llvm_mingw2217 -O $root
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-  $qt = Get-Item "$root/6.11.0/mingw_64"
+  $qt = Get-Item "$root/6.12.1/llvm-mingw_64"
 }
 $rootDir = $qt.Parent.Parent.FullName.Replace('\', '/')
 $qtPath = $qt.FullName.Replace('\', '/')
-$mingw = (Get-ChildItem -Path "$rootDir/Tools/mingw*_64" -Directory -ErrorAction SilentlyContinue |
-  Sort-Object FullName | Select-Object -Last 1).FullName.Replace('\', '/')
 $lines = @(
   "set(CMAKE_PREFIX_PATH `"$qtPath`" CACHE STRING `"Qt installation path`")"
 )
-if ($mingw) {
-  $lines += "set(CMAKE_C_COMPILER `"$mingw/bin/gcc.exe`" CACHE FILEPATH `"C compiler`")"
-  $lines += "set(CMAKE_CXX_COMPILER `"$mingw/bin/g++.exe`" CACHE FILEPATH `"C++ compiler`")"
+if ($qt.Name -eq 'llvm-mingw_64') {
+  $llvm = Get-ChildItem -Path "$rootDir/Tools/llvm-mingw*_64" -Directory -ErrorAction SilentlyContinue |
+    Sort-Object FullName | Select-Object -Last 1
+  if (-not $llvm) {
+    Write-Error "llvm-mingw toolchain not found under $rootDir/Tools"
+  }
+  $llvmDir = $llvm.FullName.Replace('\', '/')
+  $lines += "set(CMAKE_C_COMPILER `"$llvmDir/bin/clang.exe`" CACHE FILEPATH `"C compiler`")"
+  $lines += "set(CMAKE_CXX_COMPILER `"$llvmDir/bin/clang++.exe`" CACHE FILEPATH `"C++ compiler`")"
+} else {
+  $mingw = Get-ChildItem -Path "$rootDir/Tools/mingw*_64" -Directory -ErrorAction SilentlyContinue |
+    Sort-Object FullName | Select-Object -Last 1
+  if ($mingw) {
+    $mingwDir = $mingw.FullName.Replace('\', '/')
+    $lines += "set(CMAKE_C_COMPILER `"$mingwDir/bin/gcc.exe`" CACHE FILEPATH `"C compiler`")"
+    $lines += "set(CMAKE_CXX_COMPILER `"$mingwDir/bin/g++.exe`" CACHE FILEPATH `"C++ compiler`")"
+  }
 }
 Set-Content -Path cmake_cache_windows.cmake -Value ($lines -join "`n")
 Write-Host "Using Qt: $qtPath"

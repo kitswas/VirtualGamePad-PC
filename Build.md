@@ -4,7 +4,7 @@
 
 ### Common Requirements
 
-- [Qt 6.8+](https://www.qt.io/download-qt-installer-oss) - Use the Qt Installer in the link. Choose the prebuilt components for your compiler under 'Qt'. Cmake, Qt Creator and Ninja are available under 'Tools'. (`mise run build` provisions Qt 6.11.0 via aqtinstall when no system Qt is found.)
+- [Qt 6.8+](https://www.qt.io/download-qt-installer-oss) - Use the Qt Installer in the link. Choose the prebuilt components for your compiler under 'Qt'. Cmake, Qt Creator and Ninja are available under 'Tools'. (`mise run build` provisions Qt via aqtinstall when no system Qt is found.)
 - [CMake](https://cmake.org/download/) (pinned in `mise.toml` if you use mise)
 - [Ninja](https://ninja-build.org/) (pinned in `mise.toml` if you use mise)
 - [Git](https://git-scm.com/downloads)
@@ -30,11 +30,11 @@ Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks
    ```
 
 2. **Configure Qt paths (if needed):**
-   - With mise, `mise run build` skips this step: it writes `cmake_cache_<platform>.cmake` for the Qt it finds or provisions.
+   - With mise, `mise run build` skips this step: it writes `cmake_cache_<platform>.cmake` for the Qt it finds or provisions. Windows prefers `llvm-mingw_64`, then `mingw_64`, and provisions Qt 6.12.1 `llvm-mingw_64` if neither exists.
    - Otherwise, copy the appropriate sample cache file:
      - Windows: Copy `cmake_cache_windows.cmake.sample` to `cmake_cache_windows.cmake`
      - Linux: Copy `cmake_cache_linux.cmake.sample` to `cmake_cache_linux.cmake`
-   - Edit the cache file to match your Qt installation path
+   - Edit the cache file to match your Qt installation path.
 
 3. **Choose Build Mode (Optional):**
 
@@ -177,7 +177,7 @@ If the module is not loaded, run `sudo modprobe uinput`. To load it at boot, add
 ### Avoiding Common Issues
 
 - Update the CMake cache files with correct Qt installation paths
-- For Windows, ensure MinGW or MSVC compiler matches your Qt installation (or use the bundled Qt MinGW)
+- For Windows, ensure the compiler matches the Qt package: Clang for `llvm-mingw_64`, GCC for `mingw_64`, or MSVC.
 
 ### Build Artifacts Location
 
