@@ -18,7 +18,7 @@ const QString logFilePath = "virtualgamepad.log";
 const QString logFilePath = "virtualgamepad.log";
 #elif defined(__linux__)
 const QString logFilePath =
-	QStandardPaths::writableLocation(QStandardPaths::TempLocation) + "/virtualgamepad.log";
+	QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + "/virtualgamepad/virtualgamepad.log";
 #endif
 
 /**
@@ -56,6 +56,7 @@ int main(int argc, char *argv[])
 	QString suffix = baseInfo.suffix();
 	// Use the directory from the configured path, or current dir if none specified
 	QDir logDir = baseInfo.dir();
+	logDir.mkpath("."); // Ensure the directory exists
 
 	for (int i = 1; i <= max_log_files; ++i)
 	{
