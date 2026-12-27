@@ -139,6 +139,20 @@ depends = ["setup"]
 run = "if [ -f cmake_cache_linux.cmake ]; then cmake --preset linux-installable -C cmake_cache_linux.cmake; else cmake --preset linux-installable; fi && cmake --build build-linux-installable --config Release"
 run_windows = "if exist cmake_cache_windows.cmake (cmake --preset windows-installable -C cmake_cache_windows.cmake) else (cmake --preset windows-installable) && cmake --build build-windows-installable --config Release"
 
+[tasks.clean]
+description = "Remove build directories (needed when switching Qt package or compiler)"
+run = "rm -rf build-linux build-linux-installable build-windows build-windows-installable"
+run_windows = '''
+#!/usr/bin/env -S powershell -NoProfile
+$ErrorActionPreference = 'Stop'
+foreach ($dir in 'build-linux', 'build-linux-installable', 'build-windows', 'build-windows-installable') {
+  if (Test-Path $dir) {
+    Remove-Item $dir -Recurse -Force
+    Write-Host "Removed $dir"
+  }
+}
+'''
+
 [tasks.install]
 description = "Install Release build into ./dist"
 depends = ["build"]

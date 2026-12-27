@@ -35,6 +35,7 @@ Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks
      - Windows: Copy `cmake_cache_windows.cmake.sample` to `cmake_cache_windows.cmake`
      - Linux: Copy `cmake_cache_linux.cmake.sample` to `cmake_cache_linux.cmake`
    - Edit the cache file to match your Qt installation path.
+   - If you switch Qt packages or compilers, run `mise run clean` first; CMake keeps the previous compiler in an existing build directory.
 
 3. **Choose Build Mode (Optional):**
 
