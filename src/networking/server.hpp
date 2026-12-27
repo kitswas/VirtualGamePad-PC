@@ -4,9 +4,10 @@
 
 #include <QByteArray>
 #include <QDialog>
+#include <QElapsedTimer>
+#include <QList>
 #include <QTcpServer>
 #include <QTcpSocket>
-#include <QTime>
 #include <memory>
 
 namespace Ui
@@ -37,8 +38,8 @@ class Server : public QWidget
 	Ui::Server *ui;
 	QTcpSocket *clientConnection;
 	bool isGamepadConnected;
-	QTime lastRequestTime;
-	double averageRequestInterval = 0.0;
+	QElapsedTimer lastRequestTimer;
+	QList<int> requestIntervals;
 	uint_fast32_t requestCount = 0;
 	QByteArray dataBuffer; // Buffer to store incoming data
 	std::unique_ptr<ExecutorInterface> executor = nullptr;

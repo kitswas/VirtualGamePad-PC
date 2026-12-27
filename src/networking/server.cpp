@@ -11,6 +11,17 @@
 #include <QMessageBox>
 #include <QNetworkInterface>
 #include <QThread>
+#include <algorithm>
+#include <numeric>
+
+static int percentile(const QList<int> &sortedValues, int percentileRank)
+{
+	if (sortedValues.isEmpty())
+		return 0;
+	const qsizetype rank =
+		qBound<qsizetype>(1, (percentileRank * sortedValues.size() + 99) / 100, sortedValues.size());
+	return sortedValues.at(rank - 1);
+}
 
 /**
  * @brief Creates a QR code from a string
@@ -170,8 +181,22 @@ void Server::handleConnection()
 			{
 				ui->clientLabel->setText(tr("No device connected"));
 				qInfo() << "Device disconnected.";
-				qDebug() << "Average Request Interval" << averageRequestInterval
-						 << "ms, Request Count:" << requestCount;
+				std::sort(requestIntervals.begin(), requestIntervals.end());
+				const qsizetype intervalCount = requestIntervals.size();
+				const double averageInterval =
+					intervalCount > 0 ? static_cast<double>(std::accumulate(requestIntervals.begin(),
+																			requestIntervals.end(),
+																			qint64{0})) /
+											intervalCount
+									  : 0.0;
+				qInfo() << "Average Request Interval" << averageInterval
+						<< "ms, P50:" << percentile(requestIntervals, 50)
+						<< "ms, P95:" << percentile(requestIntervals, 95)
+						<< "ms, P99:" << percentile(requestIntervals, 99)
+						<< "ms, Request Count:" << requestCount;
+				requestIntervals.clear();
+				requestCount = 0;
+				lastRequestTimer.invalidate();
 				isGamepadConnected = false;
 				dataBuffer.clear(); // Drop stale bytes from the disconnected client
 				tcpServer->resumeAccepting();
@@ -193,8 +218,6 @@ void Server::serveClient()
 #ifdef QT_DEBUG
 	qDebug() << "Buffer contents: " << dataBuffer;
 #endif
-
-	QTime currentTime = QTime::currentTime();
 
 	// Process as many complete packets as we have in the buffer
 	while (!dataBuffer.isEmpty())
@@ -227,14 +250,14 @@ void Server::serveClient()
 
 		// Process the gamepad reading
 		requestCount++;
-		// Calculate performance metrics
-		if (lastRequestTime.isValid())
+		if (lastRequestTimer.isValid())
 		{
-			int elapsed = lastRequestTime.msecsTo(currentTime);
-			// Update average request interval, using running average
-			averageRequestInterval += (elapsed - averageRequestInterval) / requestCount;
+			requestIntervals.append(static_cast<int>(lastRequestTimer.restart()));
 		}
-		lastRequestTime = currentTime;
+		else
+		{
+			lastRequestTimer.start();
+		}
 
 		executor->inject_gamepad_state(result.reading);
 
