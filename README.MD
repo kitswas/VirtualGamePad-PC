@@ -60,7 +60,9 @@ This is also when I figured that a GUI is worth the effort.
 
 ## Build Instructions
 
-See [the build document](Build.md) for detailed build instructions.
+See [the build document](Build.md) for detailed build instructions, including Linux Flatpak packaging.
+
+Linux releases are distributed via [Flathub](https://flathub.org/apps/io.github.kitswas.VirtualGamePad-PC).
 
 ### Generating Documentation
 

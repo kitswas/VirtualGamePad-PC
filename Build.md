@@ -20,6 +20,8 @@
 
   `libxkbcommon-dev` is optional on Linux: with it, Preferences shows key labels for the current keyboard layout; without it, built-in labels are shown.
 
+- [Flatpak](https://flatpak.org/setup/) and [flatpak-builder](https://github.com/flatpak/flatpak-builder) (for Linux packaging)
+
 ## Quick Start
 
 Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks prerequisites and `mise run build` configures and builds Release (using your system Qt if found, or provisioning Qt via `aqtinstall` if missing). `mise tasks ls` lists the rest.
@@ -87,6 +89,27 @@ Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks
    ```bash
    mkdir dist
    cmake --install build-linux --prefix $PWD/dist --config Release
+   ```
+
+   Linux (Flatpak):
+
+   ```bash
+   # Add Flathub repository (if not already added)
+   flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+   # Build and install locally (fetches the KDE runtime/SDK automatically)
+   flatpak-builder --user --install --install-deps-from=flathub --force-clean build-flatpak res/flatpak/io.github.kitswas.VirtualGamePad-PC.yaml
+
+   # Run it
+   flatpak run io.github.kitswas.VirtualGamePad-PC
+   ```
+
+   To lint the manifest and metainfo with `org.flatpak.Builder`:
+
+   ```bash
+   flatpak install -y flathub org.flatpak.Builder
+   flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest res/flatpak/io.github.kitswas.VirtualGamePad-PC.yaml
+   flatpak run --command=flatpak-builder-lint org.flatpak.Builder appstream res/flatpak/io.github.kitswas.VirtualGamePad-PC.metainfo.xml
    ```
 
 ## Development Builds
