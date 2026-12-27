@@ -28,7 +28,7 @@ struct ConnectionViewState
 };
 
 /**
- * @brief Shows connected device, network RTT quality, and request interval diagnostics.
+ * @brief Shows connected device, request interval quality, and tail diagnostics.
  *
  * UI policy (quality wording, colors, metric formatting, visibility) stays inside this module.
  */
@@ -43,10 +43,10 @@ class ConnectionStatusPanel : public QFrame
 	void setState(const ConnectionViewState &state);
 
   private:
-	void applyQuality(ConnectionQuality quality, bool rttUnavailable);
+	void applyQuality(ConnectionQuality quality);
 	void applyMetrics(const ConnectionStats &stats);
-	void applyTailAlert(const RequestIntervalStats &intervals);
+	void applyTailAlert(const ConnectionStats &stats);
 
 	Ui::ConnectionStatusPanel *ui;
-	QList<QLabel *> rttValueLabels_;
+	QList<QLabel *> metricValueLabels_;
 };

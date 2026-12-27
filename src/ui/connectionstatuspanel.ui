@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>600</width>
-    <height>170</height>
+    <height>150</height>
    </rect>
   </property>
   <property name="frameShape">
@@ -107,14 +107,14 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="QLabel" name="rttTitleLabel">
+       <widget class="QLabel" name="metricsTitleLabel">
         <property name="text">
-         <string>Network RTT</string>
+         <string>Request interval</string>
         </property>
        </widget>
       </item>
       <item>
-       <layout class="QGridLayout" name="rttGrid">
+       <layout class="QGridLayout" name="metricsGrid">
         <property name="horizontalSpacing">
          <number>12</number>
         </property>
@@ -122,7 +122,7 @@
          <number>2</number>
         </property>
         <item row="0" column="0">
-         <widget class="QLabel" name="rttP50Value">
+         <widget class="QLabel" name="p50Value">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -132,7 +132,7 @@
          </widget>
         </item>
         <item row="1" column="0">
-         <widget class="QLabel" name="rttP50Caption">
+         <widget class="QLabel" name="p50Caption">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -142,7 +142,7 @@
          </widget>
         </item>
         <item row="0" column="1">
-         <widget class="QLabel" name="rttP95Value">
+         <widget class="QLabel" name="p95Value">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -152,7 +152,7 @@
          </widget>
         </item>
         <item row="1" column="1">
-         <widget class="QLabel" name="rttP95Caption">
+         <widget class="QLabel" name="p95Caption">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -162,7 +162,7 @@
          </widget>
         </item>
         <item row="0" column="2">
-         <widget class="QLabel" name="rttP99Value">
+         <widget class="QLabel" name="p99Value">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -172,7 +172,7 @@
          </widget>
         </item>
         <item row="1" column="2">
-         <widget class="QLabel" name="rttP99Caption">
+         <widget class="QLabel" name="p99Caption">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -182,7 +182,7 @@
          </widget>
         </item>
         <item row="0" column="3">
-         <widget class="QLabel" name="rttMaxValue">
+         <widget class="QLabel" name="maxValue">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -192,7 +192,7 @@
          </widget>
         </item>
         <item row="1" column="3">
-         <widget class="QLabel" name="rttMaxCaption">
+         <widget class="QLabel" name="maxCaption">
           <property name="alignment">
            <set>Qt::AlignCenter</set>
           </property>
@@ -214,7 +214,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="intervalLabel">
+       <widget class="QLabel" name="jitterLabel">
         <property name="text">
          <string/>
         </property>

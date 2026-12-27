@@ -1,6 +1,5 @@
 #include "server.hpp"
 
-#include "../platform/network_rtt.hpp"
 #include "../settings/settings_singleton.hpp"
 #include "qrcodegen.hpp"
 #include "ui_server.h"
@@ -65,7 +64,7 @@ Server::Server(QWidget *parent) : QWidget(parent), ui(new Ui::Server)
 	isGamepadConnected = false;
 	statsTimer_ = new QTimer(this);
 	statsTimer_->setInterval(kStatsSampleIntervalMs);
-	connect(statsTimer_, &QTimer::timeout, this, &Server::sampleConnectionMetrics);
+	connect(statsTimer_, &QTimer::timeout, this, &Server::refreshConnectionView);
 
 	// Initialize the executor with try-catch for better error handling
 	switch (SettingsSingleton::instance().executorType())
@@ -182,10 +181,9 @@ void Server::handleConnection()
 				statsTimer_->stop();
 				const ConnectionStats stats = connectionMetrics_.snapshot();
 				qInfo() << "Device disconnected.";
-				qInfo() << "Average Request Interval" << stats.intervals.averageMs
-						<< "ms, P50:" << stats.intervals.p50Ms << "ms, P95:" << stats.intervals.p95Ms
-						<< "ms, P99:" << stats.intervals.p99Ms
-						<< "ms, Request Count:" << stats.intervals.requestCount;
+				qInfo() << "Average Request Interval" << stats.averageMs << "ms, P50:" << stats.p50Ms
+						<< "ms, P95:" << stats.p95Ms << "ms, P99:" << stats.p99Ms
+						<< "ms, Request Count:" << stats.requestCount;
 				showConnectionView(ConnectionView::LastSession, tr("No device connected"));
 				connectionMetrics_.reset();
 				isGamepadConnected = false;
@@ -198,10 +196,8 @@ void Server::handleConnection()
 	qInfo() << "New client connection received";
 }
 
-void Server::sampleConnectionMetrics()
+void Server::refreshConnectionView()
 {
-	if (clientConnection)
-		connectionMetrics_.recordRttSample(queryTcpRttMs(clientConnection));
 	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
 }
 

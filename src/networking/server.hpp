@@ -36,7 +36,7 @@ class Server : public QWidget
   private:
 	void initServer();
 	void serveClient();
-	void sampleConnectionMetrics();
+	void refreshConnectionView();
 	void showConnectionView(ConnectionView view, const QString &deviceText);
 
 	Ui::Server *ui;

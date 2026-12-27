@@ -33,18 +33,18 @@ int percentileFromBuckets(const Buckets &buckets, int sampleCount, int percentil
 	return maxMs;
 }
 
-} // namespace
-
-ConnectionQuality ConnectionMetrics::quality() const
+ConnectionQuality qualityFor(int sampleCount, const ConnectionStats &stats)
 {
-	if (!latestRttMs_)
+	if (sampleCount < connection_metrics::kMinQualitySamples)
 		return ConnectionQuality::Measuring;
-	if (*latestRttMs_ <= connection_metrics::kGoodRttMaxMs)
+	if (stats.jitterMs <= connection_metrics::kGoodJitterMaxMs)
 		return ConnectionQuality::Good;
-	if (*latestRttMs_ <= connection_metrics::kFairRttMaxMs)
+	if (stats.jitterMs <= connection_metrics::kFairJitterMaxMs)
 		return ConnectionQuality::Fair;
 	return ConnectionQuality::Poor;
 }
+
+} // namespace
 
 void ConnectionMetrics::recordRequest()
 {
@@ -69,56 +69,28 @@ void ConnectionMetrics::recordInterval(int intervalMs)
 		++verySlowRequestCount_;
 }
 
-void ConnectionMetrics::recordRttSample(std::optional<int> rttMs)
-{
-	if (!rttMs || *rttMs < 0)
-	{
-		++rttFailedSamples_;
-		return;
-	}
-
-	++rttSampleCount_;
-	++rttBuckets_[bucketFor(*rttMs)];
-	maxRttMs_ = std::max(maxRttMs_, *rttMs);
-	latestRttMs_ = *rttMs;
-}
-
 ConnectionStats ConnectionMetrics::snapshot() const
 {
 	ConnectionStats stats;
-
-	RequestIntervalStats &intervals = stats.intervals;
-	intervals.requestCount = requestCount_;
+	stats.requestCount = requestCount_;
 	if (intervalSampleCount_ > 0)
 	{
-		intervals.averageMs = static_cast<double>(intervalSumMs_) / intervalSampleCount_;
-		intervals.p50Ms = percentileFromBuckets(intervalBuckets_, intervalSampleCount_, 50, maxIntervalMs_);
-		intervals.p95Ms = percentileFromBuckets(intervalBuckets_, intervalSampleCount_, 95, maxIntervalMs_);
-		intervals.p99Ms = percentileFromBuckets(intervalBuckets_, intervalSampleCount_, 99, maxIntervalMs_);
-		intervals.maxMs = maxIntervalMs_;
-		intervals.slowRequestCount = slowRequestCount_;
-		intervals.verySlowRequestCount = verySlowRequestCount_;
+		stats.averageMs = static_cast<double>(intervalSumMs_) / intervalSampleCount_;
+		stats.p50Ms = percentileFromBuckets(intervalBuckets_, intervalSampleCount_, 50, maxIntervalMs_);
+		stats.p95Ms = percentileFromBuckets(intervalBuckets_, intervalSampleCount_, 95, maxIntervalMs_);
+		stats.p99Ms = percentileFromBuckets(intervalBuckets_, intervalSampleCount_, 99, maxIntervalMs_);
+		stats.maxMs = maxIntervalMs_;
+		stats.slowRequestCount = slowRequestCount_;
+		stats.verySlowRequestCount = verySlowRequestCount_;
+		stats.jitterMs = std::max(0, stats.p99Ms - stats.p50Ms);
 	}
-
-	RttStats &rtt = stats.rtt;
-	rtt.sampleCount = rttSampleCount_;
-	rtt.unavailable = rttSampleCount_ == 0 && rttFailedSamples_ > 0;
-	if (rttSampleCount_ > 0)
-	{
-		rtt.p50Ms = percentileFromBuckets(rttBuckets_, rttSampleCount_, 50, maxRttMs_);
-		rtt.p95Ms = percentileFromBuckets(rttBuckets_, rttSampleCount_, 95, maxRttMs_);
-		rtt.p99Ms = percentileFromBuckets(rttBuckets_, rttSampleCount_, 99, maxRttMs_);
-		rtt.maxMs = maxRttMs_;
-	}
-
-	stats.quality = quality();
+	stats.quality = qualityFor(intervalSampleCount_, stats);
 	return stats;
 }
 
 void ConnectionMetrics::reset()
 {
 	intervalBuckets_.fill(0);
-	rttBuckets_.fill(0);
 	requestTimer_.invalidate();
 	requestCount_ = 0;
 	intervalSumMs_ = 0;
@@ -126,8 +98,4 @@ void ConnectionMetrics::reset()
 	maxIntervalMs_ = 0;
 	slowRequestCount_ = 0;
 	verySlowRequestCount_ = 0;
-	rttSampleCount_ = 0;
-	rttFailedSamples_ = 0;
-	maxRttMs_ = 0;
-	latestRttMs_.reset();
 }

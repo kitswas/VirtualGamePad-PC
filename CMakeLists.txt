@@ -90,8 +90,6 @@ set(PROJECT_SOURCES
     src/networking/server.ui
     src/platform/logging.cpp
     src/platform/logging.hpp
-    src/platform/network_rtt.cpp
-    src/platform/network_rtt.hpp
     src/settings/gamepad_types.hpp
     src/settings/input_keys.hpp
     src/settings/key_labels.cpp

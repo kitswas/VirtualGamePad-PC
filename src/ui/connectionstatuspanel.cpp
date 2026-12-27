@@ -30,22 +30,13 @@ QualityStyle qualityStyle(ConnectionQuality quality)
 	return {QStringLiteral("Measuring\u2026"), QStringLiteral("#555555"), QStringLiteral("#e8e8e8")};
 }
 
-QString qualityTooltip(bool rttUnavailable)
+QString qualityTooltip()
 {
-	if (rttUnavailable)
-		return QObject::tr(
-			"Network RTT is unavailable for this connection; request interval diagnostics only.");
-	return QObject::
-		tr("Network RTT quality from latest sample: Good \u2264 %1 ms \u00B7 Fair \u2264 %2 ms \u00B7 Poor > %2 ms.")
-			.arg(connection_metrics::kGoodRttMaxMs)
-			.arg(connection_metrics::kFairRttMaxMs);
-}
-
-QString formatRttMs(int milliseconds)
-{
-	if (milliseconds <= 0)
-		return QObject::tr("<1 ms");
-	return QObject::tr("%1 ms").arg(milliseconds);
+	return QObject::tr("Input quality from request interval tail: Good P99 - P50 \u2264 %1 ms \u00B7 Fair "
+					   "\u2264 %2 ms \u00B7 Poor > %2 ms. Needs %3 samples.")
+		.arg(connection_metrics::kGoodJitterMaxMs)
+		.arg(connection_metrics::kFairJitterMaxMs)
+		.arg(connection_metrics::kMinQualitySamples);
 }
 
 QString formatIntervalMs(int milliseconds)
@@ -59,12 +50,12 @@ QString neutralTailStyle()
 						  "#d6d6d6; border-radius: 4px; padding: 6px 8px; }");
 }
 
-QString tailAlertStyle(const RequestIntervalStats &intervals)
+QString tailAlertStyle(const ConnectionStats &stats)
 {
-	if (intervals.verySlowRequestCount > 0)
+	if (stats.verySlowRequestCount > 0)
 		return QStringLiteral("QLabel { color: #b71c1c; background-color: #fdecea; border: 1px solid "
 							  "#f5c6cb; border-radius: 4px; padding: 6px 8px; }");
-	if (intervals.slowRequestCount > 0)
+	if (stats.slowRequestCount > 0)
 		return QStringLiteral("QLabel { color: #8a5300; background-color: #fff1db; border: 1px solid "
 							  "#f0d199; border-radius: 4px; padding: 6px 8px; }");
 	return neutralTailStyle();
@@ -76,22 +67,22 @@ ConnectionStatusPanel::ConnectionStatusPanel(QWidget *parent)
 	: QFrame(parent), ui(new Ui::ConnectionStatusPanel)
 {
 	ui->setupUi(this);
-	rttValueLabels_ = {ui->rttP50Value, ui->rttP95Value, ui->rttP99Value, ui->rttMaxValue};
+	metricValueLabels_ = {ui->p50Value, ui->p95Value, ui->p99Value, ui->maxValue};
 
-	for (QLabel *valueLabel : rttValueLabels_)
+	for (QLabel *valueLabel : metricValueLabels_)
 		valueLabel->setObjectName(QStringLiteral("metricValue"));
 	for (QLabel *captionLabel :
-		 QList<QLabel *>{ui->rttP50Caption, ui->rttP95Caption, ui->rttP99Caption, ui->rttMaxCaption})
+		 QList<QLabel *>{ui->p50Caption, ui->p95Caption, ui->p99Caption, ui->maxCaption})
 		captionLabel->setObjectName(QStringLiteral("metricCaption"));
 
 	setStyleSheet(QStringLiteral(
 		"QFrame#ConnectionStatusPanel { border: 1px solid #c8c8c8; border-radius: 8px; background-color: #fafafa; }"
-		"QLabel#rttTitleLabel { color: #555555; font-size: 11px; font-weight: 600; }"
+		"QLabel#metricsTitleLabel { color: #555555; font-size: 11px; font-weight: 600; }"
 		"QLabel#metricValue { font-size: 16px; font-weight: 600; }"
 		"QLabel#metricCaption { color: #666666; font-size: 11px; }"
 		"QLabel#contextLabel { color: #666666; font-size: 11px; }"
 		"QLabel#hintLabel { color: #666666; }"
-		"QLabel#intervalLabel { color: #555555; }"));
+		"QLabel#jitterLabel { color: #555555; }"));
 
 	setState(ConnectionViewState{});
 }
@@ -116,76 +107,65 @@ void ConnectionStatusPanel::setState(const ConnectionViewState &state)
 	}
 
 	ui->deviceLabel->setText(state.deviceText.isEmpty() ? tr("No device connected") : state.deviceText);
-	applyQuality(state.stats.quality, state.stats.rtt.unavailable);
+	applyQuality(state.stats.quality);
 	applyMetrics(state.stats);
 }
 
-void ConnectionStatusPanel::applyQuality(ConnectionQuality quality, bool rttUnavailable)
+void ConnectionStatusPanel::applyQuality(ConnectionQuality quality)
 {
 	const QualityStyle style = qualityStyle(quality);
-	const QString text =
-		rttUnavailable && quality == ConnectionQuality::Measuring ? tr("RTT unavailable") : style.name;
-	ui->qualityBadge->setText(text);
+	ui->qualityBadge->setText(style.name);
 	ui->qualityBadge->setStyleSheet(
 		QStringLiteral("QLabel { color: %1; background-color: %2; border-radius: "
 					   "9px; padding: 2px 9px; font-weight: 600; }")
 			.arg(style.foreground, style.background));
-	ui->qualityBadge->setToolTip(qualityTooltip(rttUnavailable));
-	ui->qualityBadge->setAccessibleName(tr("Connection quality: %1").arg(text));
+	ui->qualityBadge->setToolTip(qualityTooltip());
+	ui->qualityBadge->setAccessibleName(tr("Connection quality: %1").arg(style.name));
 }
 
 void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats)
 {
-	if (stats.rtt.sampleCount > 0)
+	if (stats.requestCount < 2)
 	{
-		const int values[] = {stats.rtt.p50Ms, stats.rtt.p95Ms, stats.rtt.p99Ms, stats.rtt.maxMs};
-		for (int i = 0; i < rttValueLabels_.size(); ++i)
-			rttValueLabels_.at(i)->setText(formatRttMs(values[i]));
-	}
-	else
-	{
-		for (QLabel *valueLabel : rttValueLabels_)
+		for (QLabel *valueLabel : metricValueLabels_)
 			valueLabel->setText(QStringLiteral("\u2014"));
-	}
-
-	const RequestIntervalStats &intervals = stats.intervals;
-	if (intervals.requestCount < 2)
-	{
-		ui->intervalLabel->setText(tr("Request interval: waiting for samples\u2026"));
-		ui->tailLabel->setText(tr("Collecting request interval samples\u2026"));
+		ui->jitterLabel->setText(tr("Collecting request interval samples\u2026"));
+		ui->tailLabel->setText(tr("Waiting for input samples\u2026"));
 		ui->tailLabel->setStyleSheet(neutralTailStyle());
 		return;
 	}
 
-	ui->intervalLabel->setText(tr("Request interval: P50 %1 \u00B7 P95 %2 \u00B7 P99 %3 \u00B7 Max %4")
-								   .arg(formatIntervalMs(intervals.p50Ms),
-										formatIntervalMs(intervals.p95Ms),
-										formatIntervalMs(intervals.p99Ms),
-										formatIntervalMs(intervals.maxMs)));
-	applyTailAlert(intervals);
+	const int values[] = {stats.p50Ms, stats.p95Ms, stats.p99Ms, stats.maxMs};
+	for (int i = 0; i < metricValueLabels_.size(); ++i)
+		metricValueLabels_.at(i)->setText(formatIntervalMs(values[i]));
+
+	ui->jitterLabel->setText(tr("Tail excess (P99 - P50): %1 \u00B7 Requests: %2")
+								 .arg(formatIntervalMs(stats.jitterMs))
+								 .arg(stats.requestCount));
+	applyTailAlert(stats);
 }
 
-void ConnectionStatusPanel::applyTailAlert(const RequestIntervalStats &intervals)
+void ConnectionStatusPanel::applyTailAlert(const ConnectionStats &stats)
 {
-	if (intervals.slowRequestCount == 0 && intervals.verySlowRequestCount == 0)
+	if (stats.slowRequestCount == 0 && stats.verySlowRequestCount == 0)
 	{
 		ui->tailLabel->setText(
 			tr("No slow requests over %1 ms").arg(connection_metrics::kSlowRequestThresholdMs));
 	}
-	else if (intervals.verySlowRequestCount == 0)
+	else if (stats.verySlowRequestCount == 0)
 	{
 		ui->tailLabel->setText(tr("Tail: %1 requests > %2 ms")
-								   .arg(intervals.slowRequestCount)
+								   .arg(stats.slowRequestCount)
 								   .arg(connection_metrics::kSlowRequestThresholdMs));
 	}
 	else
 	{
 		ui->tailLabel->setText(tr("Tail: %1 requests > %2 ms \u00B7 %3 > %4 ms")
-								   .arg(intervals.slowRequestCount)
+								   .arg(stats.slowRequestCount)
 								   .arg(connection_metrics::kSlowRequestThresholdMs)
-								   .arg(intervals.verySlowRequestCount)
+								   .arg(stats.verySlowRequestCount)
 								   .arg(connection_metrics::kVerySlowRequestThresholdMs));
 	}
-	ui->tailLabel->setStyleSheet(tailAlertStyle(intervals));
+	ui->tailLabel->setStyleSheet(tailAlertStyle(stats));
 	ui->tailLabel->setAccessibleName(ui->tailLabel->text());
 }
