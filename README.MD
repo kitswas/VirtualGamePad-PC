@@ -50,7 +50,7 @@ This is also when I figured that a GUI is worth the effort.
 
 ## Command-line Options
 
-See [Command-line options](documentation/command-line.md) for `--start`, `--help`, and `--version`.
+See [Command-line options](documentation/command-line.md) for `--start`, `--log-level`, `--help`, and `--version`.
 
 ## Source Layout
 

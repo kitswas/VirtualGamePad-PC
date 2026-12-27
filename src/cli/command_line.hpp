@@ -1,5 +1,7 @@
 #pragma once
 
+#include "platform/logging.hpp"
+
 class QCoreApplication;
 
 /**
@@ -8,6 +10,7 @@ class QCoreApplication;
 struct CliOptions
 {
 	bool startServer = false;
+	LogLevel logLevel = LogLevel::Info;
 };
 
 /**

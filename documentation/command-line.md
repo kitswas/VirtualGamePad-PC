@@ -6,6 +6,7 @@
 | Option | Behavior |
 | --- | --- |
 | `--start` | Launch the app and start the server automatically. |
+| `--log-level <level>` | Set the minimum log severity written to the log file: `debug`, `info`, `warning`, `critical`, or `off`. Default: `info`. |
 | `--help` | Print usage and exit without opening a window. |
 | `--version` | Print the application version and exit without opening a window. |
 
@@ -22,3 +23,21 @@ entries, launchers, and shortcuts.
 - The app is still a Qt GUI application and shows its window. On Linux it
   requires a display (X11 or Wayland); `--start` does not add headless or
   system-tray operation.
+
+## `--log-level`
+
+Sets the minimum severity written to the application log file. Values are
+case-insensitive:
+
+| Value | Behavior |
+| --- | --- |
+| `debug` | Write all messages, including verbose gamepad, network, and UI diagnostics. |
+| `info` | Write informational messages and higher (default). |
+| `warning` | Write warnings and higher. |
+| `critical` | Write critical errors and fatal messages. |
+| `off` | Suppress regular messages; fatal messages are still written before the app aborts. |
+
+Logs are written to the log file only; console behavior is unchanged. An
+invalid value prints an error and help text to stderr and exits with a failure
+status. Run `VGamepadPC --help` to discover the option. Use `debug` when
+troubleshooting noisy gamepad or network issues.
