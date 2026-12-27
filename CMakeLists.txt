@@ -77,6 +77,8 @@ SET(APP_MANIFEST_FILE "${CMAKE_SOURCE_DIR}/res/VGamepadPC.exe.manifest")
 set(PROJECT_SOURCES
     res/icons.qrc
     src/appdir.hpp
+    src/cli/command_line.cpp
+    src/cli/command_line.hpp
     src/main.cpp
     src/networking/executor.cpp
     src/networking/executor.hpp
