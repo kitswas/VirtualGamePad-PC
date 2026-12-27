@@ -8,7 +8,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 	qDebug() << "Initializing MainWindow";
 
 	ui->setupUi(this);
-	ui->stackedWidget->addWidget(new MainMenu(ui->stackedWidget));
+	m_mainMenu = new MainMenu(ui->stackedWidget);
+	ui->stackedWidget->addWidget(m_mainMenu);
 
 	qDebug() << "MainWindow initialized successfully";
 }
@@ -17,4 +18,9 @@ MainWindow::~MainWindow()
 {
 	qDebug() << "Destroying MainWindow";
 	delete ui;
+}
+
+void MainWindow::startServer()
+{
+	m_mainMenu->triggerStart();
 }

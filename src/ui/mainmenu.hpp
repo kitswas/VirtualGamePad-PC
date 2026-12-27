@@ -16,6 +16,8 @@ class MainMenu : public QWidget
 	explicit MainMenu(QStackedWidget *parent);
 	~MainMenu() override;
 
+	void triggerStart();
+
   private slots:
 	void launch_server();
 	void launch_preferences();
