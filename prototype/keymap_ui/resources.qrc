@@ -1,5 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file alias="diagrams/gamepad.svg">gamepad.svg</file>
-    </qresource>
-</RCC>
