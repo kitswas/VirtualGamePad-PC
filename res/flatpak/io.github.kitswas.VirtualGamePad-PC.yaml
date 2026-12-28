@@ -1,6 +1,6 @@
 id: io.github.kitswas.VirtualGamePad-PC
 runtime: org.kde.Platform
-runtime-version: '6.12'
+runtime-version: "6.12"
 sdk: org.kde.Sdk
 command: VGamepadPC
 finish-args:
@@ -31,7 +31,7 @@ modules:
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_INSTALL_LIBDIR=lib
     post-install:
-      - install -Dm644 ../LICENCE.TXT -t $FLATPAK_DEST/share/licenses/$FLATPAK_ID/virtualgamepad-pc
+      - install -Dm644 LICENCE.TXT -t $FLATPAK_DEST/share/licenses/$FLATPAK_ID/virtualgamepad-pc
     sources:
       - type: git
         url: https://github.com/kitswas/VirtualGamePad-PC.git
