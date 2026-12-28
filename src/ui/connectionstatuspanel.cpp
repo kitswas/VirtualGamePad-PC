@@ -95,8 +95,9 @@ ConnectionStatusPanel::~ConnectionStatusPanel()
 void ConnectionStatusPanel::setState(const ConnectionViewState &state)
 {
 	const bool hasDevice = state.view != ConnectionView::Disconnected;
+	const bool isConnected = state.view == ConnectionView::Connected;
 	ui->hintLabel->setVisible(!hasDevice);
-	ui->qualityBadge->setVisible(hasDevice);
+	ui->qualityBadge->setVisible(isConnected);
 	ui->contextLabel->setVisible(state.view == ConnectionView::LastSession);
 	ui->statsHost->setVisible(hasDevice);
 
@@ -107,7 +108,8 @@ void ConnectionStatusPanel::setState(const ConnectionViewState &state)
 	}
 
 	ui->deviceLabel->setText(state.deviceText.isEmpty() ? tr("No device connected") : state.deviceText);
-	applyQuality(state.stats.quality);
+	if (isConnected)
+		applyQuality(state.stats.quality);
 	applyMetrics(state.stats);
 }
 
