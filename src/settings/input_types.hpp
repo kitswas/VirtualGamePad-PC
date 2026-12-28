@@ -185,6 +185,7 @@ inline InputBinding windowsKeyBinding(quint32 virtualKey, quint32 rawOrFullScanC
 inline InputBinding bindingFromQtKeyEvent(quint32 nativeVirtualKey, quint32 nativeScanCode)
 {
 #ifdef __linux__
+	Q_UNUSED(nativeVirtualKey);
 	if (nativeScanCode <= input_keys::kX11ScanCodeOffset)
 		return {};
 	const quint16 usage =

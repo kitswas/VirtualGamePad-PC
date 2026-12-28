@@ -70,6 +70,8 @@ void MouseInjector::ensureDevice()
 
 void MouseInjector::moveMouseToPosition(int x, int y)
 {
+	Q_UNUSED(x);
+	Q_UNUSED(y);
 	// On Linux, we can't directly set absolute position with uinput mouse devices
 	// This would require a different approach or additional setup
 	// For now, we'll implement this as a relative move
