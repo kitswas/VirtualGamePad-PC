@@ -112,7 +112,7 @@
       <item>
        <widget class="QLabel" name="formulaLabel">
         <property name="text">
-         <string>Request interval = Polling interval + Latency</string>
+         <string>Request interval = Polling interval + ΔLatency</string>
         </property>
        </widget>
       </item>

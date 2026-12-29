@@ -17,6 +17,23 @@ namespace
 {
 constexpr int kStatsSampleIntervalMs = 1000;
 constexpr int kStatsLogIntervalTicks = 60; // 1 minute at one-second stats ticks
+
+const char *qualityName(ConnectionQuality quality)
+{
+	using enum ConnectionQuality;
+	switch (quality)
+	{
+	case Measuring:
+		return "Measuring";
+	case Good:
+		return "Good";
+	case Fair:
+		return "Fair";
+	case Poor:
+		return "Poor";
+	}
+	return "Measuring";
+}
 } // namespace
 
 /**
@@ -201,7 +218,9 @@ void Server::refreshConnectionView()
 	if (++statsLogTicks_ >= kStatsLogIntervalTicks)
 	{
 		statsLogTicks_ = 0;
-		qDebug().noquote() << connectionSessionStatsText(connectionMetrics_.snapshot());
+		const ConnectionStats stats = connectionMetrics_.snapshot();
+		qDebug().noquote() << connectionSessionStatsText(stats);
+		qDebug().noquote() << connectionRecentStatsText(stats);
 	}
 	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
 }
@@ -210,17 +229,38 @@ QString Server::connectionSessionStatsText(const ConnectionStats &stats) const
 {
 	const IntervalStats &session = stats.session;
 	return QStringLiteral("Connection stats: Average Request Interval %1 ms, P50: %2 ms, P95: %3 ms, "
-						  "P99: %4 ms, Request Count: %5")
+						  "P99: %4 ms, Max: %5 ms, Request Count: %6")
 		.arg(session.averageMs)
 		.arg(session.p50Ms)
 		.arg(session.p95Ms)
 		.arg(session.p99Ms)
+		.arg(session.maxMs)
 		.arg(stats.requestCount);
+}
+
+QString Server::connectionRecentStatsText(const ConnectionStats &stats) const
+{
+	const IntervalStats &recent = stats.recent;
+	return QStringLiteral("Recent stats (%1 s): P50 %2 ms, P95 %3 ms, P99 %4 ms, Max %5 ms, "
+						  "Jitter %6 ms, Quality %7, slow >%8 ms: %9 of %10, >%11 ms: %12")
+		.arg(connection_metrics::kRollingWindowSeconds)
+		.arg(recent.p50Ms)
+		.arg(recent.p95Ms)
+		.arg(recent.p99Ms)
+		.arg(recent.maxMs)
+		.arg(recent.jitterMs)
+		.arg(qualityName(stats.quality))
+		.arg(connection_metrics::kSlowRequestThresholdMs)
+		.arg(recent.slowRequestCount)
+		.arg(recent.sampleCount)
+		.arg(connection_metrics::kVerySlowRequestThresholdMs)
+		.arg(recent.verySlowRequestCount);
 }
 
 void Server::logConnectionSessionStats(const ConnectionStats &stats)
 {
 	qInfo().noquote() << connectionSessionStatsText(stats);
+	qInfo().noquote() << connectionRecentStatsText(stats);
 }
 
 void Server::showConnectionView(ConnectionView view, const QString &deviceText)
