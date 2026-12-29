@@ -181,9 +181,9 @@ void Server::handleConnection()
 				statsTimer_->stop();
 				const ConnectionStats stats = connectionMetrics_.snapshot();
 				qInfo() << "Device disconnected.";
-				qInfo() << "Average Request Interval" << stats.averageMs << "ms, P50:" << stats.p50Ms
-						<< "ms, P95:" << stats.p95Ms << "ms, P99:" << stats.p99Ms
-						<< "ms, Request Count:" << stats.requestCount;
+				qInfo() << "Average Request Interval (last" << connection_metrics::kRollingWindowSeconds
+						<< "s)" << stats.averageMs << "ms, P50:" << stats.p50Ms << "ms, P95:" << stats.p95Ms
+						<< "ms, P99:" << stats.p99Ms << "ms, Request Count:" << stats.requestCount;
 				showConnectionView(ConnectionView::LastSession, tr("No device connected"));
 				connectionMetrics_.reset();
 				isGamepadConnected = false;
