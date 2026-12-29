@@ -9,8 +9,10 @@
 #include <QList>
 #include <QSaveFile>
 #include <QSettings>
+#include <QStringView>
 #include <QTemporaryDir>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <ranges>
@@ -32,6 +34,35 @@ constexpr int kTriggerThresholdPercentScale = 100;
 QString profileFilePath(const QDir &profilesDir, const QString &profileName)
 {
 	return profilesDir.filePath(profileName + PROFILE_FILE_SUFFIX);
+}
+
+bool isReservedDeviceName(const QString &profileName)
+{
+	static constexpr auto kReservedNames = std::to_array<QStringView>(
+		{u"CON",  u"PRN",  u"AUX",	u"NUL",	 u"COM1", u"COM2", u"COM3",	  u"COM4",
+		 u"COM5", u"COM6", u"COM7", u"COM8", u"COM9", u"LPT1", u"LPT2",	  u"LPT3",
+		 u"LPT4", u"LPT5", u"LPT6", u"LPT7", u"LPT8", u"LPT9", u"CONIN$", u"CONOUT$"});
+	const qsizetype dot = profileName.indexOf(u'.');
+	const QStringView base = QStringView(profileName).left(dot < 0 ? profileName.size() : dot);
+	return std::ranges::any_of(kReservedNames,
+							   [&](QStringView reserved)
+							   {
+								   return base.compare(reserved, Qt::CaseInsensitive) == 0;
+							   });
+}
+
+QString existingProfileKey(const QMap<QString, KeymapProfile> &profiles, const QString &profileName)
+{
+#ifdef Q_OS_WIN
+	for (auto it = profiles.constBegin(); it != profiles.constEnd(); ++it)
+	{
+		if (it.key().compare(profileName, Qt::CaseInsensitive) == 0)
+			return it.key();
+	}
+	return {};
+#else
+	return profiles.contains(profileName) ? profileName : QString{};
+#endif
 }
 
 ExecutorType parseExecutorType(int value, ExecutorType fallback)
@@ -225,7 +256,7 @@ bool SettingsSession::isValidProfileName(const QString &profileName) const
 {
 	if (profileName.isEmpty() || profileName != profileName.trimmed())
 		return false;
-	if (profileName.endsWith('.'))
+	if (profileName.startsWith('.') || profileName.endsWith('.') || isReservedDeviceName(profileName))
 		return false;
 	constexpr QStringView kInvalidProfileCharacters = uR"(<>:"/\|?*)";
 	return !std::ranges::any_of(profileName,
@@ -291,7 +322,13 @@ void SettingsSession::load()
 	if (m_profiles.isEmpty())
 		m_profiles.insert(DEFAULT_PROFILE_NAME, KeymapProfile());
 	if (!m_profiles.contains(savedProfile))
-		m_profiles.insert(savedProfile, KeymapProfile());
+	{
+		const QString existingKey = existingProfileKey(m_profiles, savedProfile);
+		if (existingKey.isEmpty())
+			m_profiles.insert(savedProfile, KeymapProfile());
+		else
+			savedProfile = existingKey;
+	}
 
 	m_activeProfileName = savedProfile;
 	m_activeProfileDirty = false;
@@ -361,14 +398,15 @@ ProfileChangeResult SettingsSession::switchProfile(const QString &profileName)
 		return EmptyName;
 	if (!isValidProfileName(profileName))
 		return InvalidName;
-	if (profileName == m_activeProfileName)
+	const QString resolved = existingProfileKey(m_profiles, profileName);
+	if (resolved.isEmpty())
+		return NotFound;
+	if (resolved == m_activeProfileName)
 		return Ok;
 	if (m_activeProfileDirty)
 		return UnsavedChanges;
-	if (!m_profiles.contains(profileName))
-		return NotFound;
 
-	m_activeProfileName = profileName;
+	m_activeProfileName = resolved;
 	return Ok;
 }
 
@@ -381,7 +419,7 @@ ProfileChangeResult SettingsSession::createProfile(const QString &profileName)
 		return InvalidName;
 	if (m_activeProfileDirty)
 		return UnsavedChanges;
-	if (m_profiles.contains(profileName))
+	if (!existingProfileKey(m_profiles, profileName).isEmpty())
 		return AlreadyExists;
 
 	m_profiles.insert(profileName, activeProfile());
@@ -399,25 +437,26 @@ ProfileChangeResult SettingsSession::deleteProfile(const QString &profileName)
 		return InvalidName;
 	if (m_activeProfileDirty)
 		return UnsavedChanges;
-	if (!m_profiles.contains(profileName))
+	const QString resolved = existingProfileKey(m_profiles, profileName);
+	if (resolved.isEmpty())
 		return NotFound;
 	if (m_profiles.size() <= 1)
 		return LastProfile;
 
-	if (profileName == m_activeProfileName)
+	if (resolved == m_activeProfileName)
 	{
 		const QStringList names = m_profiles.keys();
 		for (const QString &name : names)
 		{
-			if (name != profileName)
+			if (name != resolved)
 			{
 				m_activeProfileName = name;
 				break;
 			}
 		}
 	}
-	m_profiles.remove(profileName);
-	m_preservedOriginalPaths.remove(profileName);
+	m_profiles.remove(resolved);
+	m_preservedOriginalPaths.remove(resolved);
 	return Ok;
 }
 

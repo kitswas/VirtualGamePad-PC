@@ -21,8 +21,10 @@ directory under `profiles/`, as `<ProfileName>.ini`.
 
 The exact paths are shown in Preferences' Help dialog. The active profile name
 is stored in `VirtualGamePad.ini` under `profiles/active`; the default profile
-is `Default`. Profile names may not be empty, start or end with whitespace, end
-with a dot, or contain control characters or `<>:"/\|?*`. At least one profile
+is `Default`. Profile names may not be empty, start or end with whitespace, start
+or end with a dot, be a Windows reserved device name (`CON`, `PRN`, `AUX`, `NUL`,
+`COM1`-`COM9`, `LPT1`-`LPT9`), or contain control characters or `<>:"/\|?*`.
+On Windows, profile names are compared case-insensitively. At least one profile
 must remain.
 
 Profile files contain only bindings, thumbstick modes, and trigger thresholds.

@@ -140,7 +140,8 @@ QString profileChangeMessage(ProfileChangeResult result, const QString &profileN
 	case EmptyName:
 		return "Profile name cannot be empty.";
 	case InvalidName:
-		return "Profile name contains characters that are not allowed.";
+		return "Profile name is not allowed. Avoid leading or trailing dots, Windows reserved device "
+			   "names, and characters < > : \" / \\ | ? *.";
 	case AlreadyExists:
 		return "A profile named '" + profileName + "' already exists.";
 	case LastProfile:
