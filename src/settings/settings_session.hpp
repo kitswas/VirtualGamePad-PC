@@ -40,10 +40,10 @@ struct CommitResult
 /**
  * @brief Editable settings and profile draft backed by files on commit().
  *
- * Loads all profiles eagerly. Unreadable original files are preserved and copied
- * unchanged on commit unless edited. A successful commit writes loaded profiles in
- * the current schema. All edits stay in memory until commit(). Cancel simply drops
- * the session.
+ * Loads all profiles eagerly. Unreadable original files and other files in the
+ * profiles directory are preserved unchanged on commit unless edited. A successful
+ * commit writes loaded profiles in the current schema. All edits stay in memory
+ * until commit(). Cancel simply drops the session.
  */
 class SettingsSession
 {

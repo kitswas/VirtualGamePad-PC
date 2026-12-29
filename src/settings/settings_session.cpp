@@ -15,6 +15,7 @@
 #include <limits>
 #include <ranges>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -91,18 +92,9 @@ bool stageProfiles(const QMap<QString, KeymapProfile> &profiles,
 {
 	for (auto it = profiles.constBegin(); it != profiles.constEnd(); ++it)
 	{
-		const QString stagedPath = profileFilePath(stagedProfilesDir, it.key());
-		const auto preservedPath = preservedOriginalPaths.constFind(it.key());
-		if (preservedPath != preservedOriginalPaths.constEnd())
-		{
-			const QString &originalPath = preservedPath.value();
-			if (!QFile::exists(originalPath) || !QFile::copy(originalPath, stagedPath))
-			{
-				qWarning() << "Failed to preserve original profile:" << originalPath;
-				return false;
-			}
+		if (preservedOriginalPaths.contains(it.key()))
 			continue;
-		}
+		const QString stagedPath = profileFilePath(stagedProfilesDir, it.key());
 		if (!it.value().save(stagedPath))
 		{
 			qWarning() << "Failed to stage profile:" << it.key();
@@ -110,6 +102,61 @@ bool stageProfiles(const QMap<QString, KeymapProfile> &profiles,
 		}
 	}
 	return true;
+}
+
+bool hasProfileSuffix(const QString &fileName)
+{
+#ifdef Q_OS_WIN
+	return fileName.endsWith(PROFILE_FILE_SUFFIX, Qt::CaseInsensitive);
+#else
+	return fileName.endsWith(PROFILE_FILE_SUFFIX, Qt::CaseSensitive);
+#endif
+}
+
+bool carryOverUnmanagedEntries(const QString &oldProfilesPath,
+							   const QDir &newProfilesDir,
+							   const QMap<QString, KeymapProfile> &profiles,
+							   const QMap<QString, QString> &preservedOriginalPaths,
+							   std::vector<std::pair<QString, QString>> &movedEntries)
+{
+	const QFileInfoList entries =
+		QDir(oldProfilesPath)
+			.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System,
+						   QDir::Name);
+	for (const QFileInfo &entry : entries)
+	{
+		const QString fileName = entry.fileName();
+		if (entry.isFile() && hasProfileSuffix(fileName))
+		{
+			const QString stem = entry.completeBaseName();
+			if (profiles.contains(stem) && !preservedOriginalPaths.contains(stem))
+				continue;
+		}
+		const QString sourcePath = entry.absoluteFilePath();
+		const QString targetPath = newProfilesDir.filePath(fileName);
+		if (!QDir().rename(sourcePath, targetPath))
+		{
+			qWarning() << "Failed to preserve profile directory entry:" << sourcePath;
+			return false;
+		}
+		movedEntries.emplace_back(sourcePath, targetPath);
+	}
+	return true;
+}
+
+bool restoreMovedEntries(std::vector<std::pair<QString, QString>> &movedEntries)
+{
+	bool ok = true;
+	for (auto it = movedEntries.rbegin(); it != movedEntries.rend(); ++it)
+	{
+		if (!QDir().rename(it->second, it->first))
+		{
+			qWarning() << "Failed to restore profile directory entry:" << it->first;
+			ok = false;
+		}
+	}
+	movedEntries.clear();
+	return ok;
 }
 
 bool stageSettings(const QString &stagedSettingsPath,
@@ -141,17 +188,11 @@ bool stageSettings(const QString &stagedSettingsPath,
 bool rollbackCommit(const QString &liveProfilesPath,
 					const QString &oldProfilesPath,
 					bool oldProfilesMoved,
-					bool newProfilesInstalled,
 					const QString &settingsFilePath,
 					const QString &oldSettingsPath,
 					bool settingsExisted)
 {
 	bool ok = true;
-	if (newProfilesInstalled && !QDir(liveProfilesPath).removeRecursively())
-	{
-		qWarning() << "Failed to remove installed profiles directory during rollback:" << liveProfilesPath;
-		ok = false;
-	}
 	if (oldProfilesMoved && !QDir().rename(oldProfilesPath, liveProfilesPath))
 	{
 		qWarning() << "Failed to restore profiles directory during rollback:" << liveProfilesPath;
@@ -428,8 +469,8 @@ CommitResult SettingsSession::commit()
 		qWarning() << "Failed to create staging profiles directory:" << newProfilesPath;
 		return {CommitStatus::Failed, {}};
 	}
-	if (const QDir stagedProfilesDir(newProfilesPath);
-		!stageProfiles(m_profiles, m_preservedOriginalPaths, stagedProfilesDir))
+	const QDir stagedProfilesDir(newProfilesPath);
+	if (!stageProfiles(m_profiles, m_preservedOriginalPaths, stagedProfilesDir))
 		return {CommitStatus::Failed, {}};
 
 	const QString stagedSettingsPath = stagingRoot.filePath(SETTINGS_FILE_NAME);
@@ -457,16 +498,16 @@ CommitResult SettingsSession::commit()
 	const QString liveProfilesPath = profilesDirInfo.absoluteFilePath();
 	const QString oldProfilesPath = stagingRoot.filePath(OLD_PROFILES_DIR_NAME);
 	bool oldProfilesMoved = false;
-	bool newProfilesInstalled = false;
+	std::vector<std::pair<QString, QString>> movedEntries;
 	auto rollbackAfterFailure = [&]() -> CommitResult
 	{
-		if (!rollbackCommit(liveProfilesPath,
-							oldProfilesPath,
-							oldProfilesMoved,
-							newProfilesInstalled,
-							m_settingsFilePath,
-							oldSettingsPath,
-							settingsExisted))
+		const bool entriesRestored = restoreMovedEntries(movedEntries);
+		if (!entriesRestored || !rollbackCommit(liveProfilesPath,
+												oldProfilesPath,
+												oldProfilesMoved,
+												m_settingsFilePath,
+												oldSettingsPath,
+												settingsExisted))
 		{
 			stagingDir.setAutoRemove(false);
 			qCritical() << "Rollback failed; backups retained at:" << stagingDir.path();
@@ -483,13 +524,18 @@ CommitResult SettingsSession::commit()
 			return rollbackAfterFailure();
 		}
 		oldProfilesMoved = true;
+		if (!carryOverUnmanagedEntries(oldProfilesPath,
+									   stagedProfilesDir,
+									   m_profiles,
+									   m_preservedOriginalPaths,
+									   movedEntries))
+			return rollbackAfterFailure();
 	}
 	if (!QDir().rename(newProfilesPath, liveProfilesPath))
 	{
 		qWarning() << "Failed to install new profiles directory:" << liveProfilesPath;
 		return rollbackAfterFailure();
 	}
-	newProfilesInstalled = true;
 
 	m_activeProfileDirty = false;
 	return {CommitStatus::Ok, {}};
