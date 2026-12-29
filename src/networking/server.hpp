@@ -37,6 +37,7 @@ class Server : public QWidget
 	void initServer();
 	void serveClient();
 	void refreshConnectionView();
+	void logConnectionSessionStats(const ConnectionStats &stats);
 	void showConnectionView(ConnectionView view, const QString &deviceText);
 
 	Ui::Server *ui;
@@ -44,6 +45,7 @@ class Server : public QWidget
 	bool isGamepadConnected;
 	ConnectionMetrics connectionMetrics_;
 	QTimer *statsTimer_ = nullptr;
+	int statsLogTicks_ = 0;
 	QString connectedDeviceText_;
 	QByteArray dataBuffer; // Buffer to store incoming data
 	std::unique_ptr<ExecutorInterface> executor = nullptr;

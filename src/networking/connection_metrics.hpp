@@ -24,10 +24,9 @@ enum class ConnectionQuality
 	Poor
 };
 
-struct ConnectionStats
+struct IntervalStats
 {
-	quint64 requestCount = 0;
-	int windowSampleCount = 0;
+	int sampleCount = 0;
 	double averageMs = 0.0;
 	int p50Ms = 0;
 	int p95Ms = 0;
@@ -36,15 +35,22 @@ struct ConnectionStats
 	int slowRequestCount = 0;
 	int verySlowRequestCount = 0;
 	int jitterMs = 0;
+};
+
+struct ConnectionStats
+{
+	quint64 requestCount = 0;
+	IntervalStats session;
+	IntervalStats recent;
 	ConnectionQuality quality = ConnectionQuality::Measuring;
 };
 
 /**
- * @brief Collects request arrival intervals in a rolling time window.
+ * @brief Collects request arrival intervals for the session and the last 60 seconds.
  *
- * Request intervals measure arrival cadence and jitter; they include the client's polling
- * interval and latency variation. Statistics cover the last kRollingWindowSeconds seconds
- * with one-second granularity. Quality is based on the jitter (P99 - P50), not absolute latency.
+ * Session stats cover the whole connection. Recent stats cover the last
+ * kRollingWindowSeconds seconds with one-second granularity and drive the live quality
+ * badge and tail alert. Quality is based on jitter (P99 - P50), not absolute latency.
  */
 class ConnectionMetrics
 {
@@ -65,20 +71,27 @@ class ConnectionMetrics
 		int maxMs = 0;
 	};
 
+	void recordSessionInterval(int intervalMs);
+	void recordRecentInterval(int intervalMs);
 	void advanceWindowTo(qint64 secondIndex);
-	void addInterval(int intervalMs);
 	void expireSlot(SecondSlot &slot);
 	void clearSlot(SecondSlot &slot);
-	void clearWindow();
+	void clearRecentWindow();
 
-	std::array<int, connection_metrics::kBucketCount> windowBuckets_{};
+	std::array<int, connection_metrics::kBucketCount> sessionBuckets_{};
+	std::array<int, connection_metrics::kBucketCount> recentBuckets_{};
 	std::array<SecondSlot, connection_metrics::kRollingWindowSeconds> secondSlots_{};
 	QElapsedTimer requestTimer_;
 	QElapsedTimer sessionTimer_;
 	qint64 currentSecond_ = -1;
 	quint64 requestCount_ = 0;
-	qint64 windowSumMs_ = 0;
-	int windowSampleCount_ = 0;
-	int slowRequestCount_ = 0;
-	int verySlowRequestCount_ = 0;
+	qint64 sessionSumMs_ = 0;
+	int sessionSampleCount_ = 0;
+	int sessionMaxMs_ = 0;
+	int sessionSlowRequestCount_ = 0;
+	int sessionVerySlowRequestCount_ = 0;
+	qint64 recentSumMs_ = 0;
+	int recentSampleCount_ = 0;
+	int recentSlowRequestCount_ = 0;
+	int recentVerySlowRequestCount_ = 0;
 };

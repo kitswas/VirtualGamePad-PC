@@ -16,7 +16,8 @@
 namespace
 {
 constexpr int kStatsSampleIntervalMs = 1000;
-}
+constexpr int kStatsLogIntervalTicks = 15 * 60; // 15 minutes at one-second stats ticks
+} // namespace
 
 /**
  * @brief Creates a QR code from a string
@@ -165,6 +166,7 @@ void Server::handleConnection()
 	clientConnection->setSocketOption(QAbstractSocket::LowDelayOption, 1);
 	isGamepadConnected = true;
 	connectionMetrics_.reset();
+	statsLogTicks_ = 0;
 
 	connectedDeviceText_ =
 		tr("Connected to device at `%1 : %2`")
@@ -181,9 +183,7 @@ void Server::handleConnection()
 				statsTimer_->stop();
 				const ConnectionStats stats = connectionMetrics_.snapshot();
 				qInfo() << "Device disconnected.";
-				qInfo() << "Average Request Interval (last" << connection_metrics::kRollingWindowSeconds
-						<< "s)" << stats.averageMs << "ms, P50:" << stats.p50Ms << "ms, P95:" << stats.p95Ms
-						<< "ms, P99:" << stats.p99Ms << "ms, Request Count:" << stats.requestCount;
+				logConnectionSessionStats(stats);
 				showConnectionView(ConnectionView::LastSession, tr("No device connected"));
 				connectionMetrics_.reset();
 				isGamepadConnected = false;
@@ -198,7 +198,20 @@ void Server::handleConnection()
 
 void Server::refreshConnectionView()
 {
+	if (++statsLogTicks_ >= kStatsLogIntervalTicks)
+	{
+		statsLogTicks_ = 0;
+		logConnectionSessionStats(connectionMetrics_.snapshot());
+	}
 	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
+}
+
+void Server::logConnectionSessionStats(const ConnectionStats &stats)
+{
+	const IntervalStats &session = stats.session;
+	qInfo() << "Connection stats: Average Request Interval" << session.averageMs
+			<< "ms, P50:" << session.p50Ms << "ms, P95:" << session.p95Ms << "ms, P99:" << session.p99Ms
+			<< "ms, Request Count:" << stats.requestCount;
 }
 
 void Server::showConnectionView(ConnectionView view, const QString &deviceText)

@@ -53,12 +53,22 @@ QString neutralTailStyle()
 						  "#d6d6d6; border-radius: 4px; padding: 6px 8px; }");
 }
 
-QString tailAlertStyle(const ConnectionStats &stats)
+QString formatTailPercent(int count, int total)
 {
-	if (stats.verySlowRequestCount > 0)
+	if (total <= 0 || count <= 0)
+		return QStringLiteral("0%");
+	const double percent = 100.0 * count / total;
+	if (percent < 0.1)
+		return QStringLiteral("<0.1%");
+	return QStringLiteral("%1%").arg(percent, 0, 'f', 1);
+}
+
+QString tailAlertStyle(const IntervalStats &recent)
+{
+	if (recent.verySlowRequestCount > 0)
 		return QStringLiteral("QLabel { color: #b71c1c; background-color: #fdecea; border: 1px solid "
 							  "#f5c6cb; border-radius: 4px; padding: 6px 8px; }");
-	if (stats.slowRequestCount > 0)
+	if (recent.slowRequestCount > 0)
 		return QStringLiteral("QLabel { color: #8a5300; background-color: #fff1db; border: 1px solid "
 							  "#f0d199; border-radius: 4px; padding: 6px 8px; }");
 	return neutralTailStyle();
@@ -71,8 +81,8 @@ ConnectionStatusPanel::ConnectionStatusPanel(QWidget *parent)
 {
 	ui->setupUi(this);
 	metricValueLabels_ = {ui->p50Value, ui->p95Value, ui->p99Value, ui->maxValue};
-	ui->jitterHint->setHelpText(tr("Jitter is request interval variation (P99 - P50) over the last %1 s.")
-									.arg(connection_metrics::kRollingWindowSeconds));
+	ui->jitterHint->setHelpText(
+		tr("Jitter is request interval variation (P99 - P50) over this connection."));
 
 	for (QLabel *valueLabel : metricValueLabels_)
 		valueLabel->setObjectName(QStringLiteral("metricValue"));
@@ -130,7 +140,9 @@ void ConnectionStatusPanel::applyQuality(ConnectionQuality quality)
 
 void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats)
 {
-	if (stats.windowSampleCount < 1)
+	const IntervalStats &session = stats.session;
+	const IntervalStats &recent = stats.recent;
+	if (session.sampleCount < 1)
 	{
 		for (QLabel *valueLabel : metricValueLabels_)
 			valueLabel->setText(QStringLiteral("\u2014"));
@@ -140,38 +152,62 @@ void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats)
 		return;
 	}
 
-	const std::array values = {stats.p50Ms, stats.p95Ms, stats.p99Ms, stats.maxMs};
+	const std::array values = {session.p50Ms, session.p95Ms, session.p99Ms, session.maxMs};
 	for (std::size_t i = 0; i < values.size(); ++i)
 		metricValueLabels_.at(static_cast<qsizetype>(i))->setText(formatIntervalMs(values[i]));
 
-	ui->jitterLabel->setText(tr("Jitter: %1 \u00B7 Requests (%2 s): %3")
-								 .arg(formatIntervalMs(stats.jitterMs))
-								 .arg(connection_metrics::kRollingWindowSeconds)
-								 .arg(stats.windowSampleCount));
-	applyTailAlert(stats);
+	ui->jitterLabel->setText(tr("Jitter: %1 \u00B7 Requests: %2")
+								 .arg(formatIntervalMs(session.jitterMs))
+								 .arg(stats.requestCount));
+	applyTailAlert(recent);
 }
 
-void ConnectionStatusPanel::applyTailAlert(const ConnectionStats &stats)
+void ConnectionStatusPanel::applyTailAlert(const IntervalStats &recent)
 {
-	if (stats.slowRequestCount == 0 && stats.verySlowRequestCount == 0)
+	const int slowCount = recent.slowRequestCount;
+	const int verySlowCount = recent.verySlowRequestCount;
+	const int sampleCount = recent.sampleCount;
+	if (sampleCount <= 0)
+	{
+		ui->tailLabel->setText(
+			tr("No recent requests in the last %1 s").arg(connection_metrics::kRollingWindowSeconds));
+		ui->tailLabel->setToolTip(QString());
+	}
+	else if (slowCount == 0 && verySlowCount == 0)
 	{
 		ui->tailLabel->setText(
 			tr("No slow requests over %1 ms").arg(connection_metrics::kSlowRequestThresholdMs));
+		ui->tailLabel->setToolTip(
+			tr("No slow requests in the last %1 s.").arg(connection_metrics::kRollingWindowSeconds));
 	}
-	else if (stats.verySlowRequestCount == 0)
+	else if (verySlowCount == 0)
 	{
-		ui->tailLabel->setText(tr("Tail: %1 requests > %2 ms")
-								   .arg(stats.slowRequestCount)
+		ui->tailLabel->setText(tr("Tail (%1 s): %2 > %3 ms")
+								   .arg(connection_metrics::kRollingWindowSeconds)
+								   .arg(formatTailPercent(slowCount, sampleCount))
 								   .arg(connection_metrics::kSlowRequestThresholdMs));
+		ui->tailLabel->setToolTip(tr("%1 of %2 requests > %3 ms in the last %4 s.")
+									  .arg(slowCount)
+									  .arg(sampleCount)
+									  .arg(connection_metrics::kSlowRequestThresholdMs)
+									  .arg(connection_metrics::kRollingWindowSeconds));
 	}
 	else
 	{
-		ui->tailLabel->setText(tr("Tail: %1 requests > %2 ms \u00B7 %3 > %4 ms")
-								   .arg(stats.slowRequestCount)
+		ui->tailLabel->setText(tr("Tail (%1 s): %2 > %3 ms \u00B7 %4 > %5 ms")
+								   .arg(connection_metrics::kRollingWindowSeconds)
+								   .arg(formatTailPercent(slowCount, sampleCount))
 								   .arg(connection_metrics::kSlowRequestThresholdMs)
-								   .arg(stats.verySlowRequestCount)
+								   .arg(formatTailPercent(verySlowCount, sampleCount))
 								   .arg(connection_metrics::kVerySlowRequestThresholdMs));
+		ui->tailLabel->setToolTip(tr("%1 of %2 requests > %3 ms \u00B7 %4 > %5 ms in the last %6 s.")
+									  .arg(slowCount)
+									  .arg(sampleCount)
+									  .arg(connection_metrics::kSlowRequestThresholdMs)
+									  .arg(verySlowCount)
+									  .arg(connection_metrics::kVerySlowRequestThresholdMs)
+									  .arg(connection_metrics::kRollingWindowSeconds));
 	}
-	ui->tailLabel->setStyleSheet(tailAlertStyle(stats));
+	ui->tailLabel->setStyleSheet(tailAlertStyle(recent));
 	ui->tailLabel->setAccessibleName(ui->tailLabel->text());
 }
