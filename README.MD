@@ -40,7 +40,7 @@ This is also when I figured that a GUI is worth the effort.
    - Linux: Uses [`uinput`/`libevdev`](https://www.kernel.org/doc/html/v6.0/input/uinput.html) for input injection.
 
 3. Keymap Profiles:  
-   Users can define custom keymap profiles for different games or applications. Profiles are managed via the GUI and stored locally.
+   Users can define custom keymap profiles for different games or applications. Profiles are managed via the GUI and stored locally. See [Keymap profiles](documentation/keymap-profiles.md) for the profile format, portable key bindings, layout-aware labels, and migration from older profiles.
 
 4. System-Level Input Injection:  
    The server synthesizes input events at the OS level, allowing control of any application. _No external drivers are needed._
@@ -48,18 +48,25 @@ This is also when I figured that a GUI is worth the effort.
 5. Security and Privacy:  
    All communication is local (Wi-Fi/LAN). No ads, tracking, or telemetry. Source code is open for review.
 
+## Command-line Options
+
+See [Command-line options](documentation/command-line.md) for `--start`, `--log-level`, `--help`, and `--version`.
+
 ## Source Layout
 
 - src - Main source code (networking, simulation, UI, platform-specific code)
 - res - Resources (like icons and logos)
 - VGP_Data_Exchange - Communication protocol implementation
 - third-party-libs - External libraries (e.g., QR code generator)
-- docs - Doxygen documentation output
+- documentation - Source topic documentation (e.g., keymap profiles)
+- docs - Generated Doxygen documentation output
 - cmake - CMake modules for platform setup
 
 ## Build Instructions
 
-See [the build document](Build.md) for detailed build instructions.
+See [the build document](Build.md) for detailed build instructions, including Linux Flatpak packaging.
+
+Linux releases are distributed via [Flathub](https://flathub.org/apps/io.github.kitswas.VirtualGamePad-PC).
 
 ### Generating Documentation
 

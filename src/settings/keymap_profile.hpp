@@ -1,54 +1,43 @@
 #pragma once
 
+#include "gamepad_types.hpp"
 #include "input_types.hpp"
 
-#include <QFile>
-#include <QObject>
-#include <QSettings>
 #include <QString>
-#include <map>
+#include <array>
+#include <cstddef>
+#include <iterator>
 
-class KeymapProfile : public QObject
+class QSettings;
+
+class KeymapProfile
 {
-	Q_OBJECT
-
   public:
-	KeymapProfile() = default;
-	~KeymapProfile() final = default;
-	KeymapProfile(const KeymapProfile &) = default;
-	KeymapProfile &operator=(const KeymapProfile &) = default;
+	static constexpr std::size_t kButtonCount = kGamepadButtons.size();
+	static constexpr std::size_t kThumbstickInputCount = kThumbstickOrder.size();
+	static constexpr std::size_t kTriggerInputCount = kTriggerOrder.size();
 
-	bool load(const QString &profilePath) noexcept;
+	KeymapProfile();
+
+	bool load(const QString &profilePath);
 	bool save(const QString &profilePath) const;
 
-	InputKeyCode buttonMap(GamepadButtons btn) const;
+	InputBinding buttonBinding(GamepadButtons button) const;
+	void setButtonBinding(GamepadButtons button, const InputBinding &binding);
 
-	// Methods for display names
-	void setButtonInput(GamepadButtons btn, InputKeyCode vk, const QString &displayName);
-	QString buttonDisplayName(GamepadButtons btn) const;
-
-	ButtonInput buttonInput(GamepadButtons button) const;
-
+	const ThumbstickInput &thumbstickInput(Thumbstick thumb) const;
 	void setThumbstickInput(Thumbstick thumb, const ThumbstickInput &input);
-	ThumbstickInput thumbstickInput(Thumbstick thumb) const;
 
+	const TriggerInput &triggerInput(Trigger trigger) const;
 	void setTriggerInput(Trigger trigger, const TriggerInput &input);
-	TriggerInput triggerInput(Trigger trigger) const;
 
-	void setLeftThumbMouseMove(bool enabled);
-	bool leftThumbMouseMove() const;
-	void setRightThumbMouseMove(bool enabled);
-	bool rightThumbMouseMove() const;
-
-	void initializeDefaultMappings();
-
-	// For direct access if needed
-	std::map<GamepadButtons, InputKeyCode> buttonMappings;
-	std::map<GamepadButtons, QString> buttonDisplayNames;
-	std::map<Thumbstick, ThumbstickInput> thumbstickMappings;
-	std::map<Trigger, TriggerInput> triggerMappings;
+	void resetToDefaults();
 
   private:
-	void loadFromSettings(QSettings const &settings);
+	std::array<InputBinding, kButtonCount> m_buttons{};
+	std::array<ThumbstickInput, kThumbstickInputCount> m_thumbsticks{};
+	std::array<TriggerInput, kTriggerInputCount> m_triggers{};
+
+	bool loadFromSettings(QSettings const &settings);
 	void saveToSettings(QSettings &settings) const;
 };

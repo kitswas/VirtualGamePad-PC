@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.19)
 
-set(APP_VERSION 0.4.1)
+set(APP_VERSION 0.5.0)
 add_definitions(-DAPP_VERSION="${APP_VERSION}")
 
 project("Virtual Gamepad PC" VERSION ${APP_VERSION} LANGUAGES CXX C)
@@ -9,6 +9,7 @@ project("Virtual Gamepad PC" VERSION ${APP_VERSION} LANGUAGES CXX C)
 # Portable: stores data alongside executable (default)
 # Installable: stores data in standard OS locations (~/.config, %APPDATA%, etc.)
 option(PORTABLE_BUILD "Create a portable build that stores data alongside executable" ON)
+option(DEPLOY_QT "Deploy Qt libraries using qt_generate_deploy_app_script" ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -77,13 +78,25 @@ SET(APP_MANIFEST_FILE "${CMAKE_SOURCE_DIR}/res/VGamepadPC.exe.manifest")
 set(PROJECT_SOURCES
     res/icons.qrc
     src/appdir.hpp
+    src/cli/command_line.cpp
+    src/cli/command_line.hpp
     src/main.cpp
+    src/networking/connection_metrics.cpp
+    src/networking/connection_metrics.hpp
     src/networking/executor.cpp
     src/networking/executor.hpp
     src/networking/server.cpp
     src/networking/server.hpp
     src/networking/server.ui
+    src/platform/logging.cpp
+    src/platform/logging.hpp
+    src/settings/gamepad_types.hpp
+    src/settings/input_keys.hpp
+    src/settings/key_labels.cpp
+    src/settings/key_labels.hpp
     src/settings/settings.hpp
+    src/settings/settings_session.cpp
+    src/settings/settings_session.hpp
     src/settings/settings_singleton.cpp
     src/settings/settings_singleton.hpp
     src/settings/keymap_profile.hpp
@@ -98,6 +111,11 @@ set(PROJECT_SOURCES
     src/ui/badge.hpp
     src/ui/buttoninputbox.cpp
     src/ui/buttoninputbox.hpp
+    src/ui/connectionstatuspanel.cpp
+    src/ui/connectionstatuspanel.hpp
+    src/ui/connectionstatuspanel.ui
+    src/ui/helphint.cpp
+    src/ui/helphint.hpp
     src/ui/mainmenu.cpp
     src/ui/mainmenu.hpp
     src/ui/mainmenu.ui
@@ -138,6 +156,12 @@ target_link_libraries(VGamepadPC PRIVATE
     QR_Code_Generator
 )
 
+target_include_directories(VGamepadPC PRIVATE
+    src
+    VGP_Data_Exchange/C
+    third-party-libs/QR-Code-generator/cpp
+)
+
 # Define portable build mode
 if(PORTABLE_BUILD)
     target_compile_definitions(VGamepadPC PRIVATE PORTABLE_BUILD=1)
@@ -159,6 +183,12 @@ elseif(LINUX)
     target_include_directories(VGamepadPC PRIVATE
         ${UINPUT_INCLUDE_DIRS}
     )
+    if(LIBXKBCOMMON_FOUND)
+        target_link_libraries(VGamepadPC PRIVATE
+            PkgConfig::LIBXKBCOMMON
+        )
+        target_compile_definitions(VGamepadPC PRIVATE HAVE_XKBCOMMON=1)
+    endif()
 endif()
 
 # Apply hardening
@@ -205,21 +235,35 @@ elseif(LINUX)
         INSTALL_RPATH "$ORIGIN/../lib"
         BUILD_WITH_INSTALL_RPATH FALSE
     )
+
+    install(FILES "${CMAKE_SOURCE_DIR}/res/VGamepadPC.desktop"
+        DESTINATION "share/applications"
+        RENAME "io.github.kitswas.VirtualGamePad-PC.desktop"
+    )
+    install(FILES "${CMAKE_SOURCE_DIR}/res/logos/SquareIcon.png"
+        DESTINATION "share/icons/hicolor/256x256/apps"
+        RENAME "io.github.kitswas.VirtualGamePad-PC.png"
+    )
+    install(FILES "${CMAKE_SOURCE_DIR}/res/flatpak/io.github.kitswas.VirtualGamePad-PC.metainfo.xml"
+        DESTINATION "share/metainfo"
+    )
 endif()
 
-# Qt's cross-platform deploy API (runs windeployqt on Windows)
-qt_generate_deploy_app_script(
-    TARGET VGamepadPC
-    OUTPUT_SCRIPT deploy_script
-    NO_UNSUPPORTED_PLATFORM_ERROR
-)
-# Qt's deploy script rejects relative prefixes (e.g. --prefix dist)
-install(CODE "
-    if(NOT IS_ABSOLUTE \"\${CMAKE_INSTALL_PREFIX}\")
-        file(REAL_PATH \"\${CMAKE_INSTALL_PREFIX}\" CMAKE_INSTALL_PREFIX)
-    endif()
-")
-install(SCRIPT ${deploy_script})
+if(DEPLOY_QT)
+    # Qt's cross-platform deploy API (runs windeployqt on Windows)
+    qt_generate_deploy_app_script(
+        TARGET VGamepadPC
+        OUTPUT_SCRIPT deploy_script
+        NO_UNSUPPORTED_PLATFORM_ERROR
+    )
+    # Qt's deploy script rejects relative prefixes (e.g. --prefix dist)
+    install(CODE "
+        if(NOT IS_ABSOLUTE \"\${CMAKE_INSTALL_PREFIX}\")
+            file(REAL_PATH \"\${CMAKE_INSTALL_PREFIX}\" CMAKE_INSTALL_PREFIX)
+        endif()
+    ")
+    install(SCRIPT ${deploy_script})
+endif()
 
 # Platform-specific post-build steps
 if(WIN32)

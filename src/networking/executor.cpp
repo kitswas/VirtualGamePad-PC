@@ -1,5 +1,6 @@
 #include "executor.hpp"
 
+#include "../settings/gamepad_types.hpp"
 #include "../settings/input_types.hpp"
 #include "../settings/settings_singleton.hpp"
 #include "../simulation/gamepadSim.hpp"
@@ -11,9 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <errno.h>
-#include <sstream>
 #include <string>
-#include <vector>
 
 /**
  * Converts a circular position (x,y with radius=1) to square coordinates.
@@ -41,56 +40,98 @@ std::pair<float, float> circleToSquare(float x, float y)
 	return {nx * scale * clampedMagnitude, ny * scale * clampedMagnitude};
 }
 
-/**
- * Helper function to convert button flags to readable names
- */
+#ifdef _WIN32
+WinRTGamepadButtons winRtButton(GamepadButtons button)
+{
+	using enum winrt::Windows::Gaming::Input::GamepadButtons;
+	switch (button)
+	{
+	case GamepadButtons_None:
+		return None;
+	case GamepadButtons_Menu:
+		return Menu;
+	case GamepadButtons_View:
+		return View;
+	case GamepadButtons_A:
+		return A;
+	case GamepadButtons_B:
+		return B;
+	case GamepadButtons_X:
+		return X;
+	case GamepadButtons_Y:
+		return Y;
+	case GamepadButtons_DPadUp:
+		return DPadUp;
+	case GamepadButtons_DPadDown:
+		return DPadDown;
+	case GamepadButtons_DPadLeft:
+		return DPadLeft;
+	case GamepadButtons_DPadRight:
+		return DPadRight;
+	case GamepadButtons_LeftShoulder:
+		return LeftShoulder;
+	case GamepadButtons_RightShoulder:
+		return RightShoulder;
+	case GamepadButtons_LeftThumbstick:
+		return LeftThumbstick;
+	case GamepadButtons_RightThumbstick:
+		return RightThumbstick;
+	}
+	return None;
+}
+#elif defined(__linux__)
+uint16_t linuxButtonCode(GamepadButtons button)
+{
+	switch (button)
+	{
+	case GamepadButtons_None:
+		return 0;
+	case GamepadButtons_Menu:
+		return BTN_START;
+	case GamepadButtons_View:
+		return BTN_SELECT;
+	case GamepadButtons_A:
+		return BTN_A;
+	case GamepadButtons_B:
+		return BTN_B;
+	case GamepadButtons_X:
+		return BTN_X;
+	case GamepadButtons_Y:
+		return BTN_Y;
+	case GamepadButtons_DPadUp:
+		return BTN_DPAD_UP;
+	case GamepadButtons_DPadDown:
+		return BTN_DPAD_DOWN;
+	case GamepadButtons_DPadLeft:
+		return BTN_DPAD_LEFT;
+	case GamepadButtons_DPadRight:
+		return BTN_DPAD_RIGHT;
+	case GamepadButtons_LeftShoulder:
+		return BTN_TL;
+	case GamepadButtons_RightShoulder:
+		return BTN_TR;
+	case GamepadButtons_LeftThumbstick:
+		return BTN_THUMBL;
+	case GamepadButtons_RightThumbstick:
+		return BTN_THUMBR;
+	}
+	return 0;
+}
+#endif
+
 std::string getButtonNames(uint32_t buttons)
 {
-	std::vector<std::string> buttonNames;
-
-	if (buttons & GamepadButtons_Menu)
-		buttonNames.emplace_back("Menu");
-	if (buttons & GamepadButtons_View)
-		buttonNames.emplace_back("View");
-	if (buttons & GamepadButtons_A)
-		buttonNames.emplace_back("A");
-	if (buttons & GamepadButtons_B)
-		buttonNames.emplace_back("B");
-	if (buttons & GamepadButtons_X)
-		buttonNames.emplace_back("X");
-	if (buttons & GamepadButtons_Y)
-		buttonNames.emplace_back("Y");
-	if (buttons & GamepadButtons_DPadUp)
-		buttonNames.emplace_back("DPadUp");
-	if (buttons & GamepadButtons_DPadDown)
-		buttonNames.emplace_back("DPadDown");
-	if (buttons & GamepadButtons_DPadLeft)
-		buttonNames.emplace_back("DPadLeft");
-	if (buttons & GamepadButtons_DPadRight)
-		buttonNames.emplace_back("DPadRight");
-	if (buttons & GamepadButtons_LeftShoulder)
-		buttonNames.emplace_back("LeftShoulder");
-	if (buttons & GamepadButtons_RightShoulder)
-		buttonNames.emplace_back("RightShoulder");
-	if (buttons & GamepadButtons_LeftThumbstick)
-		buttonNames.emplace_back("LeftThumbstick");
-	if (buttons & GamepadButtons_RightThumbstick)
-		buttonNames.emplace_back("RightThumbstick");
-
-	if (buttonNames.empty())
+	std::string names;
+	for (const auto &info : kGamepadButtons)
 	{
-		return "None";
+		if (buttons & info.button)
+		{
+			if (!names.empty())
+				names += " | ";
+			names += info.debugName;
+		}
 	}
-
-	std::ostringstream oss;
-	for (size_t i = 0; i < buttonNames.size(); ++i)
-	{
-		if (i > 0)
-			oss << " | ";
-		oss << buttonNames[i];
-	}
-
-	return oss.str();
+	return names.empty() ? "None" : names;
 }
 
 ParseResult parse_gamepad_state(const char *data, size_t len)
@@ -169,59 +210,67 @@ KeyboardMouseExecutor::KeyboardMouseExecutor()
 	}
 }
 
-void KeyboardMouseExecutor::handleButtonDown(const ButtonInput &buttonInput)
+void KeyboardMouseExecutor::setMouseButton(MouseButton button, bool down)
 {
-	if (buttonInput.is_mouse_button)
+	auto apply = [this, down](auto downMethod, auto upMethod)
 	{
-#ifdef WIN32
-		if (buttonInput.vk == VK_LBUTTON)
-			m_mouseInjector->leftDown();
-		else if (buttonInput.vk == VK_RBUTTON)
-			m_mouseInjector->rightDown();
-		else if (buttonInput.vk == VK_MBUTTON)
-			m_mouseInjector->middleDown();
-#elif defined(__linux__)
-		if (buttonInput.vk == BTN_LEFT)
-			m_mouseInjector->leftDown();
-		else if (buttonInput.vk == BTN_RIGHT)
-			m_mouseInjector->rightDown();
-		else if (buttonInput.vk == BTN_MIDDLE)
-			m_mouseInjector->middleDown();
-#endif
-		else [[unlikely]] // Unknown mouse button, do nothing
-			qWarning() << "Unknown mouse button pressed: " << buttonInput.vk;
-	}
-	else
+		if (down)
+			(m_mouseInjector.get()->*downMethod)();
+		else
+			(m_mouseInjector.get()->*upMethod)();
+	};
+	switch (button)
 	{
-		m_keyboardInjector->keyDown(buttonInput.vk);
+	case MouseButton::Left:
+		apply(&MouseInjector::leftDown, &MouseInjector::leftUp);
+		break;
+	case MouseButton::Right:
+		apply(&MouseInjector::rightDown, &MouseInjector::rightUp);
+		break;
+	case MouseButton::Middle:
+		apply(&MouseInjector::middleDown, &MouseInjector::middleUp);
+		break;
+	default:
+		qWarning() << "Unknown mouse button" << (down ? "pressed" : "released");
+		break;
 	}
 }
 
-void KeyboardMouseExecutor::handleButtonUp(const ButtonInput &buttonInput)
+void KeyboardMouseExecutor::handleButtonDown(const InputBinding &binding)
 {
-	if (buttonInput.is_mouse_button)
+	handleButton(binding, true);
+}
+
+void KeyboardMouseExecutor::handleButtonUp(const InputBinding &binding)
+{
+	handleButton(binding, false);
+}
+
+void KeyboardMouseExecutor::handleButton(const InputBinding &binding, bool pressed)
+{
+	switch (binding.kind)
 	{
-#ifdef WIN32
-		if (buttonInput.vk == VK_LBUTTON)
-			m_mouseInjector->leftUp();
-		else if (buttonInput.vk == VK_RBUTTON)
-			m_mouseInjector->rightUp();
-		else if (buttonInput.vk == VK_MBUTTON)
-			m_mouseInjector->middleUp();
-#elif defined(__linux__)
-		if (buttonInput.vk == BTN_LEFT)
-			m_mouseInjector->leftUp();
-		else if (buttonInput.vk == BTN_RIGHT)
-			m_mouseInjector->rightUp();
-		else if (buttonInput.vk == BTN_MIDDLE)
-			m_mouseInjector->middleUp();
-#endif
-		else [[unlikely]] // Unknown mouse button, do nothing
-			qWarning() << "Unknown mouse button released: " << buttonInput.vk;
+	case InputKind::MouseButton:
+		setMouseButton(binding.mouseButton, pressed);
+		break;
+	case InputKind::Key:
+	{
+		if (const InputKeyCode nativeCode = nativeKeyCode(binding); nativeCode != 0)
+		{
+			if (pressed)
+				m_keyboardInjector->keyDown(nativeCode);
+			else
+				m_keyboardInjector->keyUp(nativeCode);
+		}
+		else
+			qWarning() << "Unsupported key binding usage:" << binding.keyUsage;
+		break;
 	}
-	else
-	{
-		m_keyboardInjector->keyUp(buttonInput.vk);
+	case InputKind::None:
+		break;
+	default:
+		qWarning() << "Unknown input binding kind:" << static_cast<int>(binding.kind);
+		break;
 	}
 }
 
@@ -291,11 +340,11 @@ void KeyboardMouseExecutor::handleTriggerInput(const TriggerInput &trigger, floa
 {
 	if (trigger_value >= trigger.threshold)
 	{
-		handleButtonDown(trigger.button_input);
+		handleButtonDown(trigger.binding);
 	}
 	else
 	{
-		handleButtonUp(trigger.button_input);
+		handleButtonUp(trigger.binding);
 	}
 }
 
@@ -303,49 +352,29 @@ bool KeyboardMouseExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_readi
 {
 	// Handle button input using active keymap profile
 	const auto &profile = SettingsSingleton::instance().activeKeymapProfile();
-	static const std::vector<GamepadButtons> buttons = {GamepadButtons_Menu,
-														GamepadButtons_View,
-														GamepadButtons_A,
-														GamepadButtons_B,
-														GamepadButtons_X,
-														GamepadButtons_Y,
-														GamepadButtons_DPadUp,
-														GamepadButtons_DPadDown,
-														GamepadButtons_DPadLeft,
-														GamepadButtons_DPadRight,
-														GamepadButtons_LeftShoulder,
-														GamepadButtons_RightShoulder,
-														GamepadButtons_LeftThumbstick,
-														GamepadButtons_RightThumbstick};
-	for (auto button : buttons)
+	for (const auto &info : kGamepadButtons)
 	{
-		InputKeyCode vk = profile.buttonMap(button);
-		if (vk == 0)
+		const InputBinding &binding = profile.buttonBinding(info.button);
+		if (!binding.isBound())
 			continue;
-		ButtonInput input{vk, is_mouse_button(vk), ""};
-		if (reading.buttons_down & button)
-			handleButtonDown(input);
-		if (reading.buttons_up & button)
-			handleButtonUp(input);
+		if (reading.buttons_down & info.button)
+			handleButtonDown(binding);
+		if (reading.buttons_up & info.button)
+			handleButtonUp(binding);
 	}
 
-	handleThumbstickInput(
-		SettingsSingleton::instance().activeKeymapProfile().thumbstickInput(Thumbstick_Left),
-		reading.left_thumbstick_x,
-		reading.left_thumbstick_y,
-		THRESHOLD);
+	handleThumbstickInput(profile.thumbstickInput(Thumbstick::Left),
+						  reading.left_thumbstick_x,
+						  reading.left_thumbstick_y,
+						  THRESHOLD);
 
-	handleThumbstickInput(
-		SettingsSingleton::instance().activeKeymapProfile().thumbstickInput(Thumbstick_Right),
-		reading.right_thumbstick_x,
-		reading.right_thumbstick_y,
-		THRESHOLD);
+	handleThumbstickInput(profile.thumbstickInput(Thumbstick::Right),
+						  reading.right_thumbstick_x,
+						  reading.right_thumbstick_y,
+						  THRESHOLD);
 
-	handleTriggerInput(SettingsSingleton::instance().activeKeymapProfile().triggerInput(Trigger::Left),
-					   reading.left_trigger);
-
-	handleTriggerInput(SettingsSingleton::instance().activeKeymapProfile().triggerInput(Trigger::Right),
-					   reading.right_trigger);
+	handleTriggerInput(profile.triggerInput(Trigger::Left), reading.left_trigger);
+	handleTriggerInput(profile.triggerInput(Trigger::Right), reading.right_trigger);
 
 	return true;
 }
@@ -373,65 +402,13 @@ bool GamepadExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_reading con
 
 	// Then call the button handling logic, because it affects the state
 
-	// Handle button presses (mapping from our buttons to WinRT buttons)
-	if (reading.buttons_down & GamepadButtons_Menu)
-		m_injector.pressButton(Menu);
-	if (reading.buttons_down & GamepadButtons_View)
-		m_injector.pressButton(View);
-	if (reading.buttons_down & GamepadButtons_A)
-		m_injector.pressButton(A);
-	if (reading.buttons_down & GamepadButtons_B)
-		m_injector.pressButton(B);
-	if (reading.buttons_down & GamepadButtons_X)
-		m_injector.pressButton(X);
-	if (reading.buttons_down & GamepadButtons_Y)
-		m_injector.pressButton(Y);
-	if (reading.buttons_down & GamepadButtons_DPadUp)
-		m_injector.pressButton(DPadUp);
-	if (reading.buttons_down & GamepadButtons_DPadDown)
-		m_injector.pressButton(DPadDown);
-	if (reading.buttons_down & GamepadButtons_DPadLeft)
-		m_injector.pressButton(DPadLeft);
-	if (reading.buttons_down & GamepadButtons_DPadRight)
-		m_injector.pressButton(DPadRight);
-	if (reading.buttons_down & GamepadButtons_LeftShoulder)
-		m_injector.pressButton(LeftShoulder);
-	if (reading.buttons_down & GamepadButtons_RightShoulder)
-		m_injector.pressButton(RightShoulder);
-	if (reading.buttons_down & GamepadButtons_LeftThumbstick)
-		m_injector.pressButton(LeftThumbstick);
-	if (reading.buttons_down & GamepadButtons_RightThumbstick)
-		m_injector.pressButton(RightThumbstick);
-
-	// Handle button releases
-	if (reading.buttons_up & GamepadButtons_Menu)
-		m_injector.releaseButton(Menu);
-	if (reading.buttons_up & GamepadButtons_View)
-		m_injector.releaseButton(View);
-	if (reading.buttons_up & GamepadButtons_A)
-		m_injector.releaseButton(A);
-	if (reading.buttons_up & GamepadButtons_B)
-		m_injector.releaseButton(B);
-	if (reading.buttons_up & GamepadButtons_X)
-		m_injector.releaseButton(X);
-	if (reading.buttons_up & GamepadButtons_Y)
-		m_injector.releaseButton(Y);
-	if (reading.buttons_up & GamepadButtons_DPadUp)
-		m_injector.releaseButton(DPadUp);
-	if (reading.buttons_up & GamepadButtons_DPadDown)
-		m_injector.releaseButton(DPadDown);
-	if (reading.buttons_up & GamepadButtons_DPadLeft)
-		m_injector.releaseButton(DPadLeft);
-	if (reading.buttons_up & GamepadButtons_DPadRight)
-		m_injector.releaseButton(DPadRight);
-	if (reading.buttons_up & GamepadButtons_LeftShoulder)
-		m_injector.releaseButton(LeftShoulder);
-	if (reading.buttons_up & GamepadButtons_RightShoulder)
-		m_injector.releaseButton(RightShoulder);
-	if (reading.buttons_up & GamepadButtons_LeftThumbstick)
-		m_injector.releaseButton(LeftThumbstick);
-	if (reading.buttons_up & GamepadButtons_RightThumbstick)
-		m_injector.releaseButton(RightThumbstick);
+	// Handle button presses, then releases
+	for (const auto &info : kGamepadButtons)
+		if (reading.buttons_down & info.button)
+			m_injector.pressButton(winRtButton(info.button));
+	for (const auto &info : kGamepadButtons)
+		if (reading.buttons_up & info.button)
+			m_injector.releaseButton(winRtButton(info.button));
 
 #elif defined(__linux__)
 	// Linux implementation using libevdev
@@ -443,65 +420,13 @@ bool GamepadExecutor::inject_gamepad_state(vgp_data_exchange_gamepad_reading con
 							  -reading.right_thumbstick_y);
 	m_injector.setTriggers(reading.left_trigger, reading.right_trigger);
 
-	// Handle button presses (mapping from our buttons to Linux input codes)
-	if (reading.buttons_down & GamepadButtons_Menu)
-		m_injector.pressButton(BTN_START);
-	if (reading.buttons_down & GamepadButtons_View)
-		m_injector.pressButton(BTN_SELECT);
-	if (reading.buttons_down & GamepadButtons_A)
-		m_injector.pressButton(BTN_A);
-	if (reading.buttons_down & GamepadButtons_B)
-		m_injector.pressButton(BTN_B);
-	if (reading.buttons_down & GamepadButtons_X)
-		m_injector.pressButton(BTN_X);
-	if (reading.buttons_down & GamepadButtons_Y)
-		m_injector.pressButton(BTN_Y);
-	if (reading.buttons_down & GamepadButtons_DPadUp)
-		m_injector.pressButton(BTN_DPAD_UP);
-	if (reading.buttons_down & GamepadButtons_DPadDown)
-		m_injector.pressButton(BTN_DPAD_DOWN);
-	if (reading.buttons_down & GamepadButtons_DPadLeft)
-		m_injector.pressButton(BTN_DPAD_LEFT);
-	if (reading.buttons_down & GamepadButtons_DPadRight)
-		m_injector.pressButton(BTN_DPAD_RIGHT);
-	if (reading.buttons_down & GamepadButtons_LeftShoulder)
-		m_injector.pressButton(BTN_TL);
-	if (reading.buttons_down & GamepadButtons_RightShoulder)
-		m_injector.pressButton(BTN_TR);
-	if (reading.buttons_down & GamepadButtons_LeftThumbstick)
-		m_injector.pressButton(BTN_THUMBL);
-	if (reading.buttons_down & GamepadButtons_RightThumbstick)
-		m_injector.pressButton(BTN_THUMBR);
-
-	// Handle button releases
-	if (reading.buttons_up & GamepadButtons_Menu)
-		m_injector.releaseButton(BTN_START);
-	if (reading.buttons_up & GamepadButtons_View)
-		m_injector.releaseButton(BTN_SELECT);
-	if (reading.buttons_up & GamepadButtons_A)
-		m_injector.releaseButton(BTN_A);
-	if (reading.buttons_up & GamepadButtons_B)
-		m_injector.releaseButton(BTN_B);
-	if (reading.buttons_up & GamepadButtons_X)
-		m_injector.releaseButton(BTN_X);
-	if (reading.buttons_up & GamepadButtons_Y)
-		m_injector.releaseButton(BTN_Y);
-	if (reading.buttons_up & GamepadButtons_DPadUp)
-		m_injector.releaseButton(BTN_DPAD_UP);
-	if (reading.buttons_up & GamepadButtons_DPadDown)
-		m_injector.releaseButton(BTN_DPAD_DOWN);
-	if (reading.buttons_up & GamepadButtons_DPadLeft)
-		m_injector.releaseButton(BTN_DPAD_LEFT);
-	if (reading.buttons_up & GamepadButtons_DPadRight)
-		m_injector.releaseButton(BTN_DPAD_RIGHT);
-	if (reading.buttons_up & GamepadButtons_LeftShoulder)
-		m_injector.releaseButton(BTN_TL);
-	if (reading.buttons_up & GamepadButtons_RightShoulder)
-		m_injector.releaseButton(BTN_TR);
-	if (reading.buttons_up & GamepadButtons_LeftThumbstick)
-		m_injector.releaseButton(BTN_THUMBL);
-	if (reading.buttons_up & GamepadButtons_RightThumbstick)
-		m_injector.releaseButton(BTN_THUMBR);
+	// Handle button presses, then releases
+	for (const auto &info : kGamepadButtons)
+		if (reading.buttons_down & info.button)
+			m_injector.pressButton(linuxButtonCode(info.button));
+	for (const auto &info : kGamepadButtons)
+		if (reading.buttons_up & info.button)
+			m_injector.releaseButton(linuxButtonCode(info.button));
 #endif
 
 	// Inject the current state

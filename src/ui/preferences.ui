@@ -2,14 +2,6 @@
 <ui version="4.0">
  <class>Preferences</class>
  <widget class="QWidget" name="Preferences">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>600</width>
-    <height>548</height>
-   </rect>
-  </property>
   <property name="windowTitle">
    <string>Preferences</string>
   </property>
@@ -71,9 +63,6 @@
          </item>
          <item>
           <widget class="QSpinBox" name="portSpinBox">
-           <property name="toolTip">
-            <string>Port number for the server (1024-65535). 0 means auto.</string>
-           </property>
            <property name="minimum">
             <number>0</number>
            </property>
@@ -84,6 +73,9 @@
             <number>0</number>
            </property>
           </widget>
+         </item>
+         <item>
+          <widget class="HelpHint" name="portHint"/>
          </item>
         </layout>
        </item>
@@ -138,28 +130,45 @@
          <property name="title">
           <string>Profiles</string>
          </property>
-         <layout class="QHBoxLayout" name="profilesLayout">
+         <layout class="QVBoxLayout" name="profilesGroupLayout">
           <item>
-           <widget class="QComboBox" name="profileComboBox">
-            <property name="sizePolicy">
-             <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-             </sizepolicy>
-            </property>
-           </widget>
+           <layout class="QHBoxLayout" name="profilesLayout">
+            <item>
+             <widget class="QComboBox" name="profileComboBox">
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="newProfileButton">
+              <property name="text">
+               <string>New</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="deleteProfileButton">
+              <property name="text">
+               <string>Delete</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </item>
           <item>
-           <widget class="QPushButton" name="newProfileButton">
-            <property name="text">
-             <string>New</string>
+           <widget class="QLabel" name="profileDirtyHint">
+            <property name="visible">
+             <bool>false</bool>
             </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="deleteProfileButton">
             <property name="text">
-             <string>Delete</string>
+             <string>Press OK to save or Cancel to discard before switching profiles.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
             </property>
            </widget>
           </item>
@@ -636,7 +645,7 @@
               <item row="5" column="0">
                <widget class="QLabel" name="lthumb">
                 <property name="text">
-                 <string>Click</string>
+                 <string>L3</string>
                 </property>
                </widget>
               </item>
@@ -669,7 +678,7 @@
                 </property>
                </widget>
               </item>
-              <item row="6" column="0" colspan="2">
+              <item row="7" column="0" colspan="2">
                <widget class="QLabel" name="rightThumbLabel">
                 <property name="font">
                  <font>
@@ -681,21 +690,21 @@
                 </property>
                </widget>
               </item>
-              <item row="6" column="2">
+              <item row="7" column="2">
                <widget class="QCheckBox" name="rightThumbMouseMove">
                 <property name="text">
                  <string>Use as Mouse Movement</string>
                 </property>
                </widget>
               </item>
-              <item row="7" column="0">
+              <item row="8" column="0">
                <widget class="QLabel" name="rightThumbUpLabel">
                 <property name="text">
                  <string>Up</string>
                 </property>
                </widget>
               </item>
-              <item row="7" column="1">
+              <item row="8" column="1">
                <widget class="ButtonInputBox" name="rightThumbUpMap" native="true">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
@@ -714,14 +723,14 @@
                 </property>
                </widget>
               </item>
-              <item row="8" column="0">
+              <item row="9" column="0">
                <widget class="QLabel" name="rightThumbDownLabel">
                 <property name="text">
                  <string>Down</string>
                 </property>
                </widget>
               </item>
-              <item row="8" column="1">
+              <item row="9" column="1">
                <widget class="ButtonInputBox" name="rightThumbDownMap" native="true">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
@@ -740,14 +749,14 @@
                 </property>
                </widget>
               </item>
-              <item row="9" column="0">
+              <item row="10" column="0">
                <widget class="QLabel" name="rightThumbLeftLabel">
                 <property name="text">
                  <string>Left</string>
                 </property>
                </widget>
               </item>
-              <item row="9" column="1">
+              <item row="10" column="1">
                <widget class="ButtonInputBox" name="rightThumbLeftMap" native="true">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
@@ -766,14 +775,14 @@
                 </property>
                </widget>
               </item>
-              <item row="10" column="0">
+              <item row="11" column="0">
                <widget class="QLabel" name="rightThumbRightLabel">
                 <property name="text">
                  <string>Right</string>
                 </property>
                </widget>
               </item>
-              <item row="10" column="1">
+              <item row="11" column="1">
                <widget class="ButtonInputBox" name="rightThumbRightMap" native="true">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
@@ -792,14 +801,14 @@
                 </property>
                </widget>
               </item>
-              <item row="11" column="0">
+              <item row="12" column="0">
                <widget class="QLabel" name="rthumb">
                 <property name="text">
-                 <string>Click</string>
+                 <string>R3</string>
                 </property>
                </widget>
               </item>
-              <item row="11" column="1">
+              <item row="12" column="1">
                <widget class="ButtonInputBox" name="rthumbmap" native="true">
                 <property name="sizePolicy">
                  <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
@@ -1020,7 +1029,12 @@
   <customwidget>
    <class>ButtonInputBox</class>
    <extends>QWidget</extends>
-   <header>../../../src/ui/buttoninputbox.hpp</header>
+   <header>ui/buttoninputbox.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>HelpHint</class>
+   <extends>QToolButton</extends>
+   <header>ui/helphint.hpp</header>
   </customwidget>
  </customwidgets>
  <resources/>

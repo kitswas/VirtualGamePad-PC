@@ -56,7 +56,9 @@ class KeyboardInjector
 
   private:
 #ifdef _WIN32
-	void addScanCode(INPUT &input, WORD key);
+	void addScanCode(INPUT &input, quint32 nativeScanCode);
+	void sendInputs(UINT count, INPUT *inputs);
+	bool injectionFailureLogged = false;
 #elif defined(__linux__)
 	std::unique_ptr<libevdev_uinput, void (*)(libevdev_uinput *)> m_keyboardDevice;
 #endif

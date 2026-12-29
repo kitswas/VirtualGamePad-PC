@@ -15,6 +15,7 @@ on:
       - "doxygen-awesome-css/**"
       - "README.MD"
       - "Build.md"
+      - "documentation/**"
       - "Doxyfile"
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:

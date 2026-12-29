@@ -1,29 +1,19 @@
 #include "../keyboardSim.hpp"
 
-#include <QKeySequence>
-#include <unordered_set>
+#include <QDebug>
 
-/**
- * Extended key lookup table.
- * Reference:
- * https://learn.microsoft.com/en-us/windows/win32/inputdev/about-keyboard-input#extended-key-flag
- */
-static const std::unordered_set<WORD> extendedKeys = {VK_RMENU,
-													  VK_RCONTROL,
-													  VK_INSERT,
-													  VK_DELETE,
-													  VK_HOME,
-													  VK_END,
-													  VK_PRIOR,
-													  VK_NEXT,
-													  VK_RIGHT,
-													  VK_UP,
-													  VK_LEFT,
-													  VK_DOWN,
-													  VK_NUMLOCK,
-													  VK_CANCEL,
-													  VK_SNAPSHOT,
-													  VK_DIVIDE};
+namespace
+{
+WORD scanCodeOf(quint32 nativeScanCode)
+{
+	return static_cast<WORD>(nativeScanCode & 0xFFu);
+}
+
+bool isExtendedScanCode(quint32 nativeScanCode)
+{
+	return (nativeScanCode & 0xE000u) != 0;
+}
+} // namespace
 
 KeyboardInjector::KeyboardInjector()
 {
@@ -39,33 +29,42 @@ KeyboardInjector::~KeyboardInjector()
  * @brief Adds the scan code to the input structure.
  *
  * @details
- * This is necessary because some apps and games use the scan code
- * to determine the actual location of the key on the keyboard.
- * The difference becomes vital when using non-QWERTY keyboard layouts.
+ * Sending physical scan codes keeps injection independent of keyboard layout.
+ * Extended keys carry the 0xE0 marker in the high byte of nativeScanCode.
  */
-void KeyboardInjector::addScanCode(INPUT &input, WORD key)
+void KeyboardInjector::addScanCode(INPUT &input, quint32 nativeScanCode)
 {
-	input.ki.wScan = static_cast<WORD>(MapVirtualKeyW(key, MAPVK_VK_TO_VSC));
+	input.ki.wScan = scanCodeOf(nativeScanCode);
 	input.ki.dwFlags |= KEYEVENTF_SCANCODE;
-	if (extendedKeys.contains(key))
-	{
+	if (isExtendedScanCode(nativeScanCode))
 		input.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
+}
+
+void KeyboardInjector::sendInputs(UINT count, INPUT *inputs)
+{
+	if (SendInput(count, inputs, sizeof(INPUT)) == count)
+	{
+		injectionFailureLogged = false;
+		return;
+	}
+	if (!injectionFailureLogged)
+	{
+		qWarning() << "Failed to inject keyboard input:" << GetLastError();
+		injectionFailureLogged = true;
 	}
 }
 
-void KeyboardInjector::pressKey(quint32 nativeKeyCode)
+void KeyboardInjector::pressKey(quint32 nativeScanCode)
 {
-	WORD key = static_cast<WORD>(nativeKeyCode);
 	INPUT input = {};
 	input.type = INPUT_KEYBOARD;
-	input.ki.wVk = key;
-	addScanCode(input, key);
-	SendInput(1, &input, sizeof(INPUT));
+	addScanCode(input, nativeScanCode);
+	sendInputs(1, &input);
 	// Wait
 	Sleep(PRESS_INTERVAL);
 	// Release the key
 	input.ki.dwFlags |= KEYEVENTF_KEYUP;
-	SendInput(1, &input, sizeof(INPUT));
+	sendInputs(1, &input);
 }
 
 void KeyboardInjector::pressKeyCombo(std::vector<quint32> nativeKeys)
@@ -74,40 +73,34 @@ void KeyboardInjector::pressKeyCombo(std::vector<quint32> nativeKeys)
 	for (size_t i = 0; i < nativeKeys.size(); i++)
 	{
 		inputs[i].type = INPUT_KEYBOARD;
-		inputs[i].ki.wVk = static_cast<WORD>(nativeKeys[i]);
-		addScanCode(inputs[i], static_cast<WORD>(nativeKeys[i]));
+		addScanCode(inputs[i], nativeKeys[i]);
 	}
 	// Wait
 	Sleep(PRESS_INTERVAL);
 	for (size_t i = 0; i < nativeKeys.size(); i++)
 	{
 		inputs[i + nativeKeys.size()].type = INPUT_KEYBOARD;
-		inputs[i + nativeKeys.size()].ki.wVk = static_cast<WORD>(nativeKeys[i]);
 		inputs[i + nativeKeys.size()].ki.dwFlags = KEYEVENTF_KEYUP;
-		addScanCode(inputs[i + nativeKeys.size()], static_cast<WORD>(nativeKeys[i]));
+		addScanCode(inputs[i + nativeKeys.size()], nativeKeys[i]);
 	}
-	SendInput(static_cast<UINT>(nativeKeys.size() * 2), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(nativeKeys.size() * 2), inputs.data());
 }
 
-void KeyboardInjector::keyDown(quint32 nativeKeyCode)
+void KeyboardInjector::keyDown(quint32 nativeScanCode)
 {
-	WORD key = static_cast<WORD>(nativeKeyCode);
 	INPUT input = {};
 	input.type = INPUT_KEYBOARD;
-	input.ki.wVk = key;
-	addScanCode(input, key);
-	SendInput(1, &input, sizeof(INPUT));
+	addScanCode(input, nativeScanCode);
+	sendInputs(1, &input);
 }
 
-void KeyboardInjector::keyUp(quint32 nativeKeyCode)
+void KeyboardInjector::keyUp(quint32 nativeScanCode)
 {
-	WORD key = static_cast<WORD>(nativeKeyCode);
 	INPUT input = {};
 	input.type = INPUT_KEYBOARD;
-	input.ki.wVk = key;
 	input.ki.dwFlags = KEYEVENTF_KEYUP;
-	addScanCode(input, key);
-	SendInput(1, &input, sizeof(INPUT));
+	addScanCode(input, nativeScanCode);
+	sendInputs(1, &input);
 }
 
 void KeyboardInjector::keyComboUp(std::vector<quint32> nativeKeys)
@@ -116,11 +109,10 @@ void KeyboardInjector::keyComboUp(std::vector<quint32> nativeKeys)
 	for (size_t i = 0; i < nativeKeys.size(); i++)
 	{
 		inputs[i].type = INPUT_KEYBOARD;
-		inputs[i].ki.wVk = static_cast<WORD>(nativeKeys[i]);
 		inputs[i].ki.dwFlags = KEYEVENTF_KEYUP;
-		addScanCode(inputs[i], static_cast<WORD>(nativeKeys[i]));
+		addScanCode(inputs[i], nativeKeys[i]);
 	}
-	SendInput(static_cast<UINT>(nativeKeys.size()), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(nativeKeys.size()), inputs.data());
 }
 
 void KeyboardInjector::keyComboDown(std::vector<quint32> nativeKeys)
@@ -129,10 +121,9 @@ void KeyboardInjector::keyComboDown(std::vector<quint32> nativeKeys)
 	for (size_t i = 0; i < nativeKeys.size(); i++)
 	{
 		inputs[i].type = INPUT_KEYBOARD;
-		inputs[i].ki.wVk = static_cast<WORD>(nativeKeys[i]);
-		addScanCode(inputs[i], static_cast<WORD>(nativeKeys[i]));
+		addScanCode(inputs[i], nativeKeys[i]);
 	}
-	SendInput(static_cast<UINT>(nativeKeys.size()), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(nativeKeys.size()), inputs.data());
 }
 
 void KeyboardInjector::typeUnicodeString(const QString &str)
@@ -150,5 +141,5 @@ void KeyboardInjector::typeUnicodeString(const QString &str)
 		inputs[2 * i + 1].ki.wScan = static_cast<WORD>(wstr[i]);
 		inputs[2 * i + 1].ki.dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP;
 	}
-	SendInput(static_cast<UINT>(wstr.size() * 2), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(wstr.size() * 2), inputs.data());
 }

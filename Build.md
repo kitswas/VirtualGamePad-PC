@@ -4,7 +4,7 @@
 
 ### Common Requirements
 
-- [Qt 6.8+](https://www.qt.io/download-qt-installer-oss) - Use the Qt Installer in the link. Choose the prebuilt components for your compiler under 'Qt'. Cmake, Qt Creator and Ninja are available under 'Tools'. (`mise run build` provisions Qt 6.11.0 via aqtinstall when no system Qt is found.)
+- [Qt 6.8+](https://www.qt.io/download-qt-installer-oss) - Use the Qt Installer in the link. Choose the prebuilt components for your compiler under 'Qt'. Cmake, Qt Creator and Ninja are available under 'Tools'. (`mise run build` provisions Qt 6.12.1 via aqtinstall when no system Qt is found.)
 - [CMake](https://cmake.org/download/) (pinned in `mise.toml` if you use mise)
 - [Ninja](https://ninja-build.org/) (pinned in `mise.toml` if you use mise)
 - [Git](https://git-scm.com/downloads)
@@ -18,6 +18,10 @@
   sudo apt-get install -y libevdev-dev
   ```
 
+  `libxkbcommon-dev` is optional on Linux: with it, Preferences shows key labels for the current keyboard layout; without it, built-in labels are shown.
+
+- [Flatpak](https://flatpak.org/setup/) and [flatpak-builder](https://github.com/flatpak/flatpak-builder) (for Linux packaging)
+
 ## Quick Start
 
 Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks prerequisites and `mise run build` configures and builds Release (using your system Qt if found, or provisioning Qt via `aqtinstall` if missing). `mise tasks ls` lists the rest.
@@ -30,11 +34,12 @@ Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks
    ```
 
 2. **Configure Qt paths (if needed):**
-   - With mise, `mise run build` skips this step: it writes `cmake_cache_<platform>.cmake` for the Qt it finds or provisions.
+   - With mise, `mise run build` skips this step: it writes `cmake_cache_<platform>.cmake` for the Qt it finds or provisions. Windows prefers `llvm-mingw_64`, then `mingw_64`; Linux uses `gcc_64`. If no Qt is found, it provisions Qt 6.12.1 (`llvm-mingw_64` on Windows, `gcc_64` on Linux).
    - Otherwise, copy the appropriate sample cache file:
      - Windows: Copy `cmake_cache_windows.cmake.sample` to `cmake_cache_windows.cmake`
      - Linux: Copy `cmake_cache_linux.cmake.sample` to `cmake_cache_linux.cmake`
-   - Edit the cache file to match your Qt installation path
+   - Edit the cache file to match your Qt installation path.
+   - If you switch Qt packages or compilers, run `mise run clean` first; CMake keeps the previous compiler in an existing build directory.
 
 3. **Choose Build Mode (Optional):**
 
@@ -84,6 +89,27 @@ Optional: with [mise](https://mise.jdx.dev/) installed, `mise run doctor` checks
    ```bash
    mkdir dist
    cmake --install build-linux --prefix $PWD/dist --config Release
+   ```
+
+   Linux (Flatpak):
+
+   ```bash
+   # Add Flathub repository (if not already added)
+   flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+   # Build and install locally (fetches the KDE runtime/SDK automatically)
+   flatpak-builder --user --install --install-deps-from=flathub --force-clean build-flatpak res/flatpak/io.github.kitswas.VirtualGamePad-PC.yaml
+
+   # Run it
+   flatpak run io.github.kitswas.VirtualGamePad-PC
+   ```
+
+   To lint the manifest and metainfo with `org.flatpak.Builder`:
+
+   ```bash
+   flatpak install -y flathub org.flatpak.Builder
+   flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest res/flatpak/io.github.kitswas.VirtualGamePad-PC.yaml
+   flatpak run --command=flatpak-builder-lint org.flatpak.Builder appstream res/flatpak/io.github.kitswas.VirtualGamePad-PC.metainfo.xml
    ```
 
 ## Development Builds
@@ -177,7 +203,7 @@ If the module is not loaded, run `sudo modprobe uinput`. To load it at boot, add
 ### Avoiding Common Issues
 
 - Update the CMake cache files with correct Qt installation paths
-- For Windows, ensure MinGW or MSVC compiler matches your Qt installation (or use the bundled Qt MinGW)
+- For Windows, ensure the compiler matches the Qt package: Clang for `llvm-mingw_64` or GCC for `mingw_64`.
 
 ### Build Artifacts Location
 

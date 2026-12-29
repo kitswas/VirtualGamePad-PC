@@ -1,0 +1,44 @@
+id: io.github.kitswas.VirtualGamePad-PC
+runtime: org.kde.Platform
+runtime-version: "6.12"
+sdk: org.kde.Sdk
+command: VGamepadPC
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=all # Required for /dev/uinput
+modules:
+  - name: libevdev
+    buildsystem: autotools
+    post-install:
+      - install -Dm644 COPYING -t $FLATPAK_DEST/share/licenses/$FLATPAK_ID/libevdev
+    sources:
+      - type: archive
+        url: https://www.freedesktop.org/software/libevdev/libevdev-1.13.6.tar.xz
+        sha256: 73f215eccbd8233f414737ac06bca2687e67c44b97d2d7576091aa9718551110
+        x-checker-data:
+          type: anitya
+          project-id: 20540
+          url-template: https://www.freedesktop.org/software/libevdev/libevdev-$version.tar.xz
+
+  - name: virtualgamepad-pc
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DPORTABLE_BUILD=OFF
+      - -DDEPLOY_QT=OFF
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_LIBDIR=lib
+    post-install:
+      - install -Dm644 LICENCE.TXT -t $FLATPAK_DEST/share/licenses/$FLATPAK_ID/virtualgamepad-pc
+    sources:
+      - type: git
+        url: https://github.com/kitswas/VirtualGamePad-PC.git
+        tag: v0.5.0
+        submodules: true
+        x-checker-data:
+          type: git
+          url: https://github.com/kitswas/VirtualGamePad-PC.git
+          tag-pattern: ^v?([\d.]+)$
+          is-main-source: true

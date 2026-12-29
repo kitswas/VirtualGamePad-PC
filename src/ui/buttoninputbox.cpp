@@ -1,6 +1,6 @@
 #include "buttoninputbox.hpp"
 
-#include "../settings/settings_singleton.hpp"
+#include "../settings/key_labels.hpp"
 
 #include <QEvent>
 #include <QKeyEvent>
@@ -10,91 +10,93 @@ ButtonInputBox::ButtonInputBox(QWidget *parent) : QLineEdit(parent)
 {
 	setReadOnly(false);
 	setClearButtonEnabled(true);
-	// Connect clear button signal
+	setMinimumHeight(26);
 	connect(this,
-			&QLineEdit::textChanged,
+			&QLineEdit::textEdited,
 			this,
 			[this](const QString &text)
 			{
 				if (text.isEmpty())
-				{
-					m_vk = 0;
-				}
+					clearBinding();
 			});
 }
 
-KeyCodeType ButtonInputBox::keyCode() const
+InputBinding ButtonInputBox::binding() const
 {
-	return m_vk;
+	return m_binding;
 }
 
-void ButtonInputBox::clearKeyCode()
+void ButtonInputBox::setBinding(const InputBinding &binding)
 {
-	m_vk = 0;
-	m_displayName.clear();
-	clear();
-}
-
-QString ButtonInputBox::displayName() const
-{
-	return m_displayName;
-}
-
-void ButtonInputBox::setDisplayName(const QString &displayName)
-{
-	if (m_displayName != displayName)
+	if (!(m_binding == binding))
 	{
-		m_displayName = displayName;
+		m_binding = binding;
 		updateDisplay();
 	}
 }
 
-void ButtonInputBox::setKeyCodeAndDisplayName(KeyCodeType vk, const QString &displayName)
+void ButtonInputBox::setLabels(const input_keys::KeyLabels *labels)
 {
-	if (m_vk != vk || m_displayName != displayName)
-	{
-		m_vk = vk;
-		m_displayName = displayName;
-		updateDisplay();
-	}
+	m_labels = labels;
+	updateDisplay();
 }
 
 void ButtonInputBox::updateDisplay()
 {
-	if (m_vk == 0)
+	if (!m_binding.isBound())
 	{
-		m_displayName.clear();
+		m_binding = {};
 		clear();
 	}
 	else
 	{
-		setText(m_displayName);
+		setText(m_labels ? m_labels->labelFor(m_binding) : input_keys::builtInLabel(m_binding));
 	}
+}
+
+void ButtonInputBox::clearBinding()
+{
+	if (!m_binding.isBound() && text().isEmpty())
+		return;
+	m_binding = {};
+	clear();
+	emit bindingChanged(m_binding);
 }
 
 bool ButtonInputBox::event(QEvent *event)
 {
-	// Check for clear button click
-	if (event->type() == QEvent::MouseButtonRelease)
+	if (event->type() == QEvent::KeyPress)
 	{
-		QMouseEvent const *mouseEvent = static_cast<QMouseEvent *>(event);
-		// Check if click is in the clear button area
-		if (!text().isEmpty() && mouseEvent->pos().x() > width() - 20)
+		auto *keyEvent = static_cast<QKeyEvent *>(event);
+		switch (keyEvent->key())
 		{
-			clear();
-			m_vk = 0;
+		case Qt::Key_Tab:
+		case Qt::Key_Backtab:
+		case Qt::Key_Escape:
+			return QLineEdit::event(event);
+		case Qt::Key_Backspace:
+		case Qt::Key_Delete:
+			clearBinding();
+			return true;
+		default:
+			break;
+		}
+		if (text().isEmpty())
+		{
+			keyPressEvent(keyEvent);
 			return true;
 		}
-	}
-	else if (event->type() == QEvent::KeyPress)
-	{
-		keyPressEvent(static_cast<QKeyEvent *>(event));
 		return true;
 	}
-	else if (event->type() == QEvent::MouseButtonPress)
+	if (event->type() == QEvent::MouseButtonPress)
 	{
-		mousePressEvent(static_cast<QMouseEvent *>(event));
-		return true;
+		auto *mouseEvent = static_cast<QMouseEvent *>(event);
+		if (text().isEmpty() && hasFocus())
+		{
+			mousePressEvent(mouseEvent);
+			return true;
+		}
+		return QLineEdit::event(event);
 	}
 	return QLineEdit::event(event);
 }
@@ -108,19 +110,19 @@ void ButtonInputBox::keyPressEvent(QKeyEvent *event)
 		return;
 	}
 
-#ifdef __linux__
-	// Linux: use nativeScanCode() for evdev keycodes (see header for details)
-	m_vk = event->nativeScanCode() - 8; // evdev codes are offset by 8
-#else
-	// Windows: use nativeVirtualKey() for VK_* codes
-	m_vk = event->nativeVirtualKey();
-#endif
-	m_displayName = QKeySequence(event->key()).toString(QKeySequence::PortableText);
+	InputBinding binding = bindingFromQtKeyEvent(event->nativeVirtualKey(), event->nativeScanCode());
+	if (!binding.isBound())
+	{
+		qWarning() << "Unsupported key event ignored";
+		return;
+	}
+
+	m_binding = binding;
 	qDebug() << "Key captured - Qt Key code:" << event->key() << "Native virtual key code"
-			 << event->nativeVirtualKey() << "Native scan code" << event->nativeScanCode()
-			 << "Key:" << m_displayName;
+			 << event->nativeVirtualKey() << "Native scan code" << event->nativeScanCode();
 
 	updateDisplay();
+	emit bindingChanged(m_binding);
 }
 
 void ButtonInputBox::mousePressEvent(QMouseEvent *event)
@@ -128,29 +130,15 @@ void ButtonInputBox::mousePressEvent(QMouseEvent *event)
 	// Only process mouse buttons when the field is empty
 	if (text().isEmpty())
 	{
-		switch (event->button())
+		InputBinding binding = bindingFromQtMouseButton(event->button());
+		if (!binding.isBound())
 		{
-		case Qt::LeftButton:
-			m_vk = Qt::LeftButton;
-			m_displayName = "Left Button";
-			qDebug() << "Left mouse button captured";
-			break;
-		case Qt::RightButton:
-			m_vk = Qt::RightButton;
-			m_displayName = "Right Button";
-			qDebug() << "Right mouse button captured";
-			break;
-		case Qt::MiddleButton:
-			m_vk = Qt::MiddleButton;
-			m_displayName = "Middle Button";
-			qDebug() << "Middle mouse button captured";
-			break;
-		default:
 			qDebug() << "Unsupported mouse button ignored:" << event->button();
 			return;
 		}
-
+		m_binding = binding;
 		updateDisplay();
+		emit bindingChanged(m_binding);
 	}
 
 	// Always set focus when clicking on the field

@@ -1,7 +1,7 @@
 #include "server.hpp"
 
-#include "../../third-party-libs/QR-Code-generator/cpp/qrcodegen.hpp"
 #include "../settings/settings_singleton.hpp"
+#include "qrcodegen.hpp"
 #include "ui_server.h"
 
 #include <QByteArray>
@@ -10,7 +10,30 @@
 #include <QList>
 #include <QMessageBox>
 #include <QNetworkInterface>
-#include <QThread>
+#include <QTimer>
+
+namespace
+{
+constexpr int kStatsSampleIntervalMs = 1000;
+constexpr int kStatsLogIntervalTicks = 60; // 1 minute at one-second stats ticks
+
+const char *qualityName(ConnectionQuality quality)
+{
+	using enum ConnectionQuality;
+	switch (quality)
+	{
+	case Measuring:
+		return "Measuring";
+	case Good:
+		return "Good";
+	case Fair:
+		return "Fair";
+	case Poor:
+		return "Poor";
+	}
+	return "Measuring";
+}
+} // namespace
 
 /**
  * @brief Creates a QR code from a string
@@ -56,6 +79,9 @@ Server::Server(QWidget *parent) : QWidget(parent), ui(new Ui::Server)
 	clientConnection = nullptr;
 	tcpServer = new QTcpServer(this);
 	isGamepadConnected = false;
+	statsTimer_ = new QTimer(this);
+	statsTimer_->setInterval(kStatsSampleIntervalMs);
+	connect(statsTimer_, &QTimer::timeout, this, &Server::refreshConnectionView);
 
 	// Initialize the executor with try-catch for better error handling
 	switch (SettingsSingleton::instance().executorType())
@@ -155,14 +181,14 @@ void Server::handleConnection()
 	// disable Nagle's algorithm to avoid delay and bunching of small packages
 	clientConnection->setSocketOption(QAbstractSocket::LowDelayOption, 1);
 	isGamepadConnected = true;
-	QString connectionMessage;
-	connectionMessage =
-		tr("Connected to %1 at `%2 : %3`")
-			.arg(clientConnection->peerName().isEmpty() ? "Unknown device" : clientConnection->peerName(),
-				 clientConnection->peerAddress().toString(),
-				 QString::number(clientConnection->peerPort()));
-	qInfo().noquote() << connectionMessage;
-	ui->clientLabel->setText(connectionMessage);
+	connectionMetrics_.reset();
+	statsLogTicks_ = 0;
+
+	connectedDeviceText_ =
+		tr("Connected to device at `%1 : %2`")
+			.arg(clientConnection->peerAddress().toString(), QString::number(clientConnection->peerPort()));
+	qInfo().noquote() << connectedDeviceText_;
+	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
 	tcpServer->pauseAccepting();
 	connect(clientConnection, &QAbstractSocket::disconnected, clientConnection, &QObject::deleteLater);
 	connect(clientConnection,
@@ -170,17 +196,79 @@ void Server::handleConnection()
 			this,
 			[this]()
 			{
-				ui->clientLabel->setText(tr("No device connected"));
+				statsTimer_->stop();
+				const ConnectionStats stats = connectionMetrics_.snapshot();
 				qInfo() << "Device disconnected.";
-				qDebug() << "Average Request Interval" << averageRequestInterval
-						 << "ms, Request Count:" << requestCount;
+				logConnectionSessionStats(stats);
+				showConnectionView(ConnectionView::LastSession, tr("No device connected"));
+				connectionMetrics_.reset();
 				isGamepadConnected = false;
 				dataBuffer.clear(); // Drop stale bytes from the disconnected client
 				tcpServer->resumeAccepting();
 			});
 	connect(clientConnection, &QAbstractSocket::readyRead, this, &Server::serveClient);
+	statsTimer_->start();
 
 	qInfo() << "New client connection received";
+}
+
+void Server::refreshConnectionView()
+{
+	if (++statsLogTicks_ >= kStatsLogIntervalTicks)
+	{
+		statsLogTicks_ = 0;
+		const ConnectionStats stats = connectionMetrics_.snapshot();
+		qDebug().noquote() << connectionSessionStatsText(stats);
+		qDebug().noquote() << connectionRecentStatsText(stats);
+	}
+	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
+}
+
+QString Server::connectionSessionStatsText(const ConnectionStats &stats) const
+{
+	const IntervalStats &session = stats.session;
+	return QStringLiteral("Connection stats: Average Request Interval %1 ms, P50: %2 ms, P95: %3 ms, "
+						  "P99: %4 ms, Max: %5 ms, Request Count: %6")
+		.arg(session.averageMs)
+		.arg(session.p50Ms)
+		.arg(session.p95Ms)
+		.arg(session.p99Ms)
+		.arg(session.maxMs)
+		.arg(stats.requestCount);
+}
+
+QString Server::connectionRecentStatsText(const ConnectionStats &stats) const
+{
+	const IntervalStats &recent = stats.recent;
+	return QStringLiteral("Recent stats (%1 s): P50 %2 ms, P95 %3 ms, P99 %4 ms, Max %5 ms, "
+						  "Jitter %6 ms, Quality %7, slow >%8 ms: %9 of %10, >%11 ms: %12")
+		.arg(connection_metrics::kRollingWindowSeconds)
+		.arg(recent.p50Ms)
+		.arg(recent.p95Ms)
+		.arg(recent.p99Ms)
+		.arg(recent.maxMs)
+		.arg(recent.jitterMs)
+		.arg(qualityName(stats.quality))
+		.arg(connection_metrics::kSlowRequestThresholdMs)
+		.arg(recent.slowRequestCount)
+		.arg(recent.sampleCount)
+		.arg(connection_metrics::kVerySlowRequestThresholdMs)
+		.arg(recent.verySlowRequestCount);
+}
+
+void Server::logConnectionSessionStats(const ConnectionStats &stats)
+{
+	qInfo().noquote() << connectionSessionStatsText(stats);
+	qInfo().noquote() << connectionRecentStatsText(stats);
+}
+
+void Server::showConnectionView(ConnectionView view, const QString &deviceText)
+{
+	ConnectionViewState state;
+	state.view = view;
+	state.deviceText = deviceText;
+	state.stats = connectionMetrics_.snapshot();
+	ui->connectionStatusPanel->setState(state);
 }
 
 void Server::serveClient()
@@ -195,8 +283,6 @@ void Server::serveClient()
 #ifdef QT_DEBUG
 	qDebug() << "Buffer contents: " << dataBuffer;
 #endif
-
-	QTime currentTime = QTime::currentTime();
 
 	// Process as many complete packets as we have in the buffer
 	while (!dataBuffer.isEmpty())
@@ -228,15 +314,7 @@ void Server::serveClient()
 		}
 
 		// Process the gamepad reading
-		requestCount++;
-		// Calculate performance metrics
-		if (lastRequestTime.isValid())
-		{
-			int elapsed = lastRequestTime.msecsTo(currentTime);
-			// Update average request interval, using running average
-			averageRequestInterval += (elapsed - averageRequestInterval) / requestCount;
-		}
-		lastRequestTime = currentTime;
+		connectionMetrics_.recordRequest();
 
 		executor->inject_gamepad_state(result.reading);
 

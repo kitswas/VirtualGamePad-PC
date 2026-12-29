@@ -1,26 +1,16 @@
 #pragma once
 
-#include "../../VGP_Data_Exchange/C/GameButtons.h"
-#include "input_types.hpp"
-#include "keymap_profile.hpp"
+#include "settings_session.hpp"
 
-#include <QDir>
-#include <QList>
-#include <QMap>
-#include <QObject>
-#include <QSettings>
 #include <QString>
-#include <QVariant>
 
-enum class ExecutorType
+/**
+ * @brief Runtime snapshot of committed settings.
+ *
+ * Preferences edits a separate SettingsSession and calls apply() after commit().
+ */
+class SettingsSingleton
 {
-	GamepadExecutor,
-	KeyboardMouseExecutor
-};
-
-class SettingsSingleton : public QObject
-{
-	Q_OBJECT
   public:
 	static SettingsSingleton &instance()
 	{
@@ -28,68 +18,46 @@ class SettingsSingleton : public QObject
 		return _instance;
 	}
 
-	QSettings *qsettings()
-	{
-		return &settings;
-	}
-
 	int mouseSensitivity() const
 	{
-		return mouse_sensitivity;
+		return m_session.mouseSensitivity();
 	}
-	void setMouseSensitivity(int value);
 
 	quint16 port() const
 	{
-		return port_number;
+		return m_session.port();
 	}
-	void setPort(quint16 value);
 
 	ExecutorType executorType() const
 	{
-		return executor_type;
+		return m_session.executorType();
 	}
-	void setExecutorType(ExecutorType type);
 
-	void loadAll();
-	void saveSetting(const QString &key, const QVariant &value);
-	QVariant loadSetting(const QString &key);
+	const KeymapProfile &activeKeymapProfile() const
+	{
+		return m_session.activeProfile();
+	}
 
-	void resetToDefaults();
+	void apply(const SettingsSession &session)
+	{
+		m_session = session;
+	}
 
-	QString activeProfileName() const;
-	void setActiveProfileName(const QString &name);
-	KeymapProfile &activeKeymapProfile();
+	QString settingsFilePath() const
+	{
+		return m_session.settingsFilePath();
+	}
 
-	// Profile management methods
-	QString getProfilesDir() const;
-	QStringList listAvailableProfiles() const;
-	bool createProfile(const QString &profileName);
-	bool deleteProfile(const QString &profileName);
-	bool profileExists(const QString &profileName) const;
-	bool loadProfile(const QString &profileName);
-	bool saveActiveProfile();
-
-	static constexpr int DEFAULT_MOUSE_SENSITIVITY = 10;
-	static constexpr int MOUSE_SENSITIVITY_MULTIPLIER = 10;
-	static constexpr quint16 DEFAULT_PORT_NUMBER = 0;
-	static constexpr ExecutorType DEFAULT_EXECUTOR_TYPE = ExecutorType::KeyboardMouseExecutor;
+	QString profilesDir() const
+	{
+		return m_session.profilesDir();
+	}
 
   private:
 	SettingsSingleton();
-	~SettingsSingleton() override = default;
+	~SettingsSingleton() = default;
 	SettingsSingleton(const SettingsSingleton &) = delete;
 	SettingsSingleton &operator=(const SettingsSingleton &) = delete;
 
-	QSettings settings;
-	int mouse_sensitivity;
-	quint16 port_number;
-	ExecutorType executor_type;
-
-	QString m_activeProfileName;
-	KeymapProfile m_activeKeymapProfile;
-
-	void loadMouseSensitivity();
-	void loadPort();
-	void loadExecutorType();
+	SettingsSession m_session;
 };

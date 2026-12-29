@@ -16,6 +16,8 @@ void Badge::loadBadge(const QString &imageUrl, const QString &linkUrl)
 	qDebug() << "Loading badge from URL:" << imageUrl;
 
 	this->linkUrl = linkUrl;
+	if (!linkUrl.isEmpty())
+		setAccessibleDescription(linkUrl);
 
 	// Fix the "most vexing parse" issue by using braces initialization
 	QNetworkRequest request{QUrl(imageUrl)};
@@ -53,11 +55,6 @@ void Badge::onNetworkReplyFinished()
 		QPixmap pixmap;
 		pixmap.loadFromData(reply->readAll());
 		setPixmap(pixmap);
-
-		if (!linkUrl.isEmpty())
-		{
-			setToolTip(linkUrl);
-		}
 	}
 	else
 	{

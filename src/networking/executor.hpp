@@ -1,10 +1,10 @@
 #pragma once
 
-#include "../../VGP_Data_Exchange/C/Colfer.h"
 #include "../settings/input_types.hpp"
 #include "../simulation/gamepadSim.hpp"
 #include "../simulation/keyboardSim.hpp"
 #include "../simulation/mouseSim.hpp"
+#include "Colfer.h"
 
 #include <memory>
 
@@ -91,8 +91,10 @@ class KeyboardMouseExecutor : public ExecutorInterface
 	std::unique_ptr<KeyboardInjector> m_keyboardInjector;
 	std::unique_ptr<MouseInjector> m_mouseInjector;
 
-	void handleButtonDown(const ButtonInput &buttonInput);
-	void handleButtonUp(const ButtonInput &buttonInput);
+	void handleButtonDown(const InputBinding &binding);
+	void handleButtonUp(const InputBinding &binding);
+	void handleButton(const InputBinding &binding, bool pressed);
+	void setMouseButton(MouseButton button, bool down);
 	void handleThumbstickInput(const ThumbstickInput &thumbstick,
 							   float x_value,
 							   float y_value,

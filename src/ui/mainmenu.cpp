@@ -9,7 +9,7 @@
 #include <QPushButton>
 #include <QStackedWidget>
 
-MainMenu::MainMenu(QStackedWidget *parent) : QWidget(parent), ui(new Ui::MainMenu), stack(parent)
+MainMenu::MainMenu(QWidget *parent) : QWidget(parent), ui(new Ui::MainMenu)
 {
 	ui->setupUi(this);
 	connect(ui->settingsButton, &QPushButton::pressed, this, &MainMenu::launch_preferences);
@@ -22,10 +22,24 @@ MainMenu::~MainMenu()
 	delete ui;
 }
 
+QStackedWidget *MainMenu::navigationStack() const
+{
+	auto *stack = qobject_cast<QStackedWidget *>(parentWidget());
+	Q_ASSERT(stack != nullptr);
+	return stack;
+}
+
+void MainMenu::triggerStart()
+{
+	// Server launch is connected to pressed; click() emits the same signals as a user click.
+	ui->startButton->click();
+}
+
 void MainMenu::launch_server()
 {
 	qInfo() << "Launching server from main menu";
 
+	auto *stack = navigationStack();
 	try
 	{
 		auto *server = new Server(stack);
@@ -35,7 +49,7 @@ void MainMenu::launch_server()
 		connect(server,
 				&Server::navigateBack,
 				this,
-				[this]()
+				[this, stack]()
 				{
 					stack->setCurrentWidget(this);
 				});
@@ -51,6 +65,7 @@ void MainMenu::launch_preferences()
 {
 	qInfo() << "Opening preferences dialog";
 
+	auto *stack = navigationStack();
 	auto *preferences = new Preferences();
 	stack->addWidget(preferences);
 	stack->setCurrentWidget(preferences);
@@ -58,7 +73,7 @@ void MainMenu::launch_preferences()
 	connect(preferences,
 			&Preferences::navigateBack,
 			this,
-			[this]()
+			[this, stack]()
 			{
 				stack->setCurrentWidget(this);
 			});
@@ -68,6 +83,7 @@ void MainMenu::launch_about()
 {
 	qDebug() << "Opening about dialog";
 
+	auto *stack = navigationStack();
 	auto *about = new About();
 	stack->addWidget(about);
 	stack->setCurrentWidget(about);
@@ -75,7 +91,7 @@ void MainMenu::launch_about()
 	connect(about,
 			&About::navigateBack,
 			this,
-			[this]()
+			[this, stack]()
 			{
 				stack->setCurrentWidget(this);
 			});

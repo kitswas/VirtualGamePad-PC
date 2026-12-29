@@ -1,13 +1,15 @@
 #pragma once
 
+#include "connection_metrics.hpp"
 #include "executor.hpp"
+#include "ui/connectionstatuspanel.hpp"
 
 #include <QByteArray>
-#include <QDialog>
 #include <QTcpServer>
 #include <QTcpSocket>
-#include <QTime>
 #include <memory>
+
+class QTimer;
 
 namespace Ui
 {
@@ -33,13 +35,19 @@ class Server : public QWidget
   private:
 	void initServer();
 	void serveClient();
+	void refreshConnectionView();
+	QString connectionSessionStatsText(const ConnectionStats &stats) const;
+	QString connectionRecentStatsText(const ConnectionStats &stats) const;
+	void logConnectionSessionStats(const ConnectionStats &stats);
+	void showConnectionView(ConnectionView view, const QString &deviceText);
 
 	Ui::Server *ui;
 	QTcpSocket *clientConnection;
 	bool isGamepadConnected;
-	QTime lastRequestTime;
-	double averageRequestInterval = 0.0;
-	uint_fast32_t requestCount = 0;
+	ConnectionMetrics connectionMetrics_;
+	QTimer *statsTimer_ = nullptr;
+	int statsLogTicks_ = 0;
+	QString connectedDeviceText_;
 	QByteArray dataBuffer; // Buffer to store incoming data
 	std::unique_ptr<ExecutorInterface> executor = nullptr;
 };

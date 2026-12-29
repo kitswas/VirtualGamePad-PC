@@ -71,17 +71,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QLabel" name="clientLabel">
-     <property name="text">
-      <string>No device connected</string>
-     </property>
-     <property name="textFormat">
-      <enum>Qt::MarkdownText</enum>
-     </property>
-     <property name="textInteractionFlags">
-      <set>Qt::TextBrowserInteraction</set>
-     </property>
-    </widget>
+    <widget class="ConnectionStatusPanel" name="connectionStatusPanel"/>
    </item>
    <item>
     <widget class="QPushButton" name="stopButton">
@@ -92,6 +82,14 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ConnectionStatusPanel</class>
+   <extends>QFrame</extends>
+   <header>ui/connectionstatuspanel.hpp</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
  <slots>

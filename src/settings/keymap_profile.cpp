@@ -1,111 +1,280 @@
 #include "keymap_profile.hpp"
 
-#include "../ui/buttoninputbox.hpp"
-#include "settings.hpp"
-
 #include <QDebug>
+#include <QFile>
+#include <QFileInfo>
 #include <QSettings>
+#include <QStringConverter>
+#include <iterator>
+#include <optional>
 
-#ifdef WIN32
-#include <windows.h>
-#elif defined(__linux__)
-#include <linux/input.h>
-#endif
-
-void KeymapProfile::initializeDefaultMappings()
+namespace
 {
-	// Initialize default display names for buttons
-	buttonDisplayNames = {{GamepadButtons::GamepadButtons_Menu, "Menu"},
-						  {GamepadButtons::GamepadButtons_View, "Tab"},
-						  {GamepadButtons::GamepadButtons_A, "Enter"},
-						  {GamepadButtons::GamepadButtons_B, "Escape"},
-						  {GamepadButtons::GamepadButtons_X, "Shift"},
-						  {GamepadButtons::GamepadButtons_Y, "Ctrl"},
-						  {GamepadButtons::GamepadButtons_DPadUp, "Up"},
-						  {GamepadButtons::GamepadButtons_DPadDown, "Down"},
-						  {GamepadButtons::GamepadButtons_DPadLeft, "Left"},
-						  {GamepadButtons::GamepadButtons_DPadRight, "Right"},
-						  {GamepadButtons::GamepadButtons_LeftShoulder, "Left Click"},
-						  {GamepadButtons::GamepadButtons_RightShoulder, "Right Click"},
-						  {GamepadButtons::GamepadButtons_LeftThumbstick, "Shift"},
-						  {GamepadButtons::GamepadButtons_RightThumbstick, "Ctrl"}};
+// Profiles without schema_version were written by builds that stored raw platform codes (v1).
+constexpr int kLegacyDefaultSchemaVersion = 1;
 
-#ifdef WIN32
-	buttonMappings = {{GamepadButtons::GamepadButtons_Menu, VK_MENU},
-					  {GamepadButtons::GamepadButtons_View, VK_TAB},
-					  {GamepadButtons::GamepadButtons_A, VK_RETURN},
-					  {GamepadButtons::GamepadButtons_B, VK_ESCAPE},
-					  {GamepadButtons::GamepadButtons_X, VK_SHIFT},
-					  {GamepadButtons::GamepadButtons_Y, VK_CONTROL},
-					  {GamepadButtons::GamepadButtons_DPadUp, VK_UP},
-					  {GamepadButtons::GamepadButtons_DPadDown, VK_DOWN},
-					  {GamepadButtons::GamepadButtons_DPadLeft, VK_LEFT},
-					  {GamepadButtons::GamepadButtons_DPadRight, VK_RIGHT},
-					  {GamepadButtons::GamepadButtons_LeftShoulder, VK_LBUTTON},
-					  {GamepadButtons::GamepadButtons_RightShoulder, VK_RBUTTON},
-					  {GamepadButtons::GamepadButtons_LeftThumbstick, VK_SHIFT},
-					  {GamepadButtons::GamepadButtons_RightThumbstick, VK_CONTROL}};
-
-	thumbstickMappings = {
-		{Thumbstick_Left,
-		 {false, {'W', false, "W"}, {'S', false, "S"}, {'A', false, "A"}, {'D', false, "D"}}},
-		{Thumbstick_Right,
-		 {false,
-		  {VK_UP, false, "Up"},
-		  {VK_DOWN, false, "Down"},
-		  {VK_LEFT, false, "Left"},
-		  {VK_RIGHT, false, "Right"}}}};
-
-	triggerMappings = {{Trigger::Left, {{VK_SHIFT, false, "Shift"}, 0.5f}},
-					   {Trigger::Right, {{VK_CONTROL, false, "Ctrl"}, 0.5f}}};
-#elif defined(__linux__)
-	buttonMappings = {{GamepadButtons::GamepadButtons_Menu, KEY_MENU},
-					  {GamepadButtons::GamepadButtons_View, KEY_TAB},
-					  {GamepadButtons::GamepadButtons_A, KEY_ENTER},
-					  {GamepadButtons::GamepadButtons_B, KEY_ESC},
-					  {GamepadButtons::GamepadButtons_X, KEY_LEFTSHIFT},
-					  {GamepadButtons::GamepadButtons_Y, KEY_LEFTCTRL},
-					  {GamepadButtons::GamepadButtons_DPadUp, KEY_UP},
-					  {GamepadButtons::GamepadButtons_DPadDown, KEY_DOWN},
-					  {GamepadButtons::GamepadButtons_DPadLeft, KEY_LEFT},
-					  {GamepadButtons::GamepadButtons_DPadRight, KEY_RIGHT},
-					  {GamepadButtons::GamepadButtons_LeftShoulder, BTN_LEFT},
-					  {GamepadButtons::GamepadButtons_RightShoulder, BTN_RIGHT},
-					  {GamepadButtons::GamepadButtons_LeftThumbstick, KEY_LEFTSHIFT},
-					  {GamepadButtons::GamepadButtons_RightThumbstick, KEY_LEFTCTRL}};
-
-	thumbstickMappings = {
-		{Thumbstick_Left,
-		 {false, {KEY_W, false, "W"}, {KEY_S, false, "S"}, {KEY_A, false, "A"}, {KEY_D, false, "D"}}},
-		{Thumbstick_Right,
-		 {false,
-		  {KEY_UP, false, "Up"},
-		  {KEY_DOWN, false, "Down"},
-		  {KEY_LEFT, false, "Left"},
-		  {KEY_RIGHT, false, "Right"}}}};
-
-	triggerMappings = {{Trigger::Left, {{KEY_LEFTSHIFT, false, "Left Shift"}, 0.5f}},
-					   {Trigger::Right, {{KEY_LEFTCTRL, false, "Left Ctrl"}, 0.5f}}};
-#endif
+std::optional<std::size_t> buttonIndex(GamepadButtons button)
+{
+	for (const auto &info : kGamepadButtons)
+		if (info.button == button)
+			return info.bitIndex;
+	return std::nullopt;
 }
 
-bool KeymapProfile::load(const QString &profilePath) noexcept
+constexpr std::size_t thumbstickIndex(Thumbstick thumbstick)
+{
+	for (std::size_t i = 0; i < std::size(kThumbstickOrder); ++i)
+		if (kThumbstickOrder[i] == thumbstick)
+			return i;
+	return KeymapProfile::kThumbstickInputCount;
+}
+
+constexpr std::size_t triggerIndex(Trigger trigger)
+{
+	for (std::size_t i = 0; i < std::size(kTriggerOrder); ++i)
+		if (kTriggerOrder[i] == trigger)
+			return i;
+	return KeymapProfile::kTriggerInputCount;
+}
+
+struct ButtonProfileDefaults
+{
+	GamepadButtons button;
+	quint16 defaultUsage;
+	MouseButton defaultMouseButton;
+};
+
+// Indexed by GamepadButtonInfo::bitIndex; the static_assert below proves the order
+// matches kGamepadButtons, and INI keys come from kGamepadButtons.
+constexpr auto kButtonTable = std::to_array<ButtonProfileDefaults>(
+	{{GamepadButtons_Menu, hid::Application, MouseButton::None},
+	 {GamepadButtons_View, hid::Tab, MouseButton::None},
+	 {GamepadButtons_A, hid::Enter, MouseButton::None},
+	 {GamepadButtons_B, hid::Escape, MouseButton::None},
+	 {GamepadButtons_X, hid::LeftShift, MouseButton::None},
+	 {GamepadButtons_Y, hid::LeftCtrl, MouseButton::None},
+	 {GamepadButtons_DPadUp, hid::Up, MouseButton::None},
+	 {GamepadButtons_DPadDown, hid::Down, MouseButton::None},
+	 {GamepadButtons_DPadLeft, hid::Left, MouseButton::None},
+	 {GamepadButtons_DPadRight, hid::Right, MouseButton::None},
+	 {GamepadButtons_LeftShoulder, 0, MouseButton::Left},
+	 {GamepadButtons_RightShoulder, 0, MouseButton::Right},
+	 {GamepadButtons_LeftThumbstick, hid::LeftShift, MouseButton::None},
+	 {GamepadButtons_RightThumbstick, hid::LeftCtrl, MouseButton::None}});
+static_assert(std::size(kButtonTable) == KeymapProfile::kButtonCount,
+			  "kButtonTable must have one entry per gamepad button");
+
+constexpr bool buttonTableIsConsistent()
+{
+	for (std::size_t i = 0; i < std::size(kButtonTable); ++i)
+	{
+		if (kButtonTable[i].button != kGamepadButtons[i].button)
+			return false;
+		if (kGamepadButtons[i].bitIndex != i)
+			return false;
+	}
+	return true;
+}
+static_assert(buttonTableIsConsistent(), "kButtonTable order must match kGamepadButtons canonical order");
+
+struct DirectionProfileEntry
+{
+	const char *key;
+	quint16 defaultUsage;
+};
+
+constexpr std::size_t kDirectionCount = 4;
+
+struct ThumbstickProfileEntry
+{
+	Thumbstick thumbstick;
+	const char *modeKey;
+	std::array<DirectionProfileEntry, kDirectionCount> directions;
+};
+
+constexpr auto kThumbstickTable = std::to_array<ThumbstickProfileEntry>(
+	{{Thumbstick::Left,
+	  "thumbsticks/LeftThumbstickMode",
+	  {DirectionProfileEntry{"thumbsticks/LeftThumbstickUp", hid::W},
+	   DirectionProfileEntry{"thumbsticks/LeftThumbstickDown", hid::S},
+	   DirectionProfileEntry{"thumbsticks/LeftThumbstickLeft", hid::A},
+	   DirectionProfileEntry{"thumbsticks/LeftThumbstickRight", hid::D}}},
+	 {Thumbstick::Right,
+	  "thumbsticks/RightThumbstickMode",
+	  {DirectionProfileEntry{"thumbsticks/RightThumbstickUp", hid::Up},
+	   DirectionProfileEntry{"thumbsticks/RightThumbstickDown", hid::Down},
+	   DirectionProfileEntry{"thumbsticks/RightThumbstickLeft", hid::Left},
+	   DirectionProfileEntry{"thumbsticks/RightThumbstickRight", hid::Right}}}});
+static_assert(std::size(kThumbstickTable) == KeymapProfile::kThumbstickInputCount);
+
+struct TriggerProfileEntry
+{
+	Trigger trigger;
+	const char *key;
+	const char *thresholdKey;
+	quint16 defaultUsage;
+};
+
+constexpr auto kTriggerTable = std::to_array<TriggerProfileEntry>(
+	{{Trigger::Left, "triggers/LeftTriggerKey", "triggers/LeftTriggerThreshold", hid::LeftShift},
+	 {Trigger::Right, "triggers/RightTriggerKey", "triggers/RightTriggerThreshold", hid::LeftCtrl}});
+static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerInputCount,
+			  "kTriggerTable must have one entry per trigger");
+
+constexpr bool triggerTableIsConsistent()
+{
+	for (std::size_t i = 0; i < std::size(kTriggerTable); ++i)
+		if (kTriggerTable[i].trigger != kTriggerOrder[i])
+			return false;
+	return true;
+}
+static_assert(triggerTableIsConsistent(), "kTriggerTable order must match kTriggerOrder canonical order");
+
+InputBinding defaultButtonBinding(const ButtonProfileDefaults &entry)
+{
+	if (entry.defaultMouseButton != MouseButton::None)
+		return mouseBinding(entry.defaultMouseButton);
+	return keyBinding(entry.defaultUsage);
+}
+
+InputBinding loadBinding(const QSettings &settings,
+						 int schemaVersion,
+						 const QString &valueKey,
+						 const InputBinding &defaultValue)
+{
+	InputBinding binding;
+	if (!settings.contains(valueKey))
+	{
+		binding = defaultValue;
+	}
+	else if (schemaVersion >= kProfileSchemaVersion)
+	{
+		const QString stored = settings.value(valueKey).toString();
+		binding = decodeBinding(stored);
+		if (!stored.trimmed().isEmpty() && !binding.isBound())
+		{
+			qWarning() << "Invalid binding token in profile entry" << valueKey << ":" << stored
+					   << "- using default";
+			binding = defaultValue;
+		}
+	}
+	else
+	{
+		bool ok = false;
+		const quint32 stored = settings.value(valueKey).toUInt(&ok);
+		if (!ok)
+		{
+			qWarning() << "Invalid legacy binding in profile entry" << valueKey << "- using default";
+			binding = defaultValue;
+		}
+		else
+		{
+			binding = decodeLegacyBinding(stored);
+			if (stored != 0 && !binding.isBound())
+			{
+				qWarning() << "Unmapped legacy binding in profile entry" << valueKey << ":" << stored
+						   << "- using default";
+				binding = defaultValue;
+			}
+		}
+	}
+	return binding.isBound() ? binding : InputBinding{};
+}
+
+void saveBinding(QSettings &settings, const QString &valueKey, const InputBinding &binding)
+{
+	settings.setValue(valueKey, encodeBinding(binding));
+}
+
+void loadDirection(const QSettings &settings,
+				   int schemaVersion,
+				   const DirectionProfileEntry &entry,
+				   InputBinding &out)
+{
+	const InputBinding defaultValue = keyBinding(entry.defaultUsage);
+	out = loadBinding(settings, schemaVersion, QString(entry.key), defaultValue);
+}
+
+void saveDirection(QSettings &settings, const DirectionProfileEntry &entry, const InputBinding &input)
+{
+	saveBinding(settings, QString(entry.key), input);
+}
+
+constexpr std::array<InputBinding ThumbstickInput::*, kDirectionCount> kDirectionMembers =
+	{&ThumbstickInput::up, &ThumbstickInput::down, &ThumbstickInput::left, &ThumbstickInput::right};
+
+bool isReadableIniText(QString text)
+{
+	if (text.startsWith(QChar::ByteOrderMark))
+		text.remove(0, 1);
+	const QStringList lines = text.split('\n');
+	for (QString line : lines)
+	{
+		if (line.endsWith('\r'))
+			line.chop(1);
+		const QString trimmed = line.trimmed();
+		if (trimmed.isEmpty() || trimmed.startsWith(';') || trimmed.startsWith('#'))
+			continue;
+		for (const QChar ch : trimmed)
+		{
+			if (ch.unicode() < 0x20 && ch != '\t')
+				return false;
+		}
+		if (trimmed.startsWith('['))
+		{
+			if (!trimmed.endsWith(']') || trimmed.size() <= 2)
+				return false;
+			continue;
+		}
+		if (trimmed.indexOf('=') <= 0)
+			return false;
+	}
+	return true;
+}
+
+bool isValidProfileFile(const QString &profilePath)
+{
+	QFile file(profilePath);
+	if (!file.open(QIODevice::ReadOnly))
+		return false;
+	QStringDecoder decoder(QStringDecoder::Utf8);
+	const QString text = decoder.decode(file.readAll());
+	return !decoder.hasError() && isReadableIniText(text);
+}
+
+} // namespace
+
+KeymapProfile::KeymapProfile()
+{
+	resetToDefaults();
+}
+
+bool KeymapProfile::load(const QString &profilePath)
 {
 	if (!QFile::exists(profilePath))
 	{
-		qInfo() << tr("Profile file %1 does not exist. Loading defaults.").arg(profilePath);
-		initializeDefaultMappings();
-		return true;
+		qInfo() << "Profile file" << profilePath << "does not exist. Loading defaults.";
+		resetToDefaults();
+		return false;
 	}
-	try
+
+	if (!isValidProfileFile(profilePath))
 	{
-		QSettings settings(profilePath, QSettings::IniFormat);
-		loadFromSettings(settings);
+		qWarning() << "Failed to parse keymap profile:" << profilePath;
+		resetToDefaults();
+		return false;
 	}
-	catch (...)
+	QSettings settings(profilePath, QSettings::IniFormat);
+	if (settings.status() != QSettings::NoError)
 	{
-		qInfo() << tr("Error loading keymap profile %1. Loading default mappings.").arg(profilePath);
-		initializeDefaultMappings();
+		qWarning() << "Failed to open keymap profile:" << profilePath;
+		resetToDefaults();
+		return false;
+	}
+	if (!loadFromSettings(settings))
+	{
+		resetToDefaults();
+		return false;
 	}
 	return true;
 }
@@ -113,356 +282,191 @@ bool KeymapProfile::load(const QString &profilePath) noexcept
 bool KeymapProfile::save(const QString &profilePath) const
 {
 	QSettings settings(profilePath, QSettings::IniFormat);
+	if (settings.status() != QSettings::NoError)
+	{
+		qWarning() << "Failed to open keymap profile for saving:" << profilePath;
+		return false;
+	}
+
 	saveToSettings(settings);
 	settings.sync();
+	if (settings.status() != QSettings::NoError)
+	{
+		qWarning() << "Failed to save keymap profile:" << profilePath;
+		return false;
+	}
 	return true;
 }
 
-InputKeyCode KeymapProfile::buttonMap(GamepadButtons btn) const
+InputBinding KeymapProfile::buttonBinding(GamepadButtons button) const
 {
-	auto it = buttonMappings.find(btn);
-	return it != buttonMappings.end() ? it->second : 0;
+	const std::optional<std::size_t> index = buttonIndex(button);
+	if (!index.has_value())
+		return InputBinding{};
+	return m_buttons[*index];
 }
 
-void KeymapProfile::setButtonInput(GamepadButtons btn, InputKeyCode vk, const QString &displayName)
+void KeymapProfile::setButtonBinding(GamepadButtons button, const InputBinding &binding)
 {
-	buttonMappings[btn] = vk;
-	buttonDisplayNames[btn] = displayName;
-}
+	const std::optional<std::size_t> index = buttonIndex(button);
+	if (!index.has_value())
+		return;
 
-QString KeymapProfile::buttonDisplayName(GamepadButtons btn) const
-{
-	auto it = buttonDisplayNames.find(btn);
-	return it != buttonDisplayNames.end() ? it->second : QString();
-}
-
-void KeymapProfile::setThumbstickInput(Thumbstick thumb, const ThumbstickInput &input)
-{
-	thumbstickMappings[thumb] = input;
-}
-
-ThumbstickInput KeymapProfile::thumbstickInput(Thumbstick thumb) const
-{
-	auto it = thumbstickMappings.find(thumb);
-	return (it != thumbstickMappings.end()) ? it->second : ThumbstickInput{};
-}
-
-void KeymapProfile::setLeftThumbMouseMove(bool enabled)
-{
-	thumbstickMappings[Thumbstick_Left].is_mouse_move = enabled;
-}
-
-bool KeymapProfile::leftThumbMouseMove() const
-{
-	auto it = thumbstickMappings.find(Thumbstick_Left);
-	return (it != thumbstickMappings.end()) ? it->second.is_mouse_move : false;
-}
-
-void KeymapProfile::setRightThumbMouseMove(bool enabled)
-{
-	thumbstickMappings[Thumbstick_Right].is_mouse_move = enabled;
-}
-
-bool KeymapProfile::rightThumbMouseMove() const
-{
-	auto it = thumbstickMappings.find(Thumbstick_Right);
-	return (it != thumbstickMappings.end()) ? it->second.is_mouse_move : false;
-}
-
-ButtonInput KeymapProfile::buttonInput(GamepadButtons button) const
-{
-	ButtonInput input;
-	if (auto it = buttonMappings.find(button); it != buttonMappings.end())
+	if (!binding.isBound())
 	{
-		input.vk = it->second;
-		input.is_mouse_button = is_mouse_button(input.vk);
-		input.displayName = buttonDisplayName(button);
+		m_buttons[*index] = {};
+		return;
 	}
-	return input;
+	m_buttons[*index] = binding;
+}
+
+const ThumbstickInput &KeymapProfile::thumbstickInput(Thumbstick thumbstick) const
+{
+	static const ThumbstickInput empty;
+	const std::size_t index = thumbstickIndex(thumbstick);
+	return index < KeymapProfile::kThumbstickInputCount ? m_thumbsticks[index] : empty;
+}
+
+void KeymapProfile::setThumbstickInput(Thumbstick thumbstick, const ThumbstickInput &input)
+{
+	const std::size_t index = thumbstickIndex(thumbstick);
+	if (index >= KeymapProfile::kThumbstickInputCount)
+		return;
+	m_thumbsticks[index] = input;
+}
+
+const TriggerInput &KeymapProfile::triggerInput(Trigger trigger) const
+{
+	static const TriggerInput empty;
+	const std::size_t index = triggerIndex(trigger);
+	return index < KeymapProfile::kTriggerInputCount ? m_triggers[index] : empty;
 }
 
 void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 {
-	triggerMappings[trigger] = input;
+	const std::size_t index = triggerIndex(trigger);
+	if (index >= KeymapProfile::kTriggerInputCount)
+		return;
+	TriggerInput stored = input;
+	stored.threshold = normalizeTriggerThreshold(stored.threshold);
+	m_triggers[index] = stored;
 }
 
-TriggerInput KeymapProfile::triggerInput(Trigger trigger) const
+void KeymapProfile::resetToDefaults()
 {
-	if (auto it = triggerMappings.find(trigger); it != triggerMappings.end())
+	m_buttons.fill(InputBinding{});
+	for (const auto &info : kGamepadButtons)
+		m_buttons[info.bitIndex] = defaultButtonBinding(kButtonTable[info.bitIndex]);
+
+	m_thumbsticks.fill(ThumbstickInput{});
+	for (const auto &entry : kThumbstickTable)
 	{
-		return it->second;
+		ThumbstickInput input;
+		input.is_mouse_move = false;
+		for (std::size_t i = 0; i < kDirectionCount; ++i)
+		{
+			const DirectionProfileEntry &direction = entry.directions[i];
+			input.*kDirectionMembers[i] = keyBinding(direction.defaultUsage);
+		}
+		m_thumbsticks[thumbstickIndex(entry.thumbstick)] = input;
 	}
-	return TriggerInput{}; // Return default TriggerInput if not found
+
+	m_triggers.fill(TriggerInput{});
+	for (const auto &entry : kTriggerTable)
+	{
+		TriggerInput input;
+		input.binding = keyBinding(entry.defaultUsage);
+		input.threshold = kDefaultTriggerThreshold;
+		m_triggers[triggerIndex(entry.trigger)] = input;
+	}
 }
 
-void KeymapProfile::loadFromSettings(QSettings const &settings)
+bool KeymapProfile::loadFromSettings(QSettings const &settings)
 {
-	qDebug() << "Loading button mappings from file:" << settings.fileName();
+	qDebug() << "Loading mappings from profile:" << settings.fileName();
+	int schemaVersion = kLegacyDefaultSchemaVersion;
+	if (settings.contains(kProfileSchemaVersionKey))
+	{
+		bool ok = false;
+		const int storedVersion = settings.value(kProfileSchemaVersionKey).toInt(&ok);
+		if (!ok || storedVersion < kLegacyDefaultSchemaVersion || storedVersion > kProfileSchemaVersion)
+		{
+			qWarning() << "Unsupported profile schema version in" << settings.fileName() << ":"
+					   << settings.value(kProfileSchemaVersionKey).toString();
+			return false;
+		}
+		schemaVersion = storedVersion;
+	}
 
-	// Clear existing mappings
-	buttonMappings.clear();
-	buttonDisplayNames.clear();
+	for (const auto &info : kGamepadButtons)
+	{
+		m_buttons[info.bitIndex] = loadBinding(settings,
+											   schemaVersion,
+											   QString("buttons/") + info.profileKey,
+											   defaultButtonBinding(kButtonTable[info.bitIndex]));
+	}
 
-	// Load with platform-specific defaults
-#ifdef WIN32
-	buttonMappings[GamepadButtons_A] = settings.value("buttons/A", VK_RETURN).toUInt();
-	buttonMappings[GamepadButtons_B] = settings.value("buttons/B", VK_ESCAPE).toUInt();
-	buttonMappings[GamepadButtons_X] = settings.value("buttons/X", VK_SHIFT).toUInt();
-	buttonMappings[GamepadButtons_Y] = settings.value("buttons/Y", VK_CONTROL).toUInt();
-	buttonMappings[GamepadButtons_RightShoulder] = settings.value("buttons/RS", VK_RBUTTON).toUInt();
-	buttonMappings[GamepadButtons_LeftShoulder] = settings.value("buttons/LS", VK_LBUTTON).toUInt();
-	buttonMappings[GamepadButtons_DPadDown] = settings.value("buttons/DPADDOWN", VK_DOWN).toUInt();
-	buttonMappings[GamepadButtons_DPadUp] = settings.value("buttons/DPADUP", VK_UP).toUInt();
-	buttonMappings[GamepadButtons_DPadRight] = settings.value("buttons/DPADRIGHT", VK_RIGHT).toUInt();
-	buttonMappings[GamepadButtons_DPadLeft] = settings.value("buttons/DPADLEFT", VK_LEFT).toUInt();
-	buttonMappings[GamepadButtons_View] = settings.value("buttons/VIEW", VK_TAB).toUInt();
-	buttonMappings[GamepadButtons_Menu] = settings.value("buttons/MENU", VK_APPS).toUInt();
-	buttonMappings[GamepadButtons_LeftThumbstick] = settings.value("buttons/LTHUMB", 0).toUInt();
-	buttonMappings[GamepadButtons_RightThumbstick] = settings.value("buttons/RTHUMB", 0).toUInt();
-#elif defined(__linux__)
-	buttonMappings[GamepadButtons_A] = settings.value("buttons/A", KEY_ENTER).toUInt();
-	buttonMappings[GamepadButtons_B] = settings.value("buttons/B", KEY_ESC).toUInt();
-	buttonMappings[GamepadButtons_X] = settings.value("buttons/X", KEY_LEFTSHIFT).toUInt();
-	buttonMappings[GamepadButtons_Y] = settings.value("buttons/Y", KEY_LEFTCTRL).toUInt();
-	buttonMappings[GamepadButtons_RightShoulder] = settings.value("buttons/RS", BTN_RIGHT).toUInt();
-	buttonMappings[GamepadButtons_LeftShoulder] = settings.value("buttons/LS", BTN_LEFT).toUInt();
-	buttonMappings[GamepadButtons_DPadDown] = settings.value("buttons/DPADDOWN", KEY_DOWN).toUInt();
-	buttonMappings[GamepadButtons_DPadUp] = settings.value("buttons/DPADUP", KEY_UP).toUInt();
-	buttonMappings[GamepadButtons_DPadRight] = settings.value("buttons/DPADRIGHT", KEY_RIGHT).toUInt();
-	buttonMappings[GamepadButtons_DPadLeft] = settings.value("buttons/DPADLEFT", KEY_LEFT).toUInt();
-	buttonMappings[GamepadButtons_View] = settings.value("buttons/VIEW", KEY_TAB).toUInt();
-	buttonMappings[GamepadButtons_Menu] = settings.value("buttons/MENU", KEY_MENU).toUInt();
-	buttonMappings[GamepadButtons_LeftThumbstick] = settings.value("buttons/LTHUMB", 0).toUInt();
-	buttonMappings[GamepadButtons_RightThumbstick] = settings.value("buttons/RTHUMB", 0).toUInt();
-#endif
+	for (const auto &entry : kThumbstickTable)
+	{
+		ThumbstickInput input;
+		input.is_mouse_move = settings.value(QString(entry.modeKey), false).toBool();
+		for (std::size_t i = 0; i < kDirectionCount; ++i)
+			loadDirection(settings, schemaVersion, entry.directions[i], input.*kDirectionMembers[i]);
+		m_thumbsticks[thumbstickIndex(entry.thumbstick)] = input;
+	}
 
-	// Load display names
-	buttonDisplayNames[GamepadButtons_A] = settings.value("button_display_names/A", "").toString();
-	buttonDisplayNames[GamepadButtons_B] = settings.value("button_display_names/B", "").toString();
-	buttonDisplayNames[GamepadButtons_X] = settings.value("button_display_names/X", "").toString();
-	buttonDisplayNames[GamepadButtons_Y] = settings.value("button_display_names/Y", "").toString();
-	buttonDisplayNames[GamepadButtons_RightShoulder] =
-		settings.value("button_display_names/RS", "").toString();
-	buttonDisplayNames[GamepadButtons_LeftShoulder] =
-		settings.value("button_display_names/LS", "").toString();
-	buttonDisplayNames[GamepadButtons_DPadDown] =
-		settings.value("button_display_names/DPADDOWN", "").toString();
-	buttonDisplayNames[GamepadButtons_DPadUp] =
-		settings.value("button_display_names/DPADUP", "").toString();
-	buttonDisplayNames[GamepadButtons_DPadRight] =
-		settings.value("button_display_names/DPADRIGHT", "").toString();
-	buttonDisplayNames[GamepadButtons_DPadLeft] =
-		settings.value("button_display_names/DPADLEFT", "").toString();
-	buttonDisplayNames[GamepadButtons_View] = settings.value("button_display_names/VIEW", "").toString();
-	buttonDisplayNames[GamepadButtons_Menu] = settings.value("button_display_names/MENU", "").toString();
-	buttonDisplayNames[GamepadButtons_LeftThumbstick] =
-		settings.value("button_display_names/LTHUMB", "").toString();
-	buttonDisplayNames[GamepadButtons_RightThumbstick] =
-		settings.value("button_display_names/RTHUMB", "").toString();
-
-	// Log mappings for debugging
-	qDebug() << "Loaded mappings:"
-			 << "A:" << buttonMappings[GamepadButtons_A] << "B:" << buttonMappings[GamepadButtons_B]
-			 << "X:" << buttonMappings[GamepadButtons_X] << "Y:" << buttonMappings[GamepadButtons_Y]
-			 << "RS:" << buttonMappings[GamepadButtons_RightShoulder]
-			 << "LS:" << buttonMappings[GamepadButtons_LeftShoulder]
-			 << "DPADDOWN:" << buttonMappings[GamepadButtons_DPadDown]
-			 << "DPADUP:" << buttonMappings[GamepadButtons_DPadUp]
-			 << "DPADRIGHT:" << buttonMappings[GamepadButtons_DPadRight]
-			 << "DPADLEFT:" << buttonMappings[GamepadButtons_DPadLeft]
-			 << "VIEW:" << buttonMappings[GamepadButtons_View]
-			 << "MENU:" << buttonMappings[GamepadButtons_Menu];
-
-	// Thumbstick mappings
-	ThumbstickInput left, right;
-	left.is_mouse_move =
-		settings.value(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstick], false).toBool();
-	left.up.vk =
-		settings.value(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickUpKey], 'W')
-			.toUInt();
-	left.down.vk =
-		settings.value(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickDownKey], 'S')
-			.toUInt();
-	left.left.vk =
-		settings.value(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickLeftKey], 'A')
-			.toUInt();
-	left.right.vk =
-		settings.value(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickRightKey], 'D')
-			.toUInt();
-
-	right.is_mouse_move =
-		settings.value(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstick], false).toBool();
-	right.up.vk =
-		settings.value(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickUpKey], Qt::Key_Up)
-			.toUInt();
-	right.down.vk =
-		settings
-			.value(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickDownKey], Qt::Key_Down)
-			.toUInt();
-	right.left.vk =
-		settings
-			.value(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickLeftKey], Qt::Key_Left)
-			.toUInt();
-	right.right.vk = settings
-						 .value(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickRightKey],
-								Qt::Key_Right)
-						 .toUInt();
-
-	// Load thumbstick display names
-	left.up.displayName = settings.value("thumbstick_display_names/LeftThumbstickUp", "").toString();
-	left.down.displayName = settings.value("thumbstick_display_names/LeftThumbstickDown", "").toString();
-	left.left.displayName = settings.value("thumbstick_display_names/LeftThumbstickLeft", "").toString();
-	left.right.displayName = settings.value("thumbstick_display_names/LeftThumbstickRight", "").toString();
-	right.up.displayName = settings.value("thumbstick_display_names/RightThumbstickUp", "").toString();
-	right.down.displayName = settings.value("thumbstick_display_names/RightThumbstickDown", "").toString();
-	right.left.displayName = settings.value("thumbstick_display_names/RightThumbstickLeft", "").toString();
-	right.right.displayName =
-		settings.value("thumbstick_display_names/RightThumbstickRight", "").toString();
-
-	thumbstickMappings[Thumbstick_Left] = left;
-	thumbstickMappings[Thumbstick_Right] = right;
-
-	// Load trigger mappings
-	TriggerInput leftTrigger;
-	TriggerInput rightTrigger;
-
-#ifdef WIN32
-	leftTrigger.button_input.vk =
-		settings.value(trigger_settings[setting_keys::trigger_keys::LeftTriggerKey], VK_SHIFT).toUInt();
-	rightTrigger.button_input.vk =
-		settings.value(trigger_settings[setting_keys::trigger_keys::RightTriggerKey], VK_CONTROL).toUInt();
-#elif defined(__linux__)
-	leftTrigger.button_input.vk =
-		settings.value(trigger_settings[setting_keys::trigger_keys::LeftTriggerKey], KEY_LEFTSHIFT)
-			.toUInt();
-	rightTrigger.button_input.vk =
-		settings.value(trigger_settings[setting_keys::trigger_keys::RightTriggerKey], KEY_LEFTCTRL)
-			.toUInt();
-#endif
-
-	leftTrigger.threshold =
-		settings.value(trigger_settings[setting_keys::trigger_keys::LeftTriggerThreshold], 0.5f).toFloat();
-	rightTrigger.threshold =
-		settings.value(trigger_settings[setting_keys::trigger_keys::RightTriggerThreshold], 0.5f).toFloat();
-
-	leftTrigger.button_input.is_mouse_button = is_mouse_button(leftTrigger.button_input.vk);
-	rightTrigger.button_input.is_mouse_button = is_mouse_button(rightTrigger.button_input.vk);
-
-	// Load trigger display names
-	leftTrigger.button_input.displayName =
-		settings.value("trigger_display_names/LeftTrigger", "").toString();
-	rightTrigger.button_input.displayName =
-		settings.value("trigger_display_names/RightTrigger", "").toString();
-
-	triggerMappings[Trigger::Left] = leftTrigger;
-	triggerMappings[Trigger::Right] = rightTrigger;
+	for (const auto &entry : kTriggerTable)
+	{
+		TriggerInput input;
+		input.binding =
+			loadBinding(settings, schemaVersion, QString(entry.key), keyBinding(entry.defaultUsage));
+		bool thresholdOk = false;
+		const float loadedThreshold =
+			settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat(&thresholdOk);
+		if (!thresholdOk)
+		{
+			qWarning() << "Invalid trigger threshold in profile entry" << entry.thresholdKey
+					   << "- using default";
+			input.threshold = kDefaultTriggerThreshold;
+		}
+		else
+		{
+			input.threshold = normalizeTriggerThreshold(loadedThreshold);
+		}
+		m_triggers[triggerIndex(entry.trigger)] = input;
+	}
+	return true;
 }
 
 void KeymapProfile::saveToSettings(QSettings &settings) const
 {
-	qDebug() << "Saving button mappings to file:";
+	qDebug() << "Saving mappings to profile:" << settings.fileName();
 
-	// Clear existing sections to ensure clean save
+	// Remove old sections so legacy/unsupported keys from earlier profiles are
+	// dropped instead of lingering alongside the freshly written entries.
 	settings.remove("buttons");
 	settings.remove("button_display_names");
 	settings.remove("thumbsticks");
 	settings.remove("thumbstick_display_names");
 	settings.remove("triggers");
 	settings.remove("trigger_display_names");
+	settings.setValue(kProfileSchemaVersionKey, kProfileSchemaVersion);
 
-	// Button mappings - Use explicit mapping to ensure correct values
-	// Map GamepadButtons directly to settings keys
-	settings.setValue("buttons/A", buttonMap(GamepadButtons_A));
-	settings.setValue("buttons/B", buttonMap(GamepadButtons_B));
-	settings.setValue("buttons/X", buttonMap(GamepadButtons_X));
-	settings.setValue("buttons/Y", buttonMap(GamepadButtons_Y));
-	settings.setValue("buttons/RS", buttonMap(GamepadButtons_RightShoulder));
-	settings.setValue("buttons/LS", buttonMap(GamepadButtons_LeftShoulder));
-	settings.setValue("buttons/DPADDOWN", buttonMap(GamepadButtons_DPadDown));
-	settings.setValue("buttons/DPADUP", buttonMap(GamepadButtons_DPadUp));
-	settings.setValue("buttons/DPADRIGHT", buttonMap(GamepadButtons_DPadRight));
-	settings.setValue("buttons/DPADLEFT", buttonMap(GamepadButtons_DPadLeft));
-	settings.setValue("buttons/VIEW", buttonMap(GamepadButtons_View));
-	settings.setValue("buttons/MENU", buttonMap(GamepadButtons_Menu));
-	settings.setValue("buttons/LTHUMB", buttonMap(GamepadButtons_LeftThumbstick));
-	settings.setValue("buttons/RTHUMB", buttonMap(GamepadButtons_RightThumbstick));
+	for (const auto &info : kGamepadButtons)
+		saveBinding(settings, QString("buttons/") + info.profileKey, m_buttons[info.bitIndex]);
 
-	// Button display names
-	settings.setValue("button_display_names/A", buttonDisplayName(GamepadButtons_A));
-	settings.setValue("button_display_names/B", buttonDisplayName(GamepadButtons_B));
-	settings.setValue("button_display_names/X", buttonDisplayName(GamepadButtons_X));
-	settings.setValue("button_display_names/Y", buttonDisplayName(GamepadButtons_Y));
-	settings.setValue("button_display_names/RS", buttonDisplayName(GamepadButtons_RightShoulder));
-	settings.setValue("button_display_names/LS", buttonDisplayName(GamepadButtons_LeftShoulder));
-	settings.setValue("button_display_names/DPADDOWN", buttonDisplayName(GamepadButtons_DPadDown));
-	settings.setValue("button_display_names/DPADUP", buttonDisplayName(GamepadButtons_DPadUp));
-	settings.setValue("button_display_names/DPADRIGHT", buttonDisplayName(GamepadButtons_DPadRight));
-	settings.setValue("button_display_names/DPADLEFT", buttonDisplayName(GamepadButtons_DPadLeft));
-	settings.setValue("button_display_names/VIEW", buttonDisplayName(GamepadButtons_View));
-	settings.setValue("button_display_names/MENU", buttonDisplayName(GamepadButtons_Menu));
-	settings.setValue("button_display_names/LTHUMB", buttonDisplayName(GamepadButtons_LeftThumbstick));
-	settings.setValue("button_display_names/RTHUMB", buttonDisplayName(GamepadButtons_RightThumbstick));
+	for (const auto &entry : kThumbstickTable)
+	{
+		const ThumbstickInput &input = m_thumbsticks[thumbstickIndex(entry.thumbstick)];
+		settings.setValue(QString(entry.modeKey), input.is_mouse_move);
+		for (std::size_t i = 0; i < kDirectionCount; ++i)
+			saveDirection(settings, entry.directions[i], input.*kDirectionMembers[i]);
+	}
 
-	// Log mapping values for debugging
-	qDebug() << "A:" << buttonMap(GamepadButtons_A) << "B:" << buttonMap(GamepadButtons_B)
-			 << "X:" << buttonMap(GamepadButtons_X) << "Y:" << buttonMap(GamepadButtons_Y)
-			 << "RS:" << buttonMap(GamepadButtons_RightShoulder)
-			 << "LS:" << buttonMap(GamepadButtons_LeftShoulder)
-			 << "DPADDOWN:" << buttonMap(GamepadButtons_DPadDown)
-			 << "DPADUP:" << buttonMap(GamepadButtons_DPadUp)
-			 << "DPADRIGHT:" << buttonMap(GamepadButtons_DPadRight)
-			 << "DPADLEFT:" << buttonMap(GamepadButtons_DPadLeft)
-			 << "VIEW:" << buttonMap(GamepadButtons_View) << "MENU:" << buttonMap(GamepadButtons_Menu);
-
-	// Thumbstick mappings - keep unchanged
-	const auto &left = thumbstickMappings.at(Thumbstick_Left);
-	const auto &right = thumbstickMappings.at(Thumbstick_Right);
-
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstick],
-					  left.is_mouse_move);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickUpKey], left.up.vk);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickDownKey],
-					  left.down.vk);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickLeftKey],
-					  left.left.vk);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::LeftThumbstickRightKey],
-					  left.right.vk);
-
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstick],
-					  right.is_mouse_move);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickUpKey],
-					  right.up.vk);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickDownKey],
-					  right.down.vk);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickLeftKey],
-					  right.left.vk);
-	settings.setValue(thumbstick_settings[setting_keys::thumbstick_keys::RightThumbstickRightKey],
-					  right.right.vk);
-
-	// Thumbstick display names
-	settings.setValue("thumbstick_display_names/LeftThumbstickUp", left.up.displayName);
-	settings.setValue("thumbstick_display_names/LeftThumbstickDown", left.down.displayName);
-	settings.setValue("thumbstick_display_names/LeftThumbstickLeft", left.left.displayName);
-	settings.setValue("thumbstick_display_names/LeftThumbstickRight", left.right.displayName);
-	settings.setValue("thumbstick_display_names/RightThumbstickUp", right.up.displayName);
-	settings.setValue("thumbstick_display_names/RightThumbstickDown", right.down.displayName);
-	settings.setValue("thumbstick_display_names/RightThumbstickLeft", right.left.displayName);
-	settings.setValue("thumbstick_display_names/RightThumbstickRight", right.right.displayName);
-
-	// Trigger mappings
-	const auto &leftTrigger = triggerMappings.at(Trigger::Left);
-	const auto &rightTrigger = triggerMappings.at(Trigger::Right);
-
-	settings.setValue(trigger_settings[setting_keys::trigger_keys::LeftTriggerKey],
-					  leftTrigger.button_input.vk);
-	settings.setValue(trigger_settings[setting_keys::trigger_keys::LeftTriggerThreshold],
-					  leftTrigger.threshold);
-	settings.setValue(trigger_settings[setting_keys::trigger_keys::RightTriggerKey],
-					  rightTrigger.button_input.vk);
-	settings.setValue(trigger_settings[setting_keys::trigger_keys::RightTriggerThreshold],
-					  rightTrigger.threshold);
-
-	// Trigger display names
-	settings.setValue("trigger_display_names/LeftTrigger", leftTrigger.button_input.displayName);
-	settings.setValue("trigger_display_names/RightTrigger", rightTrigger.button_input.displayName);
+	for (const auto &entry : kTriggerTable)
+	{
+		const TriggerInput &input = m_triggers[triggerIndex(entry.trigger)];
+		saveBinding(settings, QString(entry.key), input.binding);
+		settings.setValue(QString(entry.thresholdKey), input.threshold);
+	}
 }
