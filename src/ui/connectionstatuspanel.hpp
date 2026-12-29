@@ -45,7 +45,7 @@ class ConnectionStatusPanel : public QFrame
 
   private:
 	void applyQuality(ConnectionQuality quality);
-	void applyMetrics(const ConnectionStats &stats);
+	void applyMetrics(const ConnectionStats &stats, ConnectionView view);
 	void applyTailAlert(const IntervalStats &recent);
 
 	std::unique_ptr<Ui::ConnectionStatusPanel> ui;

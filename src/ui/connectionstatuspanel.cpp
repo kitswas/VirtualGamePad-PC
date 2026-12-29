@@ -58,8 +58,8 @@ QString formatTailPercent(int count, int total)
 	if (total <= 0 || count <= 0)
 		return QStringLiteral("0%");
 	const double percent = 100.0 * count / total;
-	if (percent < 0.1)
-		return QStringLiteral("<0.1%");
+	if (percent < 1.0)
+		return QStringLiteral("<1%");
 	return QStringLiteral("%1%").arg(percent, 0, 'f', 1);
 }
 
@@ -128,7 +128,7 @@ void ConnectionStatusPanel::setState(const ConnectionViewState &state)
 	ui->deviceLabel->setText(state.deviceText.isEmpty() ? tr("No device connected") : state.deviceText);
 	if (isConnected)
 		applyQuality(state.stats.quality);
-	applyMetrics(state.stats);
+	applyMetrics(state.stats, state.view);
 }
 
 void ConnectionStatusPanel::applyQuality(ConnectionQuality quality)
@@ -143,16 +143,21 @@ void ConnectionStatusPanel::applyQuality(ConnectionQuality quality)
 	ui->qualityBadge->setAccessibleName(tr("Connection quality: %1").arg(style.name));
 }
 
-void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats)
+void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats, ConnectionView view)
 {
 	const IntervalStats &session = stats.session;
 	const IntervalStats &recent = stats.recent;
 	if (session.sampleCount < 1)
 	{
+		const bool lastSession = view == ConnectionView::LastSession;
 		for (QLabel *valueLabel : metricValueLabels_)
 			valueLabel->setText(QStringLiteral("\u2014"));
-		ui->jitterLabel->setText(tr("Collecting request interval samples\u2026"));
-		ui->tailLabel->setText(tr("Waiting for input samples\u2026"));
+		ui->jitterLabel->setText(lastSession ? tr("No request interval samples recorded")
+											 : tr("Collecting request interval samples\u2026"));
+		ui->tailLabel->setText(lastSession ? tr("No recent requests recorded")
+										   : tr("Waiting for input samples\u2026"));
+		ui->tailLabel->setToolTip(QString());
+		ui->tailLabel->setAccessibleName(ui->tailLabel->text());
 		ui->tailLabel->setStyleSheet(neutralTailStyle());
 		return;
 	}
