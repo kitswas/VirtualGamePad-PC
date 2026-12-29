@@ -38,6 +38,6 @@ class KeymapProfile
 	std::array<ThumbstickInput, kThumbstickInputCount> m_thumbsticks{};
 	std::array<TriggerInput, kTriggerInputCount> m_triggers{};
 
-	void loadFromSettings(QSettings const &settings);
+	bool loadFromSettings(QSettings const &settings);
 	void saveToSettings(QSettings &settings) const;
 };

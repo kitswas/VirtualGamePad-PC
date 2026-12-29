@@ -271,7 +271,11 @@ bool KeymapProfile::load(const QString &profilePath)
 		resetToDefaults();
 		return false;
 	}
-	loadFromSettings(settings);
+	if (!loadFromSettings(settings))
+	{
+		resetToDefaults();
+		return false;
+	}
 	return true;
 }
 
@@ -377,10 +381,22 @@ void KeymapProfile::resetToDefaults()
 	}
 }
 
-void KeymapProfile::loadFromSettings(QSettings const &settings)
+bool KeymapProfile::loadFromSettings(QSettings const &settings)
 {
 	qDebug() << "Loading mappings from profile:" << settings.fileName();
-	const int schemaVersion = settings.value(kProfileSchemaVersionKey, kLegacyDefaultSchemaVersion).toInt();
+	int schemaVersion = kLegacyDefaultSchemaVersion;
+	if (settings.contains(kProfileSchemaVersionKey))
+	{
+		bool ok = false;
+		const int storedVersion = settings.value(kProfileSchemaVersionKey).toInt(&ok);
+		if (!ok || storedVersion < kLegacyDefaultSchemaVersion || storedVersion > kProfileSchemaVersion)
+		{
+			qWarning() << "Unsupported profile schema version in" << settings.fileName() << ":"
+					   << settings.value(kProfileSchemaVersionKey).toString();
+			return false;
+		}
+		schemaVersion = storedVersion;
+	}
 
 	for (const auto &info : kGamepadButtons)
 	{
@@ -404,11 +420,22 @@ void KeymapProfile::loadFromSettings(QSettings const &settings)
 		TriggerInput input;
 		input.binding =
 			loadBinding(settings, schemaVersion, QString(entry.key), keyBinding(entry.defaultUsage));
+		bool thresholdOk = false;
 		const float loadedThreshold =
-			settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat();
-		input.threshold = normalizeTriggerThreshold(loadedThreshold);
+			settings.value(QString(entry.thresholdKey), kDefaultTriggerThreshold).toFloat(&thresholdOk);
+		if (!thresholdOk)
+		{
+			qWarning() << "Invalid trigger threshold in profile entry" << entry.thresholdKey
+					   << "- using default";
+			input.threshold = kDefaultTriggerThreshold;
+		}
+		else
+		{
+			input.threshold = normalizeTriggerThreshold(loadedThreshold);
+		}
 		m_triggers[triggerIndex(entry.trigger)] = input;
 	}
+	return true;
 }
 
 void KeymapProfile::saveToSettings(QSettings &settings) const
