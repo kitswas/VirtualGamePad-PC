@@ -1,16 +1,46 @@
 var input__types_8hpp =
 [
-    [ "ButtonInput", "structButtonInput.html", "structButtonInput" ],
+    [ "MouseButtonInfo", "structMouseButtonInfo.html", "structMouseButtonInfo" ],
+    [ "InputBinding", "structInputBinding.html", "structInputBinding" ],
     [ "ThumbstickInput", "structThumbstickInput.html", "structThumbstickInput" ],
     [ "TriggerInput", "structTriggerInput.html", "structTriggerInput" ],
     [ "InputKeyCode", "input__types_8hpp.html#aac960390049fe772b4c6b10d4902a983", null ],
-    [ "Thumbstick", "input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221", [
-      [ "Thumbstick_Left", "input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221ac2a01934f34177b53d3bcaf6d6329fd9", null ],
-      [ "Thumbstick_Right", "input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221a28cf90e81d2b5c442734b0ad1b1250c9", null ]
+    [ "InputKind", "input__types_8hpp.html#a4e99c9d0b221cbc46abf145fc67be021", [
+      [ "None", "input__types_8hpp.html#a4e99c9d0b221cbc46abf145fc67be021a6adf97f83acf6453d4a6a4b1070f3754", null ],
+      [ "Key", "input__types_8hpp.html#a4e99c9d0b221cbc46abf145fc67be021a897356954c2cd3d41b221e3f24f99bba", null ],
+      [ "MouseButton", "input__types_8hpp.html#a4e99c9d0b221cbc46abf145fc67be021a49dabe49d62a3521f7c10400138c38d5", null ]
     ] ],
-    [ "Trigger", "input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30", [
-      [ "Left", "input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30a945d5e233cf7d6240f6b783b36a374ff", null ],
-      [ "Right", "input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30a92b09c7c48c520c3c55e497875da437c", null ]
+    [ "MouseButton", "input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63", [
+      [ "None", "input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63a6adf97f83acf6453d4a6a4b1070f3754", null ],
+      [ "Left", "input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63a945d5e233cf7d6240f6b783b36a374ff", null ],
+      [ "Right", "input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63a92b09c7c48c520c3c55e497875da437c", null ],
+      [ "Middle", "input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63ab1ca34f82e83c52b010f86955f264e05", null ],
+      [ "Count", "input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63ae93f994f01c537c4e2f7d8528c3eb5e9", null ]
     ] ],
-    [ "is_mouse_button", "input__types_8hpp.html#a13c46cb212785eff607592a31042e7e4", null ]
+    [ "bindingFromQtKeyEvent", "input__types_8hpp.html#aded7fee675000e911aa160c769784c0f", null ],
+    [ "bindingFromQtMouseButton", "input__types_8hpp.html#aad0c67adef6e8e21bcffc7bd5ef85fb2", null ],
+    [ "decodeBinding", "input__types_8hpp.html#a5edc3663fcb0f81d8fee5017f17fdcaa", null ],
+    [ "decodeLegacyBinding", "input__types_8hpp.html#a47d8bd13caeea9dccd613f7f1c703460", null ],
+    [ "encodeBinding", "input__types_8hpp.html#ac88aea8e0a05ba47b478564e25c02d4a", null ],
+    [ "keyBinding", "input__types_8hpp.html#aa344fea516a29262cbb748572ede5355", null ],
+    [ "kHexPrefix", "input__types_8hpp.html#a1fdb51190c63956c3cc9386a1062a709", null ],
+    [ "kKeyTokenPrefix", "input__types_8hpp.html#af2cf09f3f293a1b4f57d5d3e7d55b0e0", null ],
+    [ "kMouseTokenPrefix", "input__types_8hpp.html#a80344b2e178997d0c0e3b59f068c2f6a", null ],
+    [ "mouseBinding", "input__types_8hpp.html#adf0d3d823424441f1da533caecf7e150", null ],
+    [ "mouseButtonFromNativeCode", "input__types_8hpp.html#a0a1d8e1da316f7f3c3541c0472923617", null ],
+    [ "mouseButtonFromQtButton", "input__types_8hpp.html#a59ab59c8ce0f1aca538ddcc61329a15a", null ],
+    [ "mouseButtonFromToken", "input__types_8hpp.html#a9bc8301cd193fe2887fd619921c1f83a", null ],
+    [ "mouseButtonInfo", "input__types_8hpp.html#ac4ae39f7dd7193b12f99644fbd53e3e1", null ],
+    [ "nativeKeyCode", "input__types_8hpp.html#a1aaf0d0dacced070312c1d6383e018fc", null ],
+    [ "normalizeTriggerThreshold", "input__types_8hpp.html#a0ba4f0ed8da9179111c69f844246c17e", null ],
+    [ "mouse_button_detail::tableIsComplete", "namespacemouse__button__detail.html#a63e0a7f2a0cb384675d61409f8671964", null ],
+    [ "kDefaultTriggerThreshold", "input__types_8hpp.html#a618b9411513d1d7fd02dd41bec431b54", null ],
+    [ "kMaxNativeKeyCode", "input__types_8hpp.html#a8565354ebe40cad1cc585e82ed3813a0", null ],
+    [ "kMouseButtonCount", "input__types_8hpp.html#ae932bec1196ab6c2a416c3e0b5117157", null ],
+    [ "kMouseButtons", "input__types_8hpp.html#a5ab7d4480a746247c4bb25eed3c15b9f", null ],
+    [ "kMouseNativeLeft", "input__types_8hpp.html#a6320f529ef8be1ab1b9e5ac273eda385", null ],
+    [ "kMouseNativeMiddle", "input__types_8hpp.html#a27f0dedfd14f000cce6d04af18b8b577", null ],
+    [ "kMouseNativeRight", "input__types_8hpp.html#a3855d1891e5eee0e8ce43dffe3829dae", null ],
+    [ "kProfileSchemaVersion", "input__types_8hpp.html#a53c1ede4f0eec4a0d70f726c321a3c28", null ],
+    [ "kProfileSchemaVersionKey", "input__types_8hpp.html#aa1c65fbc08fbe0c0a3aaf14758637978", null ]
 ];

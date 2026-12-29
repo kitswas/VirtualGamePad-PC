@@ -1,0 +1,5 @@
+<map id="HelpHint" name="HelpHint">
+<area shape="rect" id="Node000001" title="Visible &quot;?&quot; help button that shows its tooltip on hover, click, or keyboard activation." alt="" coords="16,81,95,109"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,106,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="57,47,58,81,53,80,54,51"/>
+</map>

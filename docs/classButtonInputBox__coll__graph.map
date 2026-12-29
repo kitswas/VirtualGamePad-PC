@@ -1,5 +1,9 @@
 <map id="ButtonInputBox" name="ButtonInputBox">
-<area shape="rect" id="Node000001" title="A QLineEdit subclass for capturing keyboard and mouse input for key mapping." alt="" coords="5,81,128,109"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="25,5,108,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="68,47,69,81,64,80,65,51"/>
+<area shape="rect" id="Node000001" title="A QLineEdit subclass for capturing keyboard and mouse input for key mapping." alt="" coords="103,106,226,134"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,89,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="75,41,151,104,146,107,73,46"/>
+<area shape="rect" id="Node000003" href="$structInputBinding.html" title=" " alt="" coords="113,5,216,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="166,47,167,106,162,104,162,50"/>
+<area shape="rect" id="Node000004" href="$classinput__keys_1_1KeyLabels.html" title="Resolves user&#45;facing key labels for the active OS keyboard layout." alt="" coords="240,5,406,33"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="300,43,247,84,199,108,198,103,244,80,295,44"/>
 </map>

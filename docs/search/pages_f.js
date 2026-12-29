@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['ubuntu_20debian_0',['Linux (Ubuntu/Debian)',['../md_Build.html#linux-ubuntudebian',1,'']]]
+  ['qt_20creator_0',['Qt Creator',['../md_Build.html#qt-creator',1,'']]],
+  ['quick_20start_1',['Quick Start',['../md_Build.html#quick-start',1,'']]]
 ];

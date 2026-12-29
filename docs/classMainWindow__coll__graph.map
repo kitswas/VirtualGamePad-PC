@@ -1,5 +1,9 @@
 <map id="MainWindow" name="MainWindow">
-<area shape="rect" id="Node000001" title=" " alt="" coords="10,81,116,109"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,121,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="65,47,66,81,60,80,61,51"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="32,183,137,211"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,82,121,110"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="71,123,84,183,79,182,67,127"/>
+<area shape="rect" id="Node000003" href="$classMainMenu.html" title=" " alt="" coords="145,82,234,110"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="167,121,100,184,97,180,162,120"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="151,5,228,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="191,46,192,83,187,81,188,51"/>
 </map>

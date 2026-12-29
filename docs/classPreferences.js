@@ -2,11 +2,7 @@ var classPreferences =
 [
     [ "Preferences", "classPreferences.html#a137b56e8d51ff2712666f94263b2e34e", null ],
     [ "~Preferences", "classPreferences.html#a50911f39befd5436d5d80cbbce8e6241", null ],
-    [ "change_key_inputs", "classPreferences.html#a698e38f64b3252fa73356031289267d8", null ],
-    [ "change_mouse_sensitivity", "classPreferences.html#ad2fb8267c8bfcf16ec33c25688b1363e", null ],
-    [ "change_port", "classPreferences.html#a8e136306f478eef23a67cabe0fb8727f", null ],
-    [ "change_thumbstick_inputs", "classPreferences.html#a0ff76bc88134834106c3456d4b918d87", null ],
-    [ "change_trigger_inputs", "classPreferences.html#a26bd2d10123413055b75025c1567aeaa", null ],
+    [ "connect_edit_signals", "classPreferences.html#a0395b1cada0fa006418b4e1dee86e3b5", null ],
     [ "delete_profile", "classPreferences.html#a8b1e681121572b6d984cf3954ac4a230", null ],
     [ "executor_type_changed", "classPreferences.html#a6dfc3d186cae60d661b7009311b3dc46", null ],
     [ "load_executor_type", "classPreferences.html#a25138848b9cb2709117840c944b52668", null ],
@@ -20,9 +16,10 @@ var classPreferences =
     [ "refresh_profile_list", "classPreferences.html#a982c45bae6923f5c9b160d2a904176a5", null ],
     [ "restore_defaults", "classPreferences.html#a558d16bfffcf74634fca13e19f200f38", null ],
     [ "setup_profile_management", "classPreferences.html#a66f340d56f800e58a8337311e073f8f9", null ],
-    [ "setupKeymapTabs", "classPreferences.html#a340f69d0b060b2e659b6835b1c43fb5d", null ],
     [ "show_help", "classPreferences.html#a2d1907c0e9b29d453bdfd132d37aeef9", null ],
     [ "update_executor_notes", "classPreferences.html#ad8854b15149d5008f32e2cd3618af939", null ],
-    [ "currentProfile", "classPreferences.html#a002a28a12325accff14381cab2ba89f6", null ],
+    [ "updateProfileControls", "classPreferences.html#aeab369b15d608899e777e91dc9a862c6", null ],
+    [ "m_labels", "classPreferences.html#aa3d94ffdeb55a2b01da34030584d7838", null ],
+    [ "m_session", "classPreferences.html#adf07346294a014f64f82a8324c4db340", null ],
     [ "ui", "classPreferences.html#ad1e1eb6aa662fc386473268b35c891fb", null ]
 ];

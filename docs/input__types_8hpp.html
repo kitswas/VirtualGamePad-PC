@@ -133,43 +133,89 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('input__types_8
   <div class="headertitle"><div class="title">input_types.hpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;<a class="el" href="GameButtons_8h.html">../../VGP_Data_Exchange/C/GameButtons.h</a>&quot;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="gamepad__types_8hpp.html">gamepad_types.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="input__keys_8hpp.html">input_keys.hpp</a>&quot;</code><br />
 <code>#include &lt;QString&gt;</code><br />
 <code>#include &lt;Qt&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cmath&gt;</code><br />
+<code>#include &lt;cstddef&gt;</code><br />
+<code>#include &lt;cstdint&gt;</code><br />
+<code>#include &lt;limits&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for input_types.hpp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="input__types_8hpp__incl.svg" width="347" height="148"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="input__types_8hpp__incl.svg" width="1074" height="224"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="input__types_8hpp__dep__incl.svg" width="1443" height="410"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="input__types_8hpp__dep__incl.svg" width="1460" height="427"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:ButtonInput" id="r_ButtonInput"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structButtonInput.html">ButtonInput</a></td></tr>
+<tr class="memitem:MouseButtonInfo" id="r_MouseButtonInfo"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structMouseButtonInfo.html">MouseButtonInfo</a></td></tr>
+<tr class="memitem:InputBinding" id="r_InputBinding"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structInputBinding.html">InputBinding</a></td></tr>
 <tr class="memitem:ThumbstickInput" id="r_ThumbstickInput"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structThumbstickInput.html">ThumbstickInput</a></td></tr>
 <tr class="memitem:TriggerInput" id="r_TriggerInput"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structTriggerInput.html">TriggerInput</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:mouse_5Fbutton_5Fdetail" id="r_mouse_5Fbutton_5Fdetail"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacemouse__button__detail.html">mouse_button_detail</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:aac960390049fe772b4c6b10d4902a983" id="r_aac960390049fe772b4c6b10d4902a983"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> = quint32</td></tr>
-<tr class="memdesc:aac960390049fe772b4c6b10d4902a983"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return type of <span class="tt">QKeyEvent::nativeVirtualKey()</span> and <span class="tt">QKeyEvent::nativeScanCode()</span>.  <br /></td></tr>
+<tr class="memdesc:aac960390049fe772b4c6b10d4902a983"><td class="mdescLeft">&#160;</td><td class="mdescRight">Platform-native keyboard/scan code used at injection time.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:acff7359988434d5375eab1c1ae2a5221" id="r_acff7359988434d5375eab1c1ae2a5221"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a> { <a class="el" href="#acff7359988434d5375eab1c1ae2a5221ac2a01934f34177b53d3bcaf6d6329fd9">Thumbstick_Left</a>
-, <a class="el" href="#acff7359988434d5375eab1c1ae2a5221a28cf90e81d2b5c442734b0ad1b1250c9">Thumbstick_Right</a>
+<tr class="memitem:a4e99c9d0b221cbc46abf145fc67be021" id="r_a4e99c9d0b221cbc46abf145fc67be021"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a4e99c9d0b221cbc46abf145fc67be021">InputKind</a> : uint8_t { <a class="el" href="#a4e99c9d0b221cbc46abf145fc67be021a6adf97f83acf6453d4a6a4b1070f3754">None</a>
+, <a class="el" href="#a4e99c9d0b221cbc46abf145fc67be021a897356954c2cd3d41b221e3f24f99bba">Key</a>
+, <a class="el" href="#a4e99c9d0b221cbc46abf145fc67be021a49dabe49d62a3521f7c10400138c38d5">MouseButton</a>
  }</td></tr>
-<tr class="memitem:a68dc8420d4850fe68378bc682c360e30" id="r_a68dc8420d4850fe68378bc682c360e30"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#a68dc8420d4850fe68378bc682c360e30">Trigger</a> { <a class="el" href="#a68dc8420d4850fe68378bc682c360e30a945d5e233cf7d6240f6b783b36a374ff">Left</a>
-, <a class="el" href="#a68dc8420d4850fe68378bc682c360e30a92b09c7c48c520c3c55e497875da437c">Right</a>
+<tr class="memitem:af5fb1c855e4857f45b94220718c66b63" id="r_af5fb1c855e4857f45b94220718c66b63"><td class="memItemLeft">enum class &#160;</td><td class="memItemRight"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> : uint8_t { <br />
+&#160;&#160;<a class="el" href="#af5fb1c855e4857f45b94220718c66b63a6adf97f83acf6453d4a6a4b1070f3754">None</a> = 0
+, <a class="el" href="#af5fb1c855e4857f45b94220718c66b63a945d5e233cf7d6240f6b783b36a374ff">Left</a> = 1
+, <a class="el" href="#af5fb1c855e4857f45b94220718c66b63a92b09c7c48c520c3c55e497875da437c">Right</a> = 2
+, <a class="el" href="#af5fb1c855e4857f45b94220718c66b63ab1ca34f82e83c52b010f86955f264e05">Middle</a> = 3
+, <br />
+&#160;&#160;<a class="el" href="#af5fb1c855e4857f45b94220718c66b63ae93f994f01c537c4e2f7d8528c3eb5e9">Count</a>
+<br />
  }</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a13c46cb212785eff607592a31042e7e4" id="r_a13c46cb212785eff607592a31042e7e4"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a13c46cb212785eff607592a31042e7e4">is_mouse_button</a> (<a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> code)</td></tr>
+<tr class="memitem:a63e0a7f2a0cb384675d61409f8671964" id="r_a63e0a7f2a0cb384675d61409f8671964"><td class="memItemLeft">constexpr bool&#160;</td><td class="memItemRight"><a class="el" href="namespacemouse__button__detail.html#a63e0a7f2a0cb384675d61409f8671964">mouse_button_detail::tableIsComplete</a> ()</td></tr>
+<tr class="memitem:ac4ae39f7dd7193b12f99644fbd53e3e1" id="r_ac4ae39f7dd7193b12f99644fbd53e3e1"><td class="memItemLeft">constexpr const <a class="el" href="structMouseButtonInfo.html">MouseButtonInfo</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ac4ae39f7dd7193b12f99644fbd53e3e1">mouseButtonInfo</a> (<a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> button)</td></tr>
+<tr class="memitem:a59ab59c8ce0f1aca538ddcc61329a15a" id="r_a59ab59c8ce0f1aca538ddcc61329a15a"><td class="memItemLeft">constexpr <a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a>&#160;</td><td class="memItemRight"><a class="el" href="#a59ab59c8ce0f1aca538ddcc61329a15a">mouseButtonFromQtButton</a> (<a class="el" href="#af5fb1c855e4857f45b94220718c66b63">Qt::MouseButton</a> button)</td></tr>
+<tr class="memitem:a9bc8301cd193fe2887fd619921c1f83a" id="r_a9bc8301cd193fe2887fd619921c1f83a"><td class="memItemLeft"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9bc8301cd193fe2887fd619921c1f83a">mouseButtonFromToken</a> (const QString &amp;token)</td></tr>
+<tr class="memitem:aa344fea516a29262cbb748572ede5355" id="r_aa344fea516a29262cbb748572ede5355"><td class="memItemLeft"><a class="el" href="structInputBinding.html">InputBinding</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa344fea516a29262cbb748572ede5355">keyBinding</a> (quint16 keyUsage)</td></tr>
+<tr class="memitem:adf0d3d823424441f1da533caecf7e150" id="r_adf0d3d823424441f1da533caecf7e150"><td class="memItemLeft"><a class="el" href="structInputBinding.html">InputBinding</a>&#160;</td><td class="memItemRight"><a class="el" href="#adf0d3d823424441f1da533caecf7e150">mouseBinding</a> (<a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> button)</td></tr>
+<tr class="memitem:aad0c67adef6e8e21bcffc7bd5ef85fb2" id="r_aad0c67adef6e8e21bcffc7bd5ef85fb2"><td class="memItemLeft"><a class="el" href="structInputBinding.html">InputBinding</a>&#160;</td><td class="memItemRight"><a class="el" href="#aad0c67adef6e8e21bcffc7bd5ef85fb2">bindingFromQtMouseButton</a> (<a class="el" href="#af5fb1c855e4857f45b94220718c66b63">Qt::MouseButton</a> button)</td></tr>
+<tr class="memitem:aded7fee675000e911aa160c769784c0f" id="r_aded7fee675000e911aa160c769784c0f"><td class="memItemLeft"><a class="el" href="structInputBinding.html">InputBinding</a>&#160;</td><td class="memItemRight"><a class="el" href="#aded7fee675000e911aa160c769784c0f">bindingFromQtKeyEvent</a> (quint32 nativeVirtualKey, quint32 nativeScanCode)</td></tr>
+<tr class="memitem:a1aaf0d0dacced070312c1d6383e018fc" id="r_a1aaf0d0dacced070312c1d6383e018fc"><td class="memItemLeft"><a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1aaf0d0dacced070312c1d6383e018fc">nativeKeyCode</a> (const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;binding)</td></tr>
+<tr class="memitem:a0a1d8e1da316f7f3c3541c0472923617" id="r_a0a1d8e1da316f7f3c3541c0472923617"><td class="memItemLeft"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0a1d8e1da316f7f3c3541c0472923617">mouseButtonFromNativeCode</a> (<a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> code)</td></tr>
+<tr class="memitem:a80344b2e178997d0c0e3b59f068c2f6a" id="r_a80344b2e178997d0c0e3b59f068c2f6a"><td class="memItemLeft">constexpr QLatin1StringView&#160;</td><td class="memItemRight"><a class="el" href="#a80344b2e178997d0c0e3b59f068c2f6a">kMouseTokenPrefix</a> (&quot;mouse:&quot;)</td></tr>
+<tr class="memitem:af2cf09f3f293a1b4f57d5d3e7d55b0e0" id="r_af2cf09f3f293a1b4f57d5d3e7d55b0e0"><td class="memItemLeft">constexpr QLatin1StringView&#160;</td><td class="memItemRight"><a class="el" href="#af2cf09f3f293a1b4f57d5d3e7d55b0e0">kKeyTokenPrefix</a> (&quot;key:&quot;)</td></tr>
+<tr class="memitem:a1fdb51190c63956c3cc9386a1062a709" id="r_a1fdb51190c63956c3cc9386a1062a709"><td class="memItemLeft">constexpr QLatin1StringView&#160;</td><td class="memItemRight"><a class="el" href="#a1fdb51190c63956c3cc9386a1062a709">kHexPrefix</a> (&quot;0x&quot;)</td></tr>
+<tr class="memitem:ac88aea8e0a05ba47b478564e25c02d4a" id="r_ac88aea8e0a05ba47b478564e25c02d4a"><td class="memItemLeft">QString&#160;</td><td class="memItemRight"><a class="el" href="#ac88aea8e0a05ba47b478564e25c02d4a">encodeBinding</a> (const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;binding)</td></tr>
+<tr class="memitem:a5edc3663fcb0f81d8fee5017f17fdcaa" id="r_a5edc3663fcb0f81d8fee5017f17fdcaa"><td class="memItemLeft"><a class="el" href="structInputBinding.html">InputBinding</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5edc3663fcb0f81d8fee5017f17fdcaa">decodeBinding</a> (const QString &amp;token)</td></tr>
+<tr class="memitem:a47d8bd13caeea9dccd613f7f1c703460" id="r_a47d8bd13caeea9dccd613f7f1c703460"><td class="memItemLeft"><a class="el" href="structInputBinding.html">InputBinding</a>&#160;</td><td class="memItemRight"><a class="el" href="#a47d8bd13caeea9dccd613f7f1c703460">decodeLegacyBinding</a> (quint32 stored)</td></tr>
+<tr class="memitem:a0ba4f0ed8da9179111c69f844246c17e" id="r_a0ba4f0ed8da9179111c69f844246c17e"><td class="memItemLeft">float&#160;</td><td class="memItemRight"><a class="el" href="#a0ba4f0ed8da9179111c69f844246c17e">normalizeTriggerThreshold</a> (float value)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a6320f529ef8be1ab1b9e5ac273eda385" id="r_a6320f529ef8be1ab1b9e5ac273eda385"><td class="memItemLeft">constexpr <a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6320f529ef8be1ab1b9e5ac273eda385">kMouseNativeLeft</a> = 0</td></tr>
+<tr class="memitem:a3855d1891e5eee0e8ce43dffe3829dae" id="r_a3855d1891e5eee0e8ce43dffe3829dae"><td class="memItemLeft">constexpr <a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3855d1891e5eee0e8ce43dffe3829dae">kMouseNativeRight</a> = 0</td></tr>
+<tr class="memitem:a27f0dedfd14f000cce6d04af18b8b577" id="r_a27f0dedfd14f000cce6d04af18b8b577"><td class="memItemLeft">constexpr <a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a27f0dedfd14f000cce6d04af18b8b577">kMouseNativeMiddle</a> = 0</td></tr>
+<tr class="memitem:a5ab7d4480a746247c4bb25eed3c15b9f" id="r_a5ab7d4480a746247c4bb25eed3c15b9f"><td class="memItemLeft">constexpr auto&#160;</td><td class="memItemRight"><a class="el" href="#a5ab7d4480a746247c4bb25eed3c15b9f">kMouseButtons</a></td></tr>
+<tr class="memitem:ae932bec1196ab6c2a416c3e0b5117157" id="r_ae932bec1196ab6c2a416c3e0b5117157"><td class="memItemLeft">constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#ae932bec1196ab6c2a416c3e0b5117157">kMouseButtonCount</a> = kMouseButtons.size()</td></tr>
+<tr class="memitem:a8565354ebe40cad1cc585e82ed3813a0" id="r_a8565354ebe40cad1cc585e82ed3813a0"><td class="memItemLeft">constexpr quint32&#160;</td><td class="memItemRight"><a class="el" href="#a8565354ebe40cad1cc585e82ed3813a0">kMaxNativeKeyCode</a> = 0xFFFFu</td></tr>
+<tr class="memitem:aa1c65fbc08fbe0c0a3aaf14758637978" id="r_aa1c65fbc08fbe0c0a3aaf14758637978"><td class="memItemLeft">constexpr const char *&#160;</td><td class="memItemRight"><a class="el" href="#aa1c65fbc08fbe0c0a3aaf14758637978">kProfileSchemaVersionKey</a> = &quot;schema_version&quot;</td></tr>
+<tr class="memitem:a53c1ede4f0eec4a0d70f726c321a3c28" id="r_a53c1ede4f0eec4a0d70f726c321a3c28"><td class="memItemLeft">constexpr int&#160;</td><td class="memItemRight"><a class="el" href="#a53c1ede4f0eec4a0d70f726c321a3c28">kProfileSchemaVersion</a> = 2</td></tr>
+<tr class="memitem:a618b9411513d1d7fd02dd41bec431b54" id="r_a618b9411513d1d7fd02dd41bec431b54"><td class="memItemLeft">constexpr float&#160;</td><td class="memItemRight"><a class="el" href="#a618b9411513d1d7fd02dd41bec431b54">kDefaultTriggerThreshold</a> = 0.5f</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="aac960390049fe772b4c6b10d4902a983" name="aac960390049fe772b4c6b10d4902a983"></a>
@@ -184,32 +230,13 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Return type of <span class="tt">QKeyEvent::nativeVirtualKey()</span> and <span class="tt">QKeyEvent::nativeScanCode()</span>. </p>
+<p>Platform-native keyboard/scan code used at injection time. </p>
 
 </div>
 </div>
 <a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
-<a id="acff7359988434d5375eab1c1ae2a5221" name="acff7359988434d5375eab1c1ae2a5221"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acff7359988434d5375eab1c1ae2a5221">&#9670;&#160;</a></span>Thumbstick</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum <a class="el" href="#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p><a class="el" href="#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a> enum </p>
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="acff7359988434d5375eab1c1ae2a5221ac2a01934f34177b53d3bcaf6d6329fd9" name="acff7359988434d5375eab1c1ae2a5221ac2a01934f34177b53d3bcaf6d6329fd9"></a>Thumbstick_Left&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="acff7359988434d5375eab1c1ae2a5221a28cf90e81d2b5c442734b0ad1b1250c9" name="acff7359988434d5375eab1c1ae2a5221a28cf90e81d2b5c442734b0ad1b1250c9"></a>Thumbstick_Right&#160;</td><td class="fielddoc"></td></tr>
-</table>
-
-</div>
-</div>
-<a id="a68dc8420d4850fe68378bc682c360e30" name="a68dc8420d4850fe68378bc682c360e30"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a68dc8420d4850fe68378bc682c360e30">&#9670;&#160;</a></span>Trigger</h2>
+<a id="a4e99c9d0b221cbc46abf145fc67be021" name="a4e99c9d0b221cbc46abf145fc67be021"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e99c9d0b221cbc46abf145fc67be021">&#9670;&#160;</a></span>InputKind</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -218,7 +245,7 @@ Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">enum class <a class="el" href="#a68dc8420d4850fe68378bc682c360e30">Trigger</a></td>
+          <td class="memname">enum class <a class="el" href="#a4e99c9d0b221cbc46abf145fc67be021">InputKind</a> : uint8_t</td>
         </tr>
       </table>
   </td>
@@ -227,17 +254,16 @@ Functions</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<p><a class="el" href="#a68dc8420d4850fe68378bc682c360e30">Trigger</a> enum </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a68dc8420d4850fe68378bc682c360e30a945d5e233cf7d6240f6b783b36a374ff" name="a68dc8420d4850fe68378bc682c360e30a945d5e233cf7d6240f6b783b36a374ff"></a>Left&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a68dc8420d4850fe68378bc682c360e30a92b09c7c48c520c3c55e497875da437c" name="a68dc8420d4850fe68378bc682c360e30a92b09c7c48c520c3c55e497875da437c"></a>Right&#160;</td><td class="fielddoc"></td></tr>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a4e99c9d0b221cbc46abf145fc67be021a6adf97f83acf6453d4a6a4b1070f3754" name="a4e99c9d0b221cbc46abf145fc67be021a6adf97f83acf6453d4a6a4b1070f3754"></a>None&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4e99c9d0b221cbc46abf145fc67be021a897356954c2cd3d41b221e3f24f99bba" name="a4e99c9d0b221cbc46abf145fc67be021a897356954c2cd3d41b221e3f24f99bba"></a>Key&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a4e99c9d0b221cbc46abf145fc67be021a49dabe49d62a3521f7c10400138c38d5" name="a4e99c9d0b221cbc46abf145fc67be021a49dabe49d62a3521f7c10400138c38d5"></a>MouseButton&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>
 </div>
-<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a13c46cb212785eff607592a31042e7e4" name="a13c46cb212785eff607592a31042e7e4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a13c46cb212785eff607592a31042e7e4">&#9670;&#160;</a></span>is_mouse_button()</h2>
+<a id="af5fb1c855e4857f45b94220718c66b63" name="af5fb1c855e4857f45b94220718c66b63"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5fb1c855e4857f45b94220718c66b63">&#9670;&#160;</a></span>MouseButton</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -246,7 +272,293 @@ Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">bool is_mouse_button </td>
+          <td class="memname">enum class <a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel strong">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="af5fb1c855e4857f45b94220718c66b63a6adf97f83acf6453d4a6a4b1070f3754" name="af5fb1c855e4857f45b94220718c66b63a6adf97f83acf6453d4a6a4b1070f3754"></a>None&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="af5fb1c855e4857f45b94220718c66b63a945d5e233cf7d6240f6b783b36a374ff" name="af5fb1c855e4857f45b94220718c66b63a945d5e233cf7d6240f6b783b36a374ff"></a>Left&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="af5fb1c855e4857f45b94220718c66b63a92b09c7c48c520c3c55e497875da437c" name="af5fb1c855e4857f45b94220718c66b63a92b09c7c48c520c3c55e497875da437c"></a>Right&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="af5fb1c855e4857f45b94220718c66b63ab1ca34f82e83c52b010f86955f264e05" name="af5fb1c855e4857f45b94220718c66b63ab1ca34f82e83c52b010f86955f264e05"></a>Middle&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="af5fb1c855e4857f45b94220718c66b63ae93f994f01c537c4e2f7d8528c3eb5e9" name="af5fb1c855e4857f45b94220718c66b63ae93f994f01c537c4e2f7d8528c3eb5e9"></a>Count&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aded7fee675000e911aa160c769784c0f" name="aded7fee675000e911aa160c769784c0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aded7fee675000e911aa160c769784c0f">&#9670;&#160;</a></span>bindingFromQtKeyEvent()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInputBinding.html">InputBinding</a> bindingFromQtKeyEvent </td>
+          <td>(</td>
+          <td class="paramtype">quint32</td>          <td class="paramname"><span class="paramname"><em>nativeVirtualKey</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">quint32</td>          <td class="paramname"><span class="paramname"><em>nativeScanCode</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aad0c67adef6e8e21bcffc7bd5ef85fb2" name="aad0c67adef6e8e21bcffc7bd5ef85fb2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad0c67adef6e8e21bcffc7bd5ef85fb2">&#9670;&#160;</a></span>bindingFromQtMouseButton()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInputBinding.html">InputBinding</a> bindingFromQtMouseButton </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">Qt::MouseButton</a></td>          <td class="paramname"><span class="paramname"><em>button</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5edc3663fcb0f81d8fee5017f17fdcaa" name="a5edc3663fcb0f81d8fee5017f17fdcaa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5edc3663fcb0f81d8fee5017f17fdcaa">&#9670;&#160;</a></span>decodeBinding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInputBinding.html">InputBinding</a> decodeBinding </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;</td>          <td class="paramname"><span class="paramname"><em>token</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a47d8bd13caeea9dccd613f7f1c703460" name="a47d8bd13caeea9dccd613f7f1c703460"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47d8bd13caeea9dccd613f7f1c703460">&#9670;&#160;</a></span>decodeLegacyBinding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInputBinding.html">InputBinding</a> decodeLegacyBinding </td>
+          <td>(</td>
+          <td class="paramtype">quint32</td>          <td class="paramname"><span class="paramname"><em>stored</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Schema v1 migration: raw platform codes written by older builds. </p>
+
+</div>
+</div>
+<a id="ac88aea8e0a05ba47b478564e25c02d4a" name="ac88aea8e0a05ba47b478564e25c02d4a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac88aea8e0a05ba47b478564e25c02d4a">&#9670;&#160;</a></span>encodeBinding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QString encodeBinding </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>binding</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Schema v2 profile token: "key:0x&lt;HID usage&gt;" or "mouse:left|right|middle". </p>
+
+</div>
+</div>
+<a id="aa344fea516a29262cbb748572ede5355" name="aa344fea516a29262cbb748572ede5355"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa344fea516a29262cbb748572ede5355">&#9670;&#160;</a></span>keyBinding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInputBinding.html">InputBinding</a> keyBinding </td>
+          <td>(</td>
+          <td class="paramtype">quint16</td>          <td class="paramname"><span class="paramname"><em>keyUsage</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1fdb51190c63956c3cc9386a1062a709" name="a1fdb51190c63956c3cc9386a1062a709"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1fdb51190c63956c3cc9386a1062a709">&#9670;&#160;</a></span>kHexPrefix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QLatin1StringView kHexPrefix </td>
+          <td>(</td>
+          <td class="paramtype">&quot;0x&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af2cf09f3f293a1b4f57d5d3e7d55b0e0" name="af2cf09f3f293a1b4f57d5d3e7d55b0e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2cf09f3f293a1b4f57d5d3e7d55b0e0">&#9670;&#160;</a></span>kKeyTokenPrefix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QLatin1StringView kKeyTokenPrefix </td>
+          <td>(</td>
+          <td class="paramtype">&quot;key:&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a80344b2e178997d0c0e3b59f068c2f6a" name="a80344b2e178997d0c0e3b59f068c2f6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80344b2e178997d0c0e3b59f068c2f6a">&#9670;&#160;</a></span>kMouseTokenPrefix()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">QLatin1StringView kMouseTokenPrefix </td>
+          <td>(</td>
+          <td class="paramtype">&quot;mouse:&quot;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adf0d3d823424441f1da533caecf7e150" name="adf0d3d823424441f1da533caecf7e150"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf0d3d823424441f1da533caecf7e150">&#9670;&#160;</a></span>mouseBinding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structInputBinding.html">InputBinding</a> mouseBinding </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a></td>          <td class="paramname"><span class="paramname"><em>button</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0a1d8e1da316f7f3c3541c0472923617" name="a0a1d8e1da316f7f3c3541c0472923617"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a1d8e1da316f7f3c3541c0472923617">&#9670;&#160;</a></span>mouseButtonFromNativeCode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> mouseButtonFromNativeCode </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a></td>          <td class="paramname"><span class="paramname"><em>code</em></span></td><td>)</td>
           <td></td>
@@ -255,6 +567,343 @@ Functions</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a59ab59c8ce0f1aca538ddcc61329a15a" name="a59ab59c8ce0f1aca538ddcc61329a15a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a59ab59c8ce0f1aca538ddcc61329a15a">&#9670;&#160;</a></span>mouseButtonFromQtButton()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> mouseButtonFromQtButton </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">Qt::MouseButton</a></td>          <td class="paramname"><span class="paramname"><em>button</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9bc8301cd193fe2887fd619921c1f83a" name="a9bc8301cd193fe2887fd619921c1f83a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9bc8301cd193fe2887fd619921c1f83a">&#9670;&#160;</a></span>mouseButtonFromToken()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> mouseButtonFromToken </td>
+          <td>(</td>
+          <td class="paramtype">const QString &amp;</td>          <td class="paramname"><span class="paramname"><em>token</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac4ae39f7dd7193b12f99644fbd53e3e1" name="ac4ae39f7dd7193b12f99644fbd53e3e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4ae39f7dd7193b12f99644fbd53e3e1">&#9670;&#160;</a></span>mouseButtonInfo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structMouseButtonInfo.html">MouseButtonInfo</a> * mouseButtonInfo </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#af5fb1c855e4857f45b94220718c66b63">MouseButton</a></td>          <td class="paramname"><span class="paramname"><em>button</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1aaf0d0dacced070312c1d6383e018fc" name="a1aaf0d0dacced070312c1d6383e018fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1aaf0d0dacced070312c1d6383e018fc">&#9670;&#160;</a></span>nativeKeyCode()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> nativeKeyCode </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>binding</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0ba4f0ed8da9179111c69f844246c17e" name="a0ba4f0ed8da9179111c69f844246c17e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ba4f0ed8da9179111c69f844246c17e">&#9670;&#160;</a></span>normalizeTriggerThreshold()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float normalizeTriggerThreshold </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>value</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a618b9411513d1d7fd02dd41bec431b54" name="a618b9411513d1d7fd02dd41bec431b54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a618b9411513d1d7fd02dd41bec431b54">&#9670;&#160;</a></span>kDefaultTriggerThreshold</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">float kDefaultTriggerThreshold = 0.5f</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8565354ebe40cad1cc585e82ed3813a0" name="a8565354ebe40cad1cc585e82ed3813a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8565354ebe40cad1cc585e82ed3813a0">&#9670;&#160;</a></span>kMaxNativeKeyCode</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">quint32 kMaxNativeKeyCode = 0xFFFFu</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae932bec1196ab6c2a416c3e0b5117157" name="ae932bec1196ab6c2a416c3e0b5117157"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae932bec1196ab6c2a416c3e0b5117157">&#9670;&#160;</a></span>kMouseButtonCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::size_t kMouseButtonCount = kMouseButtons.size()</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5ab7d4480a746247c4bb25eed3c15b9f" name="a5ab7d4480a746247c4bb25eed3c15b9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ab7d4480a746247c4bb25eed3c15b9f">&#9670;&#160;</a></span>kMouseButtons</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto kMouseButtons</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">                                    = std::to_array&lt;MouseButtonInfo&gt;({</div>
+<div class="line">    {<a class="code hl_enumvalue" href="#af5fb1c855e4857f45b94220718c66b63a6adf97f83acf6453d4a6a4b1070f3754">MouseButton::None</a>, <span class="keyword">nullptr</span>, Qt::NoButton, <span class="keyword">nullptr</span>, <span class="keyword">false</span>, 0},</div>
+<div class="line">    {<a class="code hl_enumvalue" href="#af5fb1c855e4857f45b94220718c66b63a945d5e233cf7d6240f6b783b36a374ff">MouseButton::Left</a>, <span class="stringliteral">&quot;left&quot;</span>, Qt::LeftButton, <span class="stringliteral">&quot;Left Click&quot;</span>, <span class="keyword">true</span>, <a class="code hl_variable" href="#a6320f529ef8be1ab1b9e5ac273eda385">kMouseNativeLeft</a>},</div>
+<div class="line">    {<a class="code hl_enumvalue" href="#af5fb1c855e4857f45b94220718c66b63a92b09c7c48c520c3c55e497875da437c">MouseButton::Right</a>, <span class="stringliteral">&quot;right&quot;</span>, Qt::RightButton, <span class="stringliteral">&quot;Right Click&quot;</span>, <span class="keyword">true</span>, <a class="code hl_variable" href="#a3855d1891e5eee0e8ce43dffe3829dae">kMouseNativeRight</a>},</div>
+<div class="line">    {<a class="code hl_enumvalue" href="#af5fb1c855e4857f45b94220718c66b63ab1ca34f82e83c52b010f86955f264e05">MouseButton::Middle</a>, <span class="stringliteral">&quot;middle&quot;</span>, Qt::MiddleButton, <span class="stringliteral">&quot;Middle Click&quot;</span>, <span class="keyword">true</span>, <a class="code hl_variable" href="#a27f0dedfd14f000cce6d04af18b8b577">kMouseNativeMiddle</a>},</div>
+<div class="line">})</div>
+<div class="ttc" id="ainput__types_8hpp_html_a27f0dedfd14f000cce6d04af18b8b577"><div class="ttname"><a href="#a27f0dedfd14f000cce6d04af18b8b577">kMouseNativeMiddle</a></div><div class="ttdeci">constexpr InputKeyCode kMouseNativeMiddle</div><div class="ttdef"><b>Definition</b> input_types.hpp:52</div></div>
+<div class="ttc" id="ainput__types_8hpp_html_a3855d1891e5eee0e8ce43dffe3829dae"><div class="ttname"><a href="#a3855d1891e5eee0e8ce43dffe3829dae">kMouseNativeRight</a></div><div class="ttdeci">constexpr InputKeyCode kMouseNativeRight</div><div class="ttdef"><b>Definition</b> input_types.hpp:51</div></div>
+<div class="ttc" id="ainput__types_8hpp_html_a6320f529ef8be1ab1b9e5ac273eda385"><div class="ttname"><a href="#a6320f529ef8be1ab1b9e5ac273eda385">kMouseNativeLeft</a></div><div class="ttdeci">constexpr InputKeyCode kMouseNativeLeft</div><div class="ttdef"><b>Definition</b> input_types.hpp:50</div></div>
+<div class="ttc" id="ainput__types_8hpp_html_af5fb1c855e4857f45b94220718c66b63a6adf97f83acf6453d4a6a4b1070f3754"><div class="ttname"><a href="#af5fb1c855e4857f45b94220718c66b63a6adf97f83acf6453d4a6a4b1070f3754">MouseButton::None</a></div><div class="ttdeci">@ None</div><div class="ttdef"><b>Definition</b> input_types.hpp:34</div></div>
+<div class="ttc" id="ainput__types_8hpp_html_af5fb1c855e4857f45b94220718c66b63a92b09c7c48c520c3c55e497875da437c"><div class="ttname"><a href="#af5fb1c855e4857f45b94220718c66b63a92b09c7c48c520c3c55e497875da437c">MouseButton::Right</a></div><div class="ttdeci">@ Right</div><div class="ttdef"><b>Definition</b> input_types.hpp:36</div></div>
+<div class="ttc" id="ainput__types_8hpp_html_af5fb1c855e4857f45b94220718c66b63a945d5e233cf7d6240f6b783b36a374ff"><div class="ttname"><a href="#af5fb1c855e4857f45b94220718c66b63a945d5e233cf7d6240f6b783b36a374ff">MouseButton::Left</a></div><div class="ttdeci">@ Left</div><div class="ttdef"><b>Definition</b> input_types.hpp:35</div></div>
+<div class="ttc" id="ainput__types_8hpp_html_af5fb1c855e4857f45b94220718c66b63ab1ca34f82e83c52b010f86955f264e05"><div class="ttname"><a href="#af5fb1c855e4857f45b94220718c66b63ab1ca34f82e83c52b010f86955f264e05">MouseButton::Middle</a></div><div class="ttdeci">@ Middle</div><div class="ttdef"><b>Definition</b> input_types.hpp:37</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a6320f529ef8be1ab1b9e5ac273eda385" name="a6320f529ef8be1ab1b9e5ac273eda385"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6320f529ef8be1ab1b9e5ac273eda385">&#9670;&#160;</a></span>kMouseNativeLeft</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> kMouseNativeLeft = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a27f0dedfd14f000cce6d04af18b8b577" name="a27f0dedfd14f000cce6d04af18b8b577"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a27f0dedfd14f000cce6d04af18b8b577">&#9670;&#160;</a></span>kMouseNativeMiddle</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> kMouseNativeMiddle = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3855d1891e5eee0e8ce43dffe3829dae" name="a3855d1891e5eee0e8ce43dffe3829dae"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3855d1891e5eee0e8ce43dffe3829dae">&#9670;&#160;</a></span>kMouseNativeRight</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> kMouseNativeRight = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a53c1ede4f0eec4a0d70f726c321a3c28" name="a53c1ede4f0eec4a0d70f726c321a3c28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53c1ede4f0eec4a0d70f726c321a3c28">&#9670;&#160;</a></span>kProfileSchemaVersion</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int kProfileSchemaVersion = 2</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa1c65fbc08fbe0c0a3aaf14758637978" name="aa1c65fbc08fbe0c0a3aaf14758637978"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1c65fbc08fbe0c0a3aaf14758637978">&#9670;&#160;</a></span>kProfileSchemaVersionKey</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char* kProfileSchemaVersionKey = &quot;schema_version&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

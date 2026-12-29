@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['kanji_0',['KANJI',['../classqrcodegen_1_1QrSegment_1_1Mode.html#ab0ae10f3b035806f080b7a49763d886d',1,'qrcodegen::QrSegment::Mode']]]
+  ['jitterms_0',['jitterMs',['../structIntervalStats.html#ad128d9fc66b2c12c319cc1ef0ce8d0a2',1,'IntervalStats']]]
 ];

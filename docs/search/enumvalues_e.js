@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['view_0',['VIEW',['../namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a90756b81ad2a40d3bab1222136f33055',1,'setting_keys']]]
+  ['quartile_0',['QUARTILE',['../classqrcodegen_1_1QrCode.html#a9ac15e987cf5cb71b1662373e6c9fec0a8927abb1f5ad5fce6a9eccbcf2b0a12d',1,'qrcodegen::QrCode']]]
 ];

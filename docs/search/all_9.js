@@ -1,18 +1,18 @@
 var searchData=
 [
-  ['kanji_0',['KANJI',['../classqrcodegen_1_1QrSegment_1_1Mode.html#ab0ae10f3b035806f080b7a49763d886d',1,'qrcodegen::QrSegment::Mode']]],
-  ['keyboardinjector_1',['KeyboardInjector',['../classKeyboardInjector.html',1,'KeyboardInjector'],['../classKeyboardInjector.html#a055d8a1a25b4c11ba45b756886c44118',1,'KeyboardInjector::KeyboardInjector()'],['../classKeyboardInjector.html#afb3cbc2b1bdca5c410a0f4c0ef380ef2',1,'KeyboardInjector::KeyboardInjector(const KeyboardInjector &amp;)=delete'],['../classKeyboardInjector.html#a5cff8ae84381abdb001ee47c8114a812',1,'KeyboardInjector::KeyboardInjector(KeyboardInjector &amp;&amp;)=delete']]],
-  ['keyboardmouseexecutor_2',['KeyboardMouseExecutor',['../classKeyboardMouseExecutor.html',1,'KeyboardMouseExecutor'],['../classKeyboardMouseExecutor.html#af26312131217f4d9574492d8509ff65e',1,'KeyboardMouseExecutor::KeyboardMouseExecutor()'],['../classKeyboardMouseExecutor.html#a6806955e6d8238e333c1e0346f76f79e',1,'KeyboardMouseExecutor::KeyboardMouseExecutor(const KeyboardMouseExecutor &amp;)=delete'],['../classKeyboardMouseExecutor.html#a0f46d9617e49d87f191f2749a4991768',1,'KeyboardMouseExecutor::KeyboardMouseExecutor(KeyboardMouseExecutor &amp;&amp;)=delete'],['../settings__singleton_8hpp.html#ab7d080543827c6dbf401f5ff88c91467aa18e933d38bc074e0c3f95b0a02f7936',1,'KeyboardMouseExecutor:&#160;settings_singleton.hpp']]],
-  ['keyboardsim_2ecpp_3',['keyboardSim.cpp',['../linux_2keyboardSim_8cpp.html',1,'(Global Namespace)'],['../windows_2keyboardSim_8cpp.html',1,'(Global Namespace)']]],
-  ['keyboardsim_2ehpp_4',['keyboardSim.hpp',['../keyboardSim_8hpp.html',1,'']]],
-  ['keycode_5',['keyCode',['../classButtonInputBox.html#a90dac346ecf930b8752ef983ebcc18f9',1,'ButtonInputBox']]],
-  ['keycodetype_6',['KeyCodeType',['../buttoninputbox_8hpp.html#adda8ad2b33c4bac34c0b4c308af9b2c4',1,'buttoninputbox.hpp']]],
-  ['keycombodown_7',['keyComboDown',['../classKeyboardInjector.html#a6cfa255a8f34e99cb3416812785a77e0',1,'KeyboardInjector']]],
-  ['keycomboup_8',['keyComboUp',['../classKeyboardInjector.html#a8bcbc0697a2668ef03243ab444157098',1,'KeyboardInjector']]],
-  ['keydown_9',['keyDown',['../classKeyboardInjector.html#a4fa004cdc7202f33a741355c27132bef',1,'KeyboardInjector']]],
-  ['keymap_5fprofile_2ecpp_10',['keymap_profile.cpp',['../keymap__profile_8cpp.html',1,'']]],
-  ['keymap_5fprofile_2ehpp_11',['keymap_profile.hpp',['../keymap__profile_8hpp.html',1,'']]],
-  ['keymapprofile_12',['KeymapProfile',['../classKeymapProfile.html',1,'KeymapProfile'],['../classKeymapProfile.html#a1d793068639b7eb6cc822ccc548e30f0',1,'KeymapProfile::KeymapProfile()=default'],['../classKeymapProfile.html#a5892c648372632d0e78f2ec08713d7cc',1,'KeymapProfile::KeymapProfile(const KeymapProfile &amp;)=default']]],
-  ['keypressevent_13',['keyPressEvent',['../classButtonInputBox.html#a40088483be128e7fb603af39540acc0c',1,'ButtonInputBox']]],
-  ['keyup_14',['keyUp',['../classKeyboardInjector.html#a1bfdc8c03ca667150dc4d6fb839babc4',1,'KeyboardInjector']]]
+  ['handlebutton_0',['handleButton',['../classKeyboardMouseExecutor.html#a0a18d047fe9720d07848a3f3f9631789',1,'KeyboardMouseExecutor']]],
+  ['handlebuttondown_1',['handleButtonDown',['../classKeyboardMouseExecutor.html#ac3090e29119acafad84a5572b981623d',1,'KeyboardMouseExecutor']]],
+  ['handlebuttonup_2',['handleButtonUp',['../classKeyboardMouseExecutor.html#aa4a4800caf0ef25d6e1c0dbd43548c54',1,'KeyboardMouseExecutor']]],
+  ['handleconnection_3',['handleConnection',['../classServer.html#a5ae45e0fd4ab0a70aae93b990b11a5b7',1,'Server']]],
+  ['handlethumbstickinput_4',['handleThumbstickInput',['../classKeyboardMouseExecutor.html#a539e8f7e5976e2c59c704102b6800fe5',1,'KeyboardMouseExecutor']]],
+  ['handletriggerinput_5',['handleTriggerInput',['../classKeyboardMouseExecutor.html#aca64d08d380c7939268d30ad70c61c47',1,'KeyboardMouseExecutor']]],
+  ['helphint_6',['HelpHint',['../classHelpHint.html',1,'HelpHint'],['../classHelpHint.html#a9cc21da2b17dc1e8eda1492b290c6f47',1,'HelpHint::HelpHint()']]],
+  ['helphint_2ecpp_7',['helphint.cpp',['../helphint_8cpp.html',1,'']]],
+  ['helphint_2ehpp_8',['helphint.hpp',['../helphint_8hpp.html',1,'']]],
+  ['hid_9',['hid',['../namespacehid.html',1,'']]],
+  ['hidkeyrow_10',['HidKeyRow',['../structinput__keys_1_1HidKeyRow.html',1,'input_keys']]],
+  ['high_11',['HIGH',['../classqrcodegen_1_1QrCode.html#a9ac15e987cf5cb71b1662373e6c9fec0ab89de3b4b81c4facfac906edf29aec8c',1,'qrcodegen::QrCode']]],
+  ['history_20of_20the_20server_20s_20development_12',['History of the server&apos;s development',['../index.html#history-of-the-servers-development',1,'']]],
+  ['hooks_13',['Git Hooks',['../md_Build.html#git-hooks',1,'']]],
+  ['how_20it_20works_14',['How it works',['../index.html#how-it-works',1,'']]]
 ];

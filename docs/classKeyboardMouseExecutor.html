@@ -169,8 +169,10 @@ Static Public Attributes</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:ad1665b8f657e55bcaeebb31b25b656d4" id="r_ad1665b8f657e55bcaeebb31b25b656d4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad1665b8f657e55bcaeebb31b25b656d4">handleButtonDown</a> (const <a class="el" href="structButtonInput.html">ButtonInput</a> &amp;buttonInput)</td></tr>
-<tr class="memitem:aad2ee6d7cba840062b319649517bbe82" id="r_aad2ee6d7cba840062b319649517bbe82"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aad2ee6d7cba840062b319649517bbe82">handleButtonUp</a> (const <a class="el" href="structButtonInput.html">ButtonInput</a> &amp;buttonInput)</td></tr>
+<tr class="memitem:ac3090e29119acafad84a5572b981623d" id="r_ac3090e29119acafad84a5572b981623d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ac3090e29119acafad84a5572b981623d">handleButtonDown</a> (const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;binding)</td></tr>
+<tr class="memitem:aa4a4800caf0ef25d6e1c0dbd43548c54" id="r_aa4a4800caf0ef25d6e1c0dbd43548c54"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa4a4800caf0ef25d6e1c0dbd43548c54">handleButtonUp</a> (const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;binding)</td></tr>
+<tr class="memitem:a0a18d047fe9720d07848a3f3f9631789" id="r_a0a18d047fe9720d07848a3f3f9631789"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a0a18d047fe9720d07848a3f3f9631789">handleButton</a> (const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;binding, bool pressed)</td></tr>
+<tr class="memitem:a44160906267cf516d7d557be65e3dae6" id="r_a44160906267cf516d7d557be65e3dae6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a44160906267cf516d7d557be65e3dae6">setMouseButton</a> (<a class="el" href="input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63">MouseButton</a> button, bool down)</td></tr>
 <tr class="memitem:a539e8f7e5976e2c59c704102b6800fe5" id="r_a539e8f7e5976e2c59c704102b6800fe5"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a539e8f7e5976e2c59c704102b6800fe5">handleThumbstickInput</a> (const <a class="el" href="structThumbstickInput.html">ThumbstickInput</a> &amp;thumbstick, float x_value, float y_value, double threshold)</td></tr>
 <tr class="memitem:aca64d08d380c7939268d30ad70c61c47" id="r_aca64d08d380c7939268d30ad70c61c47"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aca64d08d380c7939268d30ad70c61c47">handleTriggerInput</a> (const <a class="el" href="structTriggerInput.html">TriggerInput</a> &amp;trigger, float trigger_value)</td></tr>
 </table><table class="memberdecls">
@@ -276,8 +278,37 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="ad1665b8f657e55bcaeebb31b25b656d4" name="ad1665b8f657e55bcaeebb31b25b656d4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad1665b8f657e55bcaeebb31b25b656d4">&#9670;&#160;</a></span>handleButtonDown()</h2>
+<a id="a0a18d047fe9720d07848a3f3f9631789" name="a0a18d047fe9720d07848a3f3f9631789"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0a18d047fe9720d07848a3f3f9631789">&#9670;&#160;</a></span>handleButton()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void KeyboardMouseExecutor::handleButton </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>binding</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>pressed</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac3090e29119acafad84a5572b981623d" name="ac3090e29119acafad84a5572b981623d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3090e29119acafad84a5572b981623d">&#9670;&#160;</a></span>handleButtonDown()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -288,7 +319,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void KeyboardMouseExecutor::handleButtonDown </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structButtonInput.html">ButtonInput</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>buttonInput</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>binding</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -301,8 +332,8 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="aad2ee6d7cba840062b319649517bbe82" name="aad2ee6d7cba840062b319649517bbe82"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aad2ee6d7cba840062b319649517bbe82">&#9670;&#160;</a></span>handleButtonUp()</h2>
+<a id="aa4a4800caf0ef25d6e1c0dbd43548c54" name="aa4a4800caf0ef25d6e1c0dbd43548c54"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4a4800caf0ef25d6e1c0dbd43548c54">&#9670;&#160;</a></span>handleButtonUp()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -313,7 +344,7 @@ Private Attributes</h2></td></tr>
         <tr>
           <td class="memname">void KeyboardMouseExecutor::handleButtonUp </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structButtonInput.html">ButtonInput</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>buttonInput</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>binding</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -474,6 +505,35 @@ Private Attributes</h2></td></tr>
   </td>
   <td class="mlabels-right">
 <span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a44160906267cf516d7d557be65e3dae6" name="a44160906267cf516d7d557be65e3dae6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44160906267cf516d7d557be65e3dae6">&#9670;&#160;</a></span>setMouseButton()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void KeyboardMouseExecutor::setMouseButton </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="input__types_8hpp.html#af5fb1c855e4857f45b94220718c66b63">MouseButton</a></td>          <td class="paramname"><span class="paramname"><em>button</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>down</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">

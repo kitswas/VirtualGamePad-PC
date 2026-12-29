@@ -133,17 +133,16 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('settings_8hpp.
   <div class="headertitle"><div class="title">settings.hpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;<a class="el" href="settings__singleton_8hpp.html">settings_singleton.hpp</a>&quot;</code><br />
-<code>#include &lt;QDir&gt;</code><br />
+<div class="textblock"><code>#include &lt;QString&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for settings.hpp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="settings_8hpp__incl.svg" width="938" height="359"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="settings_8hpp__incl.svg" width="191" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="settings_8hpp__dep__incl.svg" width="528" height="131"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="settings_8hpp__dep__incl.svg" width="191" height="131"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
@@ -151,187 +150,13 @@ Namespaces</h2></td></tr>
 <tr class="memitem:setting_5Fkeys" id="r_setting_5Fkeys"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html">setting_keys</a></td></tr>
 <tr class="memdesc:namespacesetting__keys"><td class="mdescLeft">&#160;</td><td class="mdescRight">A namespace to maintain the key names for settings. <br /></td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:a3d2e3476b8369ffee99d6dae6a2f9682" id="r_a3d2e3476b8369ffee99d6dae6a2f9682"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682">setting_keys::button_keys</a> { <br />
-&#160;&#160;<a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a168cf061f68be3ba99e44b3a8f48e049">setting_keys::A</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682afafc5d7ccbe13da3905e3b3ff612d821">setting_keys::B</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aa04424fa5aa97e40d49869906c5d9624">setting_keys::X</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ada2ef93819710a8b75346f6c36686ac8">setting_keys::Y</a>
-, <br />
-&#160;&#160;<a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682adc05654ee151e72e8e3aa7a579debcd7">setting_keys::RSHDR</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682af4136cfbc34d94e141b88e1836d19a30">setting_keys::LSHDR</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ab75be7d7493a6b7f831131c83eb17b73">setting_keys::DPADDOWN</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a455f2569e894edd8b3637701d2c2c651">setting_keys::DPADUP</a>
-, <br />
-&#160;&#160;<a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a340355d93f65f0f079c5d226784407ae">setting_keys::DPADRIGHT</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ab18f22fe611e9c275deea805466e58ab">setting_keys::DPADLEFT</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a90756b81ad2a40d3bab1222136f33055">setting_keys::VIEW</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aac8d153069f1b4503022bc088fd14549">setting_keys::MENU</a>
-, <br />
-&#160;&#160;<a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a7feddc1267e472f0ee80443f6b8c41c8">setting_keys::LTHUMB</a>
-, <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aa0d85a5c28cdcea1726727bed2729199">setting_keys::RTHUMB</a>
-<br />
- }</td></tr>
-<tr class="memitem:ab44d7f329983d1f9eafe5ad28638391a" id="r_ab44d7f329983d1f9eafe5ad28638391a"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391a">setting_keys::thumbstick_keys</a> { <br />
-&#160;&#160;<a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa4da738793d8c919af697c27c707bd6f1">setting_keys::LeftThumbstick</a>
-, <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa5b5c67ac2df2400a383f09f4a9ed5e12">setting_keys::LeftThumbstickUpKey</a>
-, <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aab6f9bdc320262c492f9d09e1e74e211c">setting_keys::LeftThumbstickDownKey</a>
-, <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa00f4cd9743686fae175f3bcaba6b17d1">setting_keys::LeftThumbstickLeftKey</a>
-, <br />
-&#160;&#160;<a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aae586a44e77f260a06c17c777e872dccb">setting_keys::LeftThumbstickRightKey</a>
-, <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa6315b8890ad10a72b27d1847e0af5623">setting_keys::RightThumbstick</a>
-, <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa2a4a86a7f50de80461b6cd6960637201">setting_keys::RightThumbstickUpKey</a>
-, <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa3bca4ec671e800ef9ecc5fb59e2c0e38">setting_keys::RightThumbstickDownKey</a>
-, <br />
-&#160;&#160;<a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa23e5db24ed5eea14ec7726f360d900da">setting_keys::RightThumbstickLeftKey</a>
-, <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aac80be00f43f947b53551f7324382b206">setting_keys::RightThumbstickRightKey</a>
-<br />
- }</td></tr>
-<tr class="memitem:a2ad197417befb8c53b0283bbd7b36839" id="r_a2ad197417befb8c53b0283bbd7b36839"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839">setting_keys::trigger_keys</a> { <a class="el" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839aa5de16d2f48c098ee04a9b02c04a904d">setting_keys::LeftTriggerKey</a>
-, <a class="el" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839ac8503c1d46e482866f756a2323fd070d">setting_keys::LeftTriggerThreshold</a>
-, <a class="el" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839a8ece1947e469b93adcbd7ab3551149ad">setting_keys::RightTriggerKey</a>
-, <a class="el" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839a1944f037b28725622e4c0509da605a60">setting_keys::RightTriggerThreshold</a>
- }</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
 <tr class="memitem:af8e79629a7c9897382570511a4ea7d4e" id="r_af8e79629a7c9897382570511a4ea7d4e"><td class="memItemLeft">const QString&#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html#af8e79629a7c9897382570511a4ea7d4e">setting_keys::mouse_sensitivity</a> = &quot;mouse_setting/mouse_sensitivity&quot;</td></tr>
 <tr class="memitem:a485f80057bbbd4c63a6a31195f864d3a" id="r_a485f80057bbbd4c63a6a31195f864d3a"><td class="memItemLeft">const QString&#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html#a485f80057bbbd4c63a6a31195f864d3a">setting_keys::executor_type</a> = &quot;server/executor_type&quot;</td></tr>
 <tr class="memitem:a8b5e9503cde2d0dc3531a3b74c3d15b5" id="r_a8b5e9503cde2d0dc3531a3b74c3d15b5"><td class="memItemLeft">const QString&#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html#a8b5e9503cde2d0dc3531a3b74c3d15b5">setting_keys::server_port</a> = &quot;server/port&quot;</td></tr>
-<tr class="memitem:a03b1c756b834b494f0d2bff3f141d0cb" id="r_a03b1c756b834b494f0d2bff3f141d0cb"><td class="memItemLeft">const QMap&lt; <a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682">setting_keys::button_keys</a>, QString &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a03b1c756b834b494f0d2bff3f141d0cb">button_settings</a></td></tr>
-<tr class="memitem:a65397c3aaf211bb4b2f677b42d910130" id="r_a65397c3aaf211bb4b2f677b42d910130"><td class="memItemLeft">const QMap&lt; <a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391a">setting_keys::thumbstick_keys</a>, QString &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a65397c3aaf211bb4b2f677b42d910130">thumbstick_settings</a></td></tr>
-<tr class="memitem:aad4fe2e582c44b1a45997a5263ae2f45" id="r_aad4fe2e582c44b1a45997a5263ae2f45"><td class="memItemLeft">const QMap&lt; <a class="el" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839">setting_keys::trigger_keys</a>, QString &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aad4fe2e582c44b1a45997a5263ae2f45">trigger_settings</a></td></tr>
+<tr class="memitem:a618a6174407c6a93ddd8d507ea40b01e" id="r_a618a6174407c6a93ddd8d507ea40b01e"><td class="memItemLeft">const QString&#160;</td><td class="memItemRight"><a class="el" href="namespacesetting__keys.html#a618a6174407c6a93ddd8d507ea40b01e">setting_keys::profiles_active</a> = &quot;profiles/active&quot;</td></tr>
 </table>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a03b1c756b834b494f0d2bff3f141d0cb" name="a03b1c756b834b494f0d2bff3f141d0cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a03b1c756b834b494f0d2bff3f141d0cb">&#9670;&#160;</a></span>button_settings</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">const QMap&lt;<a class="el" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682">setting_keys::button_keys</a>, QString&gt; button_settings</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">                              = {</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a168cf061f68be3ba99e44b3a8f48e049">setting_keys::button_keys::A</a>, <span class="stringliteral">&quot;buttons/A&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682afafc5d7ccbe13da3905e3b3ff612d821">setting_keys::button_keys::B</a>, <span class="stringliteral">&quot;buttons/B&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aa04424fa5aa97e40d49869906c5d9624">setting_keys::button_keys::X</a>, <span class="stringliteral">&quot;buttons/X&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ada2ef93819710a8b75346f6c36686ac8">setting_keys::button_keys::Y</a>, <span class="stringliteral">&quot;buttons/Y&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682adc05654ee151e72e8e3aa7a579debcd7">setting_keys::button_keys::RSHDR</a>, <span class="stringliteral">&quot;buttons/RS&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682af4136cfbc34d94e141b88e1836d19a30">setting_keys::button_keys::LSHDR</a>, <span class="stringliteral">&quot;buttons/LS&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ab75be7d7493a6b7f831131c83eb17b73">setting_keys::button_keys::DPADDOWN</a>, <span class="stringliteral">&quot;buttons/DPADDOWN&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a455f2569e894edd8b3637701d2c2c651">setting_keys::button_keys::DPADUP</a>, <span class="stringliteral">&quot;buttons/DPADUP&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a340355d93f65f0f079c5d226784407ae">setting_keys::button_keys::DPADRIGHT</a>, <span class="stringliteral">&quot;buttons/DPADRIGHT&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ab18f22fe611e9c275deea805466e58ab">setting_keys::button_keys::DPADLEFT</a>, <span class="stringliteral">&quot;buttons/DPADLEFT&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a90756b81ad2a40d3bab1222136f33055">setting_keys::button_keys::VIEW</a>, <span class="stringliteral">&quot;buttons/VIEW&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aac8d153069f1b4503022bc088fd14549">setting_keys::button_keys::MENU</a>, <span class="stringliteral">&quot;buttons/MENU&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a7feddc1267e472f0ee80443f6b8c41c8">setting_keys::button_keys::LTHUMB</a>, <span class="stringliteral">&quot;buttons/LTHUMB&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aa0d85a5c28cdcea1726727bed2729199">setting_keys::button_keys::RTHUMB</a>, <span class="stringliteral">&quot;buttons/RTHUMB&quot;</span>}}</div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682a168cf061f68be3ba99e44b3a8f48e049"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a168cf061f68be3ba99e44b3a8f48e049">setting_keys::A</a></div><div class="ttdeci">@ A</div><div class="ttdef"><b>Definition</b> settings.hpp:28</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682a340355d93f65f0f079c5d226784407ae"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a340355d93f65f0f079c5d226784407ae">setting_keys::DPADRIGHT</a></div><div class="ttdeci">@ DPADRIGHT</div><div class="ttdef"><b>Definition</b> settings.hpp:36</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682a455f2569e894edd8b3637701d2c2c651"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a455f2569e894edd8b3637701d2c2c651">setting_keys::DPADUP</a></div><div class="ttdeci">@ DPADUP</div><div class="ttdef"><b>Definition</b> settings.hpp:35</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682a7feddc1267e472f0ee80443f6b8c41c8"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a7feddc1267e472f0ee80443f6b8c41c8">setting_keys::LTHUMB</a></div><div class="ttdeci">@ LTHUMB</div><div class="ttdef"><b>Definition</b> settings.hpp:40</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682a90756b81ad2a40d3bab1222136f33055"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a90756b81ad2a40d3bab1222136f33055">setting_keys::VIEW</a></div><div class="ttdeci">@ VIEW</div><div class="ttdef"><b>Definition</b> settings.hpp:38</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682aa04424fa5aa97e40d49869906c5d9624"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aa04424fa5aa97e40d49869906c5d9624">setting_keys::X</a></div><div class="ttdeci">@ X</div><div class="ttdef"><b>Definition</b> settings.hpp:30</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682aa0d85a5c28cdcea1726727bed2729199"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aa0d85a5c28cdcea1726727bed2729199">setting_keys::RTHUMB</a></div><div class="ttdeci">@ RTHUMB</div><div class="ttdef"><b>Definition</b> settings.hpp:41</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682aac8d153069f1b4503022bc088fd14549"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aac8d153069f1b4503022bc088fd14549">setting_keys::MENU</a></div><div class="ttdeci">@ MENU</div><div class="ttdef"><b>Definition</b> settings.hpp:39</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682ab18f22fe611e9c275deea805466e58ab"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ab18f22fe611e9c275deea805466e58ab">setting_keys::DPADLEFT</a></div><div class="ttdeci">@ DPADLEFT</div><div class="ttdef"><b>Definition</b> settings.hpp:37</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682ab75be7d7493a6b7f831131c83eb17b73"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ab75be7d7493a6b7f831131c83eb17b73">setting_keys::DPADDOWN</a></div><div class="ttdeci">@ DPADDOWN</div><div class="ttdef"><b>Definition</b> settings.hpp:34</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682ada2ef93819710a8b75346f6c36686ac8"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682ada2ef93819710a8b75346f6c36686ac8">setting_keys::Y</a></div><div class="ttdeci">@ Y</div><div class="ttdef"><b>Definition</b> settings.hpp:31</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682adc05654ee151e72e8e3aa7a579debcd7"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682adc05654ee151e72e8e3aa7a579debcd7">setting_keys::RSHDR</a></div><div class="ttdeci">@ RSHDR</div><div class="ttdef"><b>Definition</b> settings.hpp:32</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682af4136cfbc34d94e141b88e1836d19a30"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682af4136cfbc34d94e141b88e1836d19a30">setting_keys::LSHDR</a></div><div class="ttdeci">@ LSHDR</div><div class="ttdef"><b>Definition</b> settings.hpp:33</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a3d2e3476b8369ffee99d6dae6a2f9682afafc5d7ccbe13da3905e3b3ff612d821"><div class="ttname"><a href="namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682afafc5d7ccbe13da3905e3b3ff612d821">setting_keys::B</a></div><div class="ttdeci">@ B</div><div class="ttdef"><b>Definition</b> settings.hpp:29</div></div>
-</div><!-- fragment --><p>A Qmap to map the keys in namespace to corresponding settings name in string format. Used for profile .ini files only, not for VirtualGamePad.ini. </p>
-
-</div>
-</div>
-<a id="a65397c3aaf211bb4b2f677b42d910130" name="a65397c3aaf211bb4b2f677b42d910130"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a65397c3aaf211bb4b2f677b42d910130">&#9670;&#160;</a></span>thumbstick_settings</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">const QMap&lt;<a class="el" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391a">setting_keys::thumbstick_keys</a>, QString&gt; thumbstick_settings</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">                                  = {</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa4da738793d8c919af697c27c707bd6f1">setting_keys::thumbstick_keys::LeftThumbstick</a>, <span class="stringliteral">&quot;thumbsticks/LeftThumbstickMode&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa5b5c67ac2df2400a383f09f4a9ed5e12">setting_keys::thumbstick_keys::LeftThumbstickUpKey</a>, <span class="stringliteral">&quot;thumbsticks/LeftThumbstickUp&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aab6f9bdc320262c492f9d09e1e74e211c">setting_keys::thumbstick_keys::LeftThumbstickDownKey</a>, <span class="stringliteral">&quot;thumbsticks/LeftThumbstickDown&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa00f4cd9743686fae175f3bcaba6b17d1">setting_keys::thumbstick_keys::LeftThumbstickLeftKey</a>, <span class="stringliteral">&quot;thumbsticks/LeftThumbstickLeft&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aae586a44e77f260a06c17c777e872dccb">setting_keys::thumbstick_keys::LeftThumbstickRightKey</a>, <span class="stringliteral">&quot;thumbsticks/LeftThumbstickRight&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa6315b8890ad10a72b27d1847e0af5623">setting_keys::thumbstick_keys::RightThumbstick</a>, <span class="stringliteral">&quot;thumbsticks/RightThumbstickMode&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa2a4a86a7f50de80461b6cd6960637201">setting_keys::thumbstick_keys::RightThumbstickUpKey</a>, <span class="stringliteral">&quot;thumbsticks/RightThumbstickUp&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa3bca4ec671e800ef9ecc5fb59e2c0e38">setting_keys::thumbstick_keys::RightThumbstickDownKey</a>, <span class="stringliteral">&quot;thumbsticks/RightThumbstickDown&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa23e5db24ed5eea14ec7726f360d900da">setting_keys::thumbstick_keys::RightThumbstickLeftKey</a>, <span class="stringliteral">&quot;thumbsticks/RightThumbstickLeft&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aac80be00f43f947b53551f7324382b206">setting_keys::thumbstick_keys::RightThumbstickRightKey</a>, <span class="stringliteral">&quot;thumbsticks/RightThumbstickRight&quot;</span>}}</div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aa00f4cd9743686fae175f3bcaba6b17d1"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa00f4cd9743686fae175f3bcaba6b17d1">setting_keys::LeftThumbstickLeftKey</a></div><div class="ttdeci">@ LeftThumbstickLeftKey</div><div class="ttdef"><b>Definition</b> settings.hpp:49</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aa23e5db24ed5eea14ec7726f360d900da"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa23e5db24ed5eea14ec7726f360d900da">setting_keys::RightThumbstickLeftKey</a></div><div class="ttdeci">@ RightThumbstickLeftKey</div><div class="ttdef"><b>Definition</b> settings.hpp:54</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aa2a4a86a7f50de80461b6cd6960637201"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa2a4a86a7f50de80461b6cd6960637201">setting_keys::RightThumbstickUpKey</a></div><div class="ttdeci">@ RightThumbstickUpKey</div><div class="ttdef"><b>Definition</b> settings.hpp:52</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aa3bca4ec671e800ef9ecc5fb59e2c0e38"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa3bca4ec671e800ef9ecc5fb59e2c0e38">setting_keys::RightThumbstickDownKey</a></div><div class="ttdeci">@ RightThumbstickDownKey</div><div class="ttdef"><b>Definition</b> settings.hpp:53</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aa4da738793d8c919af697c27c707bd6f1"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa4da738793d8c919af697c27c707bd6f1">setting_keys::LeftThumbstick</a></div><div class="ttdeci">@ LeftThumbstick</div><div class="ttdef"><b>Definition</b> settings.hpp:46</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aa5b5c67ac2df2400a383f09f4a9ed5e12"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa5b5c67ac2df2400a383f09f4a9ed5e12">setting_keys::LeftThumbstickUpKey</a></div><div class="ttdeci">@ LeftThumbstickUpKey</div><div class="ttdef"><b>Definition</b> settings.hpp:47</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aa6315b8890ad10a72b27d1847e0af5623"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aa6315b8890ad10a72b27d1847e0af5623">setting_keys::RightThumbstick</a></div><div class="ttdeci">@ RightThumbstick</div><div class="ttdef"><b>Definition</b> settings.hpp:51</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aab6f9bdc320262c492f9d09e1e74e211c"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aab6f9bdc320262c492f9d09e1e74e211c">setting_keys::LeftThumbstickDownKey</a></div><div class="ttdeci">@ LeftThumbstickDownKey</div><div class="ttdef"><b>Definition</b> settings.hpp:48</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aac80be00f43f947b53551f7324382b206"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aac80be00f43f947b53551f7324382b206">setting_keys::RightThumbstickRightKey</a></div><div class="ttdeci">@ RightThumbstickRightKey</div><div class="ttdef"><b>Definition</b> settings.hpp:55</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_ab44d7f329983d1f9eafe5ad28638391aae586a44e77f260a06c17c777e872dccb"><div class="ttname"><a href="namespacesetting__keys.html#ab44d7f329983d1f9eafe5ad28638391aae586a44e77f260a06c17c777e872dccb">setting_keys::LeftThumbstickRightKey</a></div><div class="ttdeci">@ LeftThumbstickRightKey</div><div class="ttdef"><b>Definition</b> settings.hpp:50</div></div>
-</div><!-- fragment --><p>A QMap to map thumbstick keys to corresponding settings names in string format. Used for profile .ini files only, not for VirtualGamePad.ini. </p>
-
-</div>
-</div>
-<a id="aad4fe2e582c44b1a45997a5263ae2f45" name="aad4fe2e582c44b1a45997a5263ae2f45"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aad4fe2e582c44b1a45997a5263ae2f45">&#9670;&#160;</a></span>trigger_settings</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">const QMap&lt;<a class="el" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839">setting_keys::trigger_keys</a>, QString&gt; trigger_settings</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<b>Initial value:</b><div class="fragment"><div class="line">                               = {</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839aa5de16d2f48c098ee04a9b02c04a904d">setting_keys::trigger_keys::LeftTriggerKey</a>, <span class="stringliteral">&quot;triggers/LeftTriggerKey&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839ac8503c1d46e482866f756a2323fd070d">setting_keys::trigger_keys::LeftTriggerThreshold</a>, <span class="stringliteral">&quot;triggers/LeftTriggerThreshold&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839a8ece1947e469b93adcbd7ab3551149ad">setting_keys::trigger_keys::RightTriggerKey</a>, <span class="stringliteral">&quot;triggers/RightTriggerKey&quot;</span>},</div>
-<div class="line">{<a class="code hl_enumvalue" href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839a1944f037b28725622e4c0509da605a60">setting_keys::trigger_keys::RightTriggerThreshold</a>, <span class="stringliteral">&quot;triggers/RightTriggerThreshold&quot;</span>}}</div>
-<div class="ttc" id="anamespacesetting__keys_html_a2ad197417befb8c53b0283bbd7b36839a1944f037b28725622e4c0509da605a60"><div class="ttname"><a href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839a1944f037b28725622e4c0509da605a60">setting_keys::RightTriggerThreshold</a></div><div class="ttdeci">@ RightTriggerThreshold</div><div class="ttdef"><b>Definition</b> settings.hpp:63</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a2ad197417befb8c53b0283bbd7b36839a8ece1947e469b93adcbd7ab3551149ad"><div class="ttname"><a href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839a8ece1947e469b93adcbd7ab3551149ad">setting_keys::RightTriggerKey</a></div><div class="ttdeci">@ RightTriggerKey</div><div class="ttdef"><b>Definition</b> settings.hpp:62</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a2ad197417befb8c53b0283bbd7b36839aa5de16d2f48c098ee04a9b02c04a904d"><div class="ttname"><a href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839aa5de16d2f48c098ee04a9b02c04a904d">setting_keys::LeftTriggerKey</a></div><div class="ttdeci">@ LeftTriggerKey</div><div class="ttdef"><b>Definition</b> settings.hpp:60</div></div>
-<div class="ttc" id="anamespacesetting__keys_html_a2ad197417befb8c53b0283bbd7b36839ac8503c1d46e482866f756a2323fd070d"><div class="ttname"><a href="namespacesetting__keys.html#a2ad197417befb8c53b0283bbd7b36839ac8503c1d46e482866f756a2323fd070d">setting_keys::LeftTriggerThreshold</a></div><div class="ttdeci">@ LeftTriggerThreshold</div><div class="ttdef"><b>Definition</b> settings.hpp:61</div></div>
-</div><!-- fragment --><p>A QMap to map trigger keys to corresponding settings names in string format. Used for profile .ini files only, not for VirtualGamePad.ini. </p>
-
-</div>
-</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

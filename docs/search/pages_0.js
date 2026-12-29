@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['artifacts_20location_0',['Build Artifacts Location',['../md_Build.html#build-artifacts-location',1,'']]],
-  ['avoiding_20common_20issues_1',['Avoiding Common Issues',['../md_Build.html#avoiding-common-issues',1,'']]]
+  ['1_20migration_0',['Legacy (schema version 1) migration',['../md_documentation_2keymap-profiles.html#legacy-schema-version-1-migration',1,'']]]
 ];

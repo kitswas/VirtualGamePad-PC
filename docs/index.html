@@ -172,12 +172,15 @@ How it works</h1>
 </ul>
 </li>
 <li>Keymap Profiles: <br  />
- Users can define custom keymap profiles for different games or applications. Profiles are managed via the GUI and stored locally.</li>
+ Users can define custom keymap profiles for different games or applications. Profiles are managed via the GUI and stored locally. See <a class="el" href="md_documentation_2keymap-profiles.html" title="Keymap Profiles">Keymap profiles</a> for the profile format, portable key bindings, layout-aware labels, and migration from older profiles.</li>
 <li>System-Level Input Injection: <br  />
  The server synthesizes input events at the OS level, allowing control of any application. <em>No external drivers are needed.</em></li>
 <li>Security and Privacy: <br  />
  All communication is local (Wi-Fi/LAN). No ads, tracking, or telemetry. Source code is open for review.</li>
 </ol>
+<h1 class="doxsection"><a class="anchor" id="command-line-options"></a>
+Command-line Options</h1>
+<p>See <a class="el" href="md_documentation_2command-line.html" title="Command-line Options">Command-line options</a> for <span class="tt">--start</span>, <span class="tt">--log-level</span>, <span class="tt">--help</span>, and <span class="tt">--version</span>.</p>
 <h1 class="doxsection"><a class="anchor" id="source-layout"></a>
 Source Layout</h1>
 <ul>
@@ -185,12 +188,14 @@ Source Layout</h1>
 <li>res - Resources (like icons and logos)</li>
 <li>VGP_Data_Exchange - Communication protocol implementation</li>
 <li>third-party-libs - External libraries (e.g., QR code generator)</li>
-<li>docs - Doxygen documentation output</li>
+<li>documentation - Source topic documentation (e.g., keymap profiles)</li>
+<li>docs - Generated Doxygen documentation output</li>
 <li>cmake - CMake modules for platform setup</li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="build-instructions"></a>
 Build Instructions</h1>
-<p>See <a class="el" href="md_Build.html" title="Build Instructions">the build document</a> for detailed build instructions.</p>
+<p>See <a class="el" href="md_Build.html" title="Build Instructions">the build document</a> for detailed build instructions, including Linux Flatpak packaging.</p>
+<p>Linux releases are distributed via <a href="https://flathub.org/apps/io.github.kitswas.VirtualGamePad-PC">Flathub</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="generating-documentation"></a>
 Generating Documentation</h2>
 <p>This project uses <a href="https://www.doxygen.nl/index.html">Doxygen</a> to generate documentation. <br  />

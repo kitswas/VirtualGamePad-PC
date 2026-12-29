@@ -1,0 +1,15 @@
+<map id="src/networking/connection_metrics.cpp" name="src/networking/connection_metrics.cpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="248,5,440,50"/>
+<area shape="rect" id="Node000002" href="$connection__metrics_8hpp.html" title=" " alt="" coords="101,98,278,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="306,49,229,93,226,88,301,52"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="302,98,386,126"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="346,48,346,84,342,81,343,53"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="411,98,469,126"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="370,48,416,88,410,87,369,53"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,174,126,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="170,126,102,168,99,163,165,127"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="150,174,229,201"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="191,124,192,159,187,157,188,128"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="252,174,308,201"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="207,124,255,164,250,164,205,129"/>
+</map>

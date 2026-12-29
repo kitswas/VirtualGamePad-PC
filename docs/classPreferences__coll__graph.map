@@ -1,5 +1,9 @@
 <map id="Preferences" name="Preferences">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,81,104,109"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="16,5,93,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="56,47,57,81,52,80,53,51"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="120,106,218,134"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,83,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="73,40,155,104,150,107,71,45"/>
+<area shape="rect" id="Node000003" href="$classSettingsSession.html" title="Editable settings and profile draft backed by files on commit()." alt="" coords="107,5,232,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="171,47,172,106,167,104,167,50"/>
+<area shape="rect" id="Node000004" href="$classinput__keys_1_1KeyLabels.html" title="Resolves user&#45;facing key labels for the active OS keyboard layout." alt="" coords="256,5,421,33"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="313,42,253,84,204,108,202,103,251,80,308,43"/>
 </map>

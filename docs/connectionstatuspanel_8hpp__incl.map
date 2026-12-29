@@ -1,0 +1,19 @@
+<map id="src/ui/connectionstatuspanel.hpp" name="src/ui/connectionstatuspanel.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="310,5,546,33"/>
+<area shape="rect" id="Node000002" href="$connection__metrics_8hpp.html" title=" " alt="" coords="99,81,280,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="387,35,268,78,266,73,392,32"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="304,90,376,117"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="416,32,367,81,364,77,412,35"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="401,90,455,117"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="430,32,430,75,426,73,426,36"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="479,90,548,117"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="443,31,492,79,487,79,441,36"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="573,90,649,117"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="458,31,571,83,565,83,457,36"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,174,126,201"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="160,125,99,167,96,163,154,127"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="150,174,229,201"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="191,124,192,159,187,157,188,128"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="252,174,308,201"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="214,124,257,163,252,163,212,129"/>
+</map>

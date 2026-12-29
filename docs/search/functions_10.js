@@ -1,13 +1,21 @@
 var searchData=
 [
-  ['reedsolomoncomputedivisor_0',['reedSolomonComputeDivisor',['../classqrcodegen_1_1QrCode.html#a2c7979a390cd5c07ea230acdcf86e50d',1,'qrcodegen::QrCode']]],
-  ['reedsolomoncomputeremainder_1',['reedSolomonComputeRemainder',['../classqrcodegen_1_1QrCode.html#a3c954e1f91a8dd68cc512a5bb3512bb9',1,'qrcodegen::QrCode']]],
-  ['reedsolomonmultiply_2',['reedSolomonMultiply',['../classqrcodegen_1_1QrCode.html#a76e3078db70e0fbf0fb264388f8abad1',1,'qrcodegen::QrCode']]],
-  ['refresh_5fprofile_5flist_3',['refresh_profile_list',['../classPreferences.html#a982c45bae6923f5c9b160d2a904176a5',1,'Preferences']]],
-  ['resettodefaults_4',['resetToDefaults',['../classSettingsSingleton.html#afa04bd378ac60e7c9f9ff0d51e449cec',1,'SettingsSingleton']]],
-  ['restore_5fdefaults_5',['restore_defaults',['../classPreferences.html#a558d16bfffcf74634fca13e19f200f38',1,'Preferences']]],
-  ['rightclick_6',['rightClick',['../classMouseInjector.html#ac278121225ceb81cb9a13d1a3e5c08f1',1,'MouseInjector']]],
-  ['rightdown_7',['rightDown',['../classMouseInjector.html#a37fbd990f4785f22c0bcf13a7d8ee96c',1,'MouseInjector']]],
-  ['rightthumbmousemove_8',['rightThumbMouseMove',['../classKeymapProfile.html#a97962fa175dc1d6ca840a484cea9afd5',1,'KeymapProfile']]],
-  ['rightup_9',['rightUp',['../classMouseInjector.html#aa7e5ef266c74f3d705d1acc71e70ab56',1,'MouseInjector']]]
+  ['recordrecentinterval_0',['recordRecentInterval',['../classConnectionMetrics.html#a42a89eb6d6014d883ef50d5bb23bfff3',1,'ConnectionMetrics']]],
+  ['recordrequest_1',['recordRequest',['../classConnectionMetrics.html#a4deb46a472c5b0b8fa8911f8e78f688c',1,'ConnectionMetrics']]],
+  ['recordsessioninterval_2',['recordSessionInterval',['../classConnectionMetrics.html#a9165d85fd7ed4786dde90f491283c03c',1,'ConnectionMetrics']]],
+  ['reedsolomoncomputedivisor_3',['reedSolomonComputeDivisor',['../classqrcodegen_1_1QrCode.html#a2c7979a390cd5c07ea230acdcf86e50d',1,'qrcodegen::QrCode']]],
+  ['reedsolomoncomputeremainder_4',['reedSolomonComputeRemainder',['../classqrcodegen_1_1QrCode.html#a3c954e1f91a8dd68cc512a5bb3512bb9',1,'qrcodegen::QrCode']]],
+  ['reedsolomonmultiply_5',['reedSolomonMultiply',['../classqrcodegen_1_1QrCode.html#a76e3078db70e0fbf0fb264388f8abad1',1,'qrcodegen::QrCode']]],
+  ['refresh_5fprofile_5flist_6',['refresh_profile_list',['../classPreferences.html#a982c45bae6923f5c9b160d2a904176a5',1,'Preferences']]],
+  ['refreshconnectionview_7',['refreshConnectionView',['../classServer.html#aff60a9b35c4ee8c4aa4f2b8d77d68f35',1,'Server']]],
+  ['reset_8',['reset',['../classConnectionMetrics.html#a860f8646aa83c989f11d2b3ebb185699',1,'ConnectionMetrics']]],
+  ['resettodefaults_9',['resetToDefaults',['../classKeymapProfile.html#a1500a12c723e04aa991fe413789a41dd',1,'KeymapProfile']]],
+  ['restore_5fdefaults_10',['restore_defaults',['../classPreferences.html#a558d16bfffcf74634fca13e19f200f38',1,'Preferences']]],
+  ['restoredefaults_11',['restoreDefaults',['../classSettingsSession.html#a4d811ad9d3da2da92dd2e1af4dae4466',1,'SettingsSession']]],
+  ['rightclick_12',['rightClick',['../classMouseInjector.html#ac278121225ceb81cb9a13d1a3e5c08f1',1,'MouseInjector']]],
+  ['rightdown_13',['rightDown',['../classMouseInjector.html#a37fbd990f4785f22c0bcf13a7d8ee96c',1,'MouseInjector']]],
+  ['rightup_14',['rightUp',['../classMouseInjector.html#aa7e5ef266c74f3d705d1acc71e70ab56',1,'MouseInjector']]],
+  ['rowforlinuxkey_15',['rowForLinuxKey',['../namespaceinput__keys.html#a45b792e357919230098b805ee9edb2d1',1,'input_keys']]],
+  ['rowforusage_16',['rowForUsage',['../namespaceinput__keys.html#a0493eaa17b2c89132c1daee305d61444',1,'input_keys']]],
+  ['rowforwindowsscan_17',['rowForWindowsScan',['../namespaceinput__keys.html#a8fa632d827d3ef4a72c8fa93563855d0',1,'input_keys']]]
 ];

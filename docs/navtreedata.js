@@ -47,13 +47,25 @@ var NAVTREE =
         [ "Build Artifacts Location", "md_Build.html#build-artifacts-location", null ]
       ] ]
     ] ],
+    [ "Command-line Options", "md_documentation_2command-line.html", [
+      [ "<span class=\"tt\">--start</span>", "md_documentation_2command-line.html#autotoc_md--start", null ],
+      [ "<span class=\"tt\">--log-level</span>", "md_documentation_2command-line.html#autotoc_md--log-level", null ]
+    ] ],
+    [ "Keymap Profiles", "md_documentation_2keymap-profiles.html", [
+      [ "Where profiles are stored", "md_documentation_2keymap-profiles.html#where-profiles-are-stored", null ],
+      [ "Session draft and commit", "md_documentation_2keymap-profiles.html#session-draft-and-commit", null ],
+      [ "Profile format (schema version 2)", "md_documentation_2keymap-profiles.html#profile-format-schema-version-2", null ],
+      [ "Portable key bindings", "md_documentation_2keymap-profiles.html#portable-key-bindings", null ],
+      [ "Legacy (schema version 1) migration", "md_documentation_2keymap-profiles.html#legacy-schema-version-1-migration", null ],
+      [ "Layout-aware key labels", "md_documentation_2keymap-profiles.html#layout-aware-key-labels", null ]
+    ] ],
     [ "Namespaces", "namespaces.html", [
       [ "Namespace List", "namespaces.html", "namespaces_dup" ],
       [ "Namespace Members", "namespacemembers.html", [
         [ "All", "namespacemembers.html", null ],
+        [ "Functions", "namespacemembers_func.html", null ],
         [ "Variables", "namespacemembers_vars.html", null ],
-        [ "Enumerations", "namespacemembers_enum.html", null ],
-        [ "Enumerator", "namespacemembers_eval.html", null ]
+        [ "Enumerations", "namespacemembers_enum.html", null ]
       ] ]
     ] ],
     [ "Classes", "annotated.html", [
@@ -64,7 +76,8 @@ var NAVTREE =
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", null ],
-        [ "Enumerations", "functions_enum.html", null ]
+        [ "Enumerations", "functions_enum.html", null ],
+        [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
     [ "Files", "files.html", [
@@ -84,8 +97,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Colfer_8c.html",
-"classSettingsSingleton.html#a6168513fffdec0324b04d5b2275e31a6",
-"functions_l.html"
+"classPreferences.html#aeab369b15d608899e777e91dc9a862c6",
+"classqrcodegen_1_1QrSegment_1_1Mode.html",
+"namespaceconnection__metrics.html#ac4aa4c37740d9289953a02e3ccea16ab"
 ];
 
 const SYNCONMSG = 'click to disable panel synchronization';

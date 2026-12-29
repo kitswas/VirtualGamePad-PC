@@ -1,0 +1,20 @@
+<map id="src/settings/settings_session.hpp" name="src/settings/settings_session.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="446,5,598,50"/>
+<area shape="rect" id="Node000002" href="$settings__session_8cpp.html" title=" " alt="" coords="270,98,422,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="468,57,389,100,386,95,463,59"/>
+<area shape="rect" id="Node000003" href="$settings__singleton_8hpp.html" title=" " alt="" coords="446,98,598,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="523,64,524,99,519,96,520,68"/>
+<area shape="rect" id="Node000008" href="$preferences_8hpp.html" title=" " alt="" coords="622,106,787,134"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="580,55,681,106,675,106,579,60"/>
+<area shape="rect" id="Node000004" href="$executor_8cpp.html" title=" " alt="" coords="5,199,209,227"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="430,146,172,201,171,196,429,141"/>
+<area shape="rect" id="Node000005" href="$server_8cpp.html" title=" " alt="" coords="233,199,421,227"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="464,149,356,201,354,196,459,150"/>
+<area shape="rect" id="Node000006" href="$settings__singleton_8cpp.html" title=" " alt="" coords="446,191,598,235"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="524,156,524,192,520,189,520,160"/>
+<area shape="rect" id="Node000007" href="$preferences_8cpp.html" title=" " alt="" coords="622,199,786,227"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="580,147,681,199,675,198,578,153"/>
+<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="706,148,706,200,702,197,702,151"/>
+<area shape="rect" id="Node000009" href="$mainmenu_8cpp.html" title=" " alt="" coords="811,199,968,227"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="745,139,865,199,860,198,744,144"/>
+</map>

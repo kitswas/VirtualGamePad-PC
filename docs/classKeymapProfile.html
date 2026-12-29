@@ -135,60 +135,43 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('classKeymapPro
 <div class="contents">
 
 <p><code>#include &lt;keymap_profile.hpp&gt;</code></p>
-<div class="dynheader">
-Inheritance diagram for KeymapProfile:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classKeymapProfile__inherit__graph.svg" width="127" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
-<div class="dynheader">
-Collaboration diagram for KeymapProfile:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="classKeymapProfile__coll__graph.svg" width="127" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-<center><span class="legend">[<a target="top" href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a1d793068639b7eb6cc822ccc548e30f0" id="r_a1d793068639b7eb6cc822ccc548e30f0"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1d793068639b7eb6cc822ccc548e30f0">KeymapProfile</a> ()=default</td></tr>
-<tr class="memitem:a04d5bcaa35240ffac65e00a601667ca8" id="r_a04d5bcaa35240ffac65e00a601667ca8"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a04d5bcaa35240ffac65e00a601667ca8">~KeymapProfile</a> () final=default</td></tr>
-<tr class="memitem:a5892c648372632d0e78f2ec08713d7cc" id="r_a5892c648372632d0e78f2ec08713d7cc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5892c648372632d0e78f2ec08713d7cc">KeymapProfile</a> (const <a class="el" href="classKeymapProfile.html">KeymapProfile</a> &amp;)=default</td></tr>
-<tr class="memitem:abe9431172e604b80cf95c8d78c9b9099" id="r_abe9431172e604b80cf95c8d78c9b9099"><td class="memItemLeft"><a class="el" href="classKeymapProfile.html">KeymapProfile</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#abe9431172e604b80cf95c8d78c9b9099">operator=</a> (const <a class="el" href="classKeymapProfile.html">KeymapProfile</a> &amp;)=default</td></tr>
-<tr class="memitem:a0a119504f02dbdf625ec40a463396a2b" id="r_a0a119504f02dbdf625ec40a463396a2b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a0a119504f02dbdf625ec40a463396a2b">load</a> (const QString &amp;profilePath) noexcept</td></tr>
+<tr class="memitem:ab11c7eb0854208e726540d0c36665e7e" id="r_ab11c7eb0854208e726540d0c36665e7e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab11c7eb0854208e726540d0c36665e7e">KeymapProfile</a> ()</td></tr>
+<tr class="memitem:af5d91b01339d3351bc6bf14a5495a4e2" id="r_af5d91b01339d3351bc6bf14a5495a4e2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#af5d91b01339d3351bc6bf14a5495a4e2">load</a> (const QString &amp;profilePath)</td></tr>
 <tr class="memitem:aa8476e2331d81844f5d487ca0f6434f2" id="r_aa8476e2331d81844f5d487ca0f6434f2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#aa8476e2331d81844f5d487ca0f6434f2">save</a> (const QString &amp;profilePath) const</td></tr>
-<tr class="memitem:a44451cbf0b6f70c1c65abef171ae0a88" id="r_a44451cbf0b6f70c1c65abef171ae0a88"><td class="memItemLeft"><a class="el" href="input__types_8hpp.html#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a>&#160;</td><td class="memItemRight"><a class="el" href="#a44451cbf0b6f70c1c65abef171ae0a88">buttonMap</a> (<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a> btn) const</td></tr>
-<tr class="memitem:a5773f1251e47c596a4742ea57a17ea3f" id="r_a5773f1251e47c596a4742ea57a17ea3f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5773f1251e47c596a4742ea57a17ea3f">setButtonInput</a> (<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a> btn, <a class="el" href="input__types_8hpp.html#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> vk, const QString &amp;displayName)</td></tr>
-<tr class="memitem:a69cf7ea436a7c2d0a8a8009a508afc81" id="r_a69cf7ea436a7c2d0a8a8009a508afc81"><td class="memItemLeft">QString&#160;</td><td class="memItemRight"><a class="el" href="#a69cf7ea436a7c2d0a8a8009a508afc81">buttonDisplayName</a> (<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a> btn) const</td></tr>
-<tr class="memitem:afdf727f2f1d08905d29bbb8cbc5cd2c9" id="r_afdf727f2f1d08905d29bbb8cbc5cd2c9"><td class="memItemLeft"><a class="el" href="structButtonInput.html">ButtonInput</a>&#160;</td><td class="memItemRight"><a class="el" href="#afdf727f2f1d08905d29bbb8cbc5cd2c9">buttonInput</a> (<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a> button) const</td></tr>
-<tr class="memitem:a3b7d153aa341950e3362c5763795d0b1" id="r_a3b7d153aa341950e3362c5763795d0b1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3b7d153aa341950e3362c5763795d0b1">setThumbstickInput</a> (<a class="el" href="input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a> thumb, const <a class="el" href="structThumbstickInput.html">ThumbstickInput</a> &amp;input)</td></tr>
-<tr class="memitem:aeb10743caba7f0475e4748e27a82cd50" id="r_aeb10743caba7f0475e4748e27a82cd50"><td class="memItemLeft"><a class="el" href="structThumbstickInput.html">ThumbstickInput</a>&#160;</td><td class="memItemRight"><a class="el" href="#aeb10743caba7f0475e4748e27a82cd50">thumbstickInput</a> (<a class="el" href="input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a> thumb) const</td></tr>
-<tr class="memitem:a96b1b25dbe1dbdb2f5a873ebc2159c67" id="r_a96b1b25dbe1dbdb2f5a873ebc2159c67"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a96b1b25dbe1dbdb2f5a873ebc2159c67">setTriggerInput</a> (<a class="el" href="input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a> trigger, const <a class="el" href="structTriggerInput.html">TriggerInput</a> &amp;input)</td></tr>
-<tr class="memitem:a2bc290e21c14eaccc01ee7b18f30caa8" id="r_a2bc290e21c14eaccc01ee7b18f30caa8"><td class="memItemLeft"><a class="el" href="structTriggerInput.html">TriggerInput</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2bc290e21c14eaccc01ee7b18f30caa8">triggerInput</a> (<a class="el" href="input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a> trigger) const</td></tr>
-<tr class="memitem:a9fe2984079971f556516872ac9023b08" id="r_a9fe2984079971f556516872ac9023b08"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9fe2984079971f556516872ac9023b08">setLeftThumbMouseMove</a> (bool enabled)</td></tr>
-<tr class="memitem:a23e6d4c42c49f95fbbe24999b569f3f8" id="r_a23e6d4c42c49f95fbbe24999b569f3f8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a23e6d4c42c49f95fbbe24999b569f3f8">leftThumbMouseMove</a> () const</td></tr>
-<tr class="memitem:a80df14d22bd5555455088857ec7b2a2a" id="r_a80df14d22bd5555455088857ec7b2a2a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a80df14d22bd5555455088857ec7b2a2a">setRightThumbMouseMove</a> (bool enabled)</td></tr>
-<tr class="memitem:a97962fa175dc1d6ca840a484cea9afd5" id="r_a97962fa175dc1d6ca840a484cea9afd5"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a97962fa175dc1d6ca840a484cea9afd5">rightThumbMouseMove</a> () const</td></tr>
-<tr class="memitem:af206fa1cc4d8a593fa1fecc0447d9253" id="r_af206fa1cc4d8a593fa1fecc0447d9253"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#af206fa1cc4d8a593fa1fecc0447d9253">initializeDefaultMappings</a> ()</td></tr>
+<tr class="memitem:ad17bb9d71eddea023fedd118bbd9c6b7" id="r_ad17bb9d71eddea023fedd118bbd9c6b7"><td class="memItemLeft"><a class="el" href="structInputBinding.html">InputBinding</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad17bb9d71eddea023fedd118bbd9c6b7">buttonBinding</a> (<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a> button) const</td></tr>
+<tr class="memitem:a71e7f3afe428a5df8c59e88accdb509a" id="r_a71e7f3afe428a5df8c59e88accdb509a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a71e7f3afe428a5df8c59e88accdb509a">setButtonBinding</a> (<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a> button, const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;binding)</td></tr>
+<tr class="memitem:a922fb030e83b8d88ed2914c6691b76aa" id="r_a922fb030e83b8d88ed2914c6691b76aa"><td class="memItemLeft">const <a class="el" href="structThumbstickInput.html">ThumbstickInput</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a922fb030e83b8d88ed2914c6691b76aa">thumbstickInput</a> (<a class="el" href="gamepad__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a> thumb) const</td></tr>
+<tr class="memitem:a3b7d153aa341950e3362c5763795d0b1" id="r_a3b7d153aa341950e3362c5763795d0b1"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3b7d153aa341950e3362c5763795d0b1">setThumbstickInput</a> (<a class="el" href="gamepad__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a> thumb, const <a class="el" href="structThumbstickInput.html">ThumbstickInput</a> &amp;input)</td></tr>
+<tr class="memitem:a56329a712695e19b8d3d2d785623a222" id="r_a56329a712695e19b8d3d2d785623a222"><td class="memItemLeft">const <a class="el" href="structTriggerInput.html">TriggerInput</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a56329a712695e19b8d3d2d785623a222">triggerInput</a> (<a class="el" href="gamepad__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a> trigger) const</td></tr>
+<tr class="memitem:a96b1b25dbe1dbdb2f5a873ebc2159c67" id="r_a96b1b25dbe1dbdb2f5a873ebc2159c67"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a96b1b25dbe1dbdb2f5a873ebc2159c67">setTriggerInput</a> (<a class="el" href="gamepad__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a> trigger, const <a class="el" href="structTriggerInput.html">TriggerInput</a> &amp;input)</td></tr>
+<tr class="memitem:a1500a12c723e04aa991fe413789a41dd" id="r_a1500a12c723e04aa991fe413789a41dd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1500a12c723e04aa991fe413789a41dd">resetToDefaults</a> ()</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a96609052a77fd194bd749f22bebe46db" id="r_a96609052a77fd194bd749f22bebe46db"><td class="memItemLeft">std::map&lt; <a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a>, <a class="el" href="input__types_8hpp.html#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a96609052a77fd194bd749f22bebe46db">buttonMappings</a></td></tr>
-<tr class="memitem:a6bf748a20f8073d247d47bd5e3c62e65" id="r_a6bf748a20f8073d247d47bd5e3c62e65"><td class="memItemLeft">std::map&lt; <a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a>, QString &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6bf748a20f8073d247d47bd5e3c62e65">buttonDisplayNames</a></td></tr>
-<tr class="memitem:a0a51dc8433b9af2ba9f3254a1e811a8c" id="r_a0a51dc8433b9af2ba9f3254a1e811a8c"><td class="memItemLeft">std::map&lt; <a class="el" href="input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a>, <a class="el" href="structThumbstickInput.html">ThumbstickInput</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a0a51dc8433b9af2ba9f3254a1e811a8c">thumbstickMappings</a></td></tr>
-<tr class="memitem:aeb09a8489d490272f5185a999b7fb8c7" id="r_aeb09a8489d490272f5185a999b7fb8c7"><td class="memItemLeft">std::map&lt; <a class="el" href="input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a>, <a class="el" href="structTriggerInput.html">TriggerInput</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#aeb09a8489d490272f5185a999b7fb8c7">triggerMappings</a></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a145bbc6e10a1dc95891eea3e15783fdd" id="r_a145bbc6e10a1dc95891eea3e15783fdd"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a145bbc6e10a1dc95891eea3e15783fdd">kButtonCount</a> = kGamepadButtons.size()</td></tr>
+<tr class="memitem:a73fb8eb5974835450ee69eefb7ddf294" id="r_a73fb8eb5974835450ee69eefb7ddf294"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a73fb8eb5974835450ee69eefb7ddf294">kThumbstickInputCount</a> = kThumbstickOrder.size()</td></tr>
+<tr class="memitem:a8185d4cd39e33cb11c46e6e44c45fd90" id="r_a8185d4cd39e33cb11c46e6e44c45fd90"><td class="memItemLeft">static constexpr std::size_t&#160;</td><td class="memItemRight"><a class="el" href="#a8185d4cd39e33cb11c46e6e44c45fd90">kTriggerInputCount</a> = kTriggerOrder.size()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-methods" class="groupheader"><a id="pri-methods" name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
-<tr class="memitem:a5d8e9562e0032dd031e00fafdcd052e0" id="r_a5d8e9562e0032dd031e00fafdcd052e0"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5d8e9562e0032dd031e00fafdcd052e0">loadFromSettings</a> (QSettings const &amp;settings)</td></tr>
+<tr class="memitem:a51c97e2b54984d2ac0ca8a25af0fec86" id="r_a51c97e2b54984d2ac0ca8a25af0fec86"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a51c97e2b54984d2ac0ca8a25af0fec86">loadFromSettings</a> (QSettings const &amp;settings)</td></tr>
 <tr class="memitem:a6c0103cb7fa09c164fb0fafd501772cd" id="r_a6c0103cb7fa09c164fb0fafd501772cd"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6c0103cb7fa09c164fb0fafd501772cd">saveToSettings</a> (QSettings &amp;settings) const</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
+Private Attributes</h2></td></tr>
+<tr class="memitem:a9a0c499aeb119d2f1a78e485f2feb5f6" id="r_a9a0c499aeb119d2f1a78e485f2feb5f6"><td class="memItemLeft">std::array&lt; <a class="el" href="structInputBinding.html">InputBinding</a>, <a class="el" href="#a145bbc6e10a1dc95891eea3e15783fdd">kButtonCount</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a9a0c499aeb119d2f1a78e485f2feb5f6">m_buttons</a> {}</td></tr>
+<tr class="memitem:a7b4d645edb5f0d7a602962b460a1e3f2" id="r_a7b4d645edb5f0d7a602962b460a1e3f2"><td class="memItemLeft">std::array&lt; <a class="el" href="structThumbstickInput.html">ThumbstickInput</a>, <a class="el" href="#a73fb8eb5974835450ee69eefb7ddf294">kThumbstickInputCount</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7b4d645edb5f0d7a602962b460a1e3f2">m_thumbsticks</a> {}</td></tr>
+<tr class="memitem:ad0bb0e37bd6bf23cc507ff4cc869f959" id="r_ad0bb0e37bd6bf23cc507ff4cc869f959"><td class="memItemLeft">std::array&lt; <a class="el" href="structTriggerInput.html">TriggerInput</a>, <a class="el" href="#a8185d4cd39e33cb11c46e6e44c45fd90">kTriggerInputCount</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ad0bb0e37bd6bf23cc507ff4cc869f959">m_triggers</a> {}</td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a1d793068639b7eb6cc822ccc548e30f0" name="a1d793068639b7eb6cc822ccc548e30f0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1d793068639b7eb6cc822ccc548e30f0">&#9670;&#160;</a></span>KeymapProfile() <span class="overload">[1/2]</span></h2>
+<a id="ab11c7eb0854208e726540d0c36665e7e" name="ab11c7eb0854208e726540d0c36665e7e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab11c7eb0854208e726540d0c36665e7e">&#9670;&#160;</a></span>KeymapProfile()</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">KeymapProfile::KeymapProfile </td>
@@ -197,91 +180,19 @@ Private Member Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel default">default</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a04d5bcaa35240ffac65e00a601667ca8" name="a04d5bcaa35240ffac65e00a601667ca8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a04d5bcaa35240ffac65e00a601667ca8">&#9670;&#160;</a></span>~KeymapProfile()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">KeymapProfile::~KeymapProfile </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel final">final</span><span class="mlabel default">default</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a5892c648372632d0e78f2ec08713d7cc" name="a5892c648372632d0e78f2ec08713d7cc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5892c648372632d0e78f2ec08713d7cc">&#9670;&#160;</a></span>KeymapProfile() <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">KeymapProfile::KeymapProfile </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classKeymapProfile.html">KeymapProfile</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel default">default</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a69cf7ea436a7c2d0a8a8009a508afc81" name="a69cf7ea436a7c2d0a8a8009a508afc81"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a69cf7ea436a7c2d0a8a8009a508afc81">&#9670;&#160;</a></span>buttonDisplayName()</h2>
+<a id="ad17bb9d71eddea023fedd118bbd9c6b7" name="ad17bb9d71eddea023fedd118bbd9c6b7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad17bb9d71eddea023fedd118bbd9c6b7">&#9670;&#160;</a></span>buttonBinding()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">QString KeymapProfile::buttonDisplayName </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a></td>          <td class="paramname"><span class="paramname"><em>btn</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="afdf727f2f1d08905d29bbb8cbc5cd2c9" name="afdf727f2f1d08905d29bbb8cbc5cd2c9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afdf727f2f1d08905d29bbb8cbc5cd2c9">&#9670;&#160;</a></span>buttonInput()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structButtonInput.html">ButtonInput</a> KeymapProfile::buttonInput </td>
+          <td class="memname"><a class="el" href="structInputBinding.html">InputBinding</a> KeymapProfile::buttonBinding </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a></td>          <td class="paramname"><span class="paramname"><em>button</em></span></td><td>)</td>
           <td> const</td>
@@ -291,65 +202,11 @@ Private Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a44451cbf0b6f70c1c65abef171ae0a88" name="a44451cbf0b6f70c1c65abef171ae0a88"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a44451cbf0b6f70c1c65abef171ae0a88">&#9670;&#160;</a></span>buttonMap()</h2>
+<a id="af5d91b01339d3351bc6bf14a5495a4e2" name="af5d91b01339d3351bc6bf14a5495a4e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5d91b01339d3351bc6bf14a5495a4e2">&#9670;&#160;</a></span>load()</h2>
 
 <div class="memitem">
 <div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="input__types_8hpp.html#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a> KeymapProfile::buttonMap </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a></td>          <td class="paramname"><span class="paramname"><em>btn</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="af206fa1cc4d8a593fa1fecc0447d9253" name="af206fa1cc4d8a593fa1fecc0447d9253"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af206fa1cc4d8a593fa1fecc0447d9253">&#9670;&#160;</a></span>initializeDefaultMappings()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void KeymapProfile::initializeDefaultMappings </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a23e6d4c42c49f95fbbe24999b569f3f8" name="a23e6d4c42c49f95fbbe24999b569f3f8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a23e6d4c42c49f95fbbe24999b569f3f8">&#9670;&#160;</a></span>leftThumbMouseMove()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">bool KeymapProfile::leftThumbMouseMove </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a0a119504f02dbdf625ec40a463396a2b" name="a0a119504f02dbdf625ec40a463396a2b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a119504f02dbdf625ec40a463396a2b">&#9670;&#160;</a></span>load()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">bool KeymapProfile::load </td>
@@ -358,17 +215,12 @@ Private Member Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a5d8e9562e0032dd031e00fafdcd052e0" name="a5d8e9562e0032dd031e00fafdcd052e0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5d8e9562e0032dd031e00fafdcd052e0">&#9670;&#160;</a></span>loadFromSettings()</h2>
+<a id="a51c97e2b54984d2ac0ca8a25af0fec86" name="a51c97e2b54984d2ac0ca8a25af0fec86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51c97e2b54984d2ac0ca8a25af0fec86">&#9670;&#160;</a></span>loadFromSettings()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -377,7 +229,7 @@ Private Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void KeymapProfile::loadFromSettings </td>
+          <td class="memname">bool KeymapProfile::loadFromSettings </td>
           <td>(</td>
           <td class="paramtype">QSettings const &amp;</td>          <td class="paramname"><span class="paramname"><em>settings</em></span></td><td>)</td>
           <td></td>
@@ -392,42 +244,17 @@ Private Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="abe9431172e604b80cf95c8d78c9b9099" name="abe9431172e604b80cf95c8d78c9b9099"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe9431172e604b80cf95c8d78c9b9099">&#9670;&#160;</a></span>operator=()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classKeymapProfile.html">KeymapProfile</a> &amp; KeymapProfile::operator= </td>
-          <td>(</td>
-          <td class="paramtype">const <a class="el" href="classKeymapProfile.html">KeymapProfile</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel default">default</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a97962fa175dc1d6ca840a484cea9afd5" name="a97962fa175dc1d6ca840a484cea9afd5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a97962fa175dc1d6ca840a484cea9afd5">&#9670;&#160;</a></span>rightThumbMouseMove()</h2>
+<a id="a1500a12c723e04aa991fe413789a41dd" name="a1500a12c723e04aa991fe413789a41dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1500a12c723e04aa991fe413789a41dd">&#9670;&#160;</a></span>resetToDefaults()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">bool KeymapProfile::rightThumbMouseMove </td>
+          <td class="memname">void KeymapProfile::resetToDefaults </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -476,60 +303,21 @@ Private Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a5773f1251e47c596a4742ea57a17ea3f" name="a5773f1251e47c596a4742ea57a17ea3f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5773f1251e47c596a4742ea57a17ea3f">&#9670;&#160;</a></span>setButtonInput()</h2>
+<a id="a71e7f3afe428a5df8c59e88accdb509a" name="a71e7f3afe428a5df8c59e88accdb509a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71e7f3afe428a5df8c59e88accdb509a">&#9670;&#160;</a></span>setButtonBinding()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">void KeymapProfile::setButtonInput </td>
+          <td class="memname">void KeymapProfile::setButtonBinding </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a></td>          <td class="paramname"><span class="paramname"><em>btn</em></span>, </td>
+          <td class="paramtype"><a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a></td>          <td class="paramname"><span class="paramname"><em>button</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="input__types_8hpp.html#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a></td>          <td class="paramname"><span class="paramname"><em>vk</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const QString &amp;</td>          <td class="paramname"><span class="paramname"><em>displayName</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a9fe2984079971f556516872ac9023b08" name="a9fe2984079971f556516872ac9023b08"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9fe2984079971f556516872ac9023b08">&#9670;&#160;</a></span>setLeftThumbMouseMove()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void KeymapProfile::setLeftThumbMouseMove </td>
-          <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a80df14d22bd5555455088857ec7b2a2a" name="a80df14d22bd5555455088857ec7b2a2a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a80df14d22bd5555455088857ec7b2a2a">&#9670;&#160;</a></span>setRightThumbMouseMove()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void KeymapProfile::setRightThumbMouseMove </td>
-          <td>(</td>
-          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
-          <td></td>
+          <td class="paramtype">const <a class="el" href="structInputBinding.html">InputBinding</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>binding</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -545,7 +333,7 @@ Private Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void KeymapProfile::setThumbstickInput </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a></td>          <td class="paramname"><span class="paramname"><em>thumb</em></span>, </td>
+          <td class="paramtype"><a class="el" href="gamepad__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a></td>          <td class="paramname"><span class="paramname"><em>thumb</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -566,7 +354,7 @@ Private Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void KeymapProfile::setTriggerInput </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a></td>          <td class="paramname"><span class="paramname"><em>trigger</em></span>, </td>
+          <td class="paramtype"><a class="el" href="gamepad__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a></td>          <td class="paramname"><span class="paramname"><em>trigger</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -578,16 +366,16 @@ Private Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="aeb10743caba7f0475e4748e27a82cd50" name="aeb10743caba7f0475e4748e27a82cd50"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb10743caba7f0475e4748e27a82cd50">&#9670;&#160;</a></span>thumbstickInput()</h2>
+<a id="a922fb030e83b8d88ed2914c6691b76aa" name="a922fb030e83b8d88ed2914c6691b76aa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a922fb030e83b8d88ed2914c6691b76aa">&#9670;&#160;</a></span>thumbstickInput()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structThumbstickInput.html">ThumbstickInput</a> KeymapProfile::thumbstickInput </td>
+          <td class="memname">const <a class="el" href="structThumbstickInput.html">ThumbstickInput</a> &amp; KeymapProfile::thumbstickInput </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a></td>          <td class="paramname"><span class="paramname"><em>thumb</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="gamepad__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a></td>          <td class="paramname"><span class="paramname"><em>thumb</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -595,16 +383,16 @@ Private Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a2bc290e21c14eaccc01ee7b18f30caa8" name="a2bc290e21c14eaccc01ee7b18f30caa8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2bc290e21c14eaccc01ee7b18f30caa8">&#9670;&#160;</a></span>triggerInput()</h2>
+<a id="a56329a712695e19b8d3d2d785623a222" name="a56329a712695e19b8d3d2d785623a222"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56329a712695e19b8d3d2d785623a222">&#9670;&#160;</a></span>triggerInput()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structTriggerInput.html">TriggerInput</a> KeymapProfile::triggerInput </td>
+          <td class="memname">const <a class="el" href="structTriggerInput.html">TriggerInput</a> &amp; KeymapProfile::triggerInput </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a></td>          <td class="paramname"><span class="paramname"><em>trigger</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="gamepad__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a></td>          <td class="paramname"><span class="paramname"><em>trigger</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -613,58 +401,134 @@ Private Member Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a6bf748a20f8073d247d47bd5e3c62e65" name="a6bf748a20f8073d247d47bd5e3c62e65"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6bf748a20f8073d247d47bd5e3c62e65">&#9670;&#160;</a></span>buttonDisplayNames</h2>
+<a id="a145bbc6e10a1dc95891eea3e15783fdd" name="a145bbc6e10a1dc95891eea3e15783fdd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a145bbc6e10a1dc95891eea3e15783fdd">&#9670;&#160;</a></span>kButtonCount</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::map&lt;<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a>, QString&gt; KeymapProfile::buttonDisplayNames</td>
+          <td class="memname">std::size_t KeymapProfile::kButtonCount = kGamepadButtons.size()</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a96609052a77fd194bd749f22bebe46db" name="a96609052a77fd194bd749f22bebe46db"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a96609052a77fd194bd749f22bebe46db">&#9670;&#160;</a></span>buttonMappings</h2>
+<a id="a73fb8eb5974835450ee69eefb7ddf294" name="a73fb8eb5974835450ee69eefb7ddf294"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73fb8eb5974835450ee69eefb7ddf294">&#9670;&#160;</a></span>kThumbstickInputCount</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::map&lt;<a class="el" href="GameButtons_8h.html#add48cc823da95f73e6b6aecc0ee76202">GamepadButtons</a>, <a class="el" href="input__types_8hpp.html#aac960390049fe772b4c6b10d4902a983">InputKeyCode</a>&gt; KeymapProfile::buttonMappings</td>
+          <td class="memname">std::size_t KeymapProfile::kThumbstickInputCount = kThumbstickOrder.size()</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a0a51dc8433b9af2ba9f3254a1e811a8c" name="a0a51dc8433b9af2ba9f3254a1e811a8c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a51dc8433b9af2ba9f3254a1e811a8c">&#9670;&#160;</a></span>thumbstickMappings</h2>
+<a id="a8185d4cd39e33cb11c46e6e44c45fd90" name="a8185d4cd39e33cb11c46e6e44c45fd90"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8185d4cd39e33cb11c46e6e44c45fd90">&#9670;&#160;</a></span>kTriggerInputCount</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::map&lt;<a class="el" href="input__types_8hpp.html#acff7359988434d5375eab1c1ae2a5221">Thumbstick</a>, <a class="el" href="structThumbstickInput.html">ThumbstickInput</a>&gt; KeymapProfile::thumbstickMappings</td>
+          <td class="memname">std::size_t KeymapProfile::kTriggerInputCount = kTriggerOrder.size()</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="aeb09a8489d490272f5185a999b7fb8c7" name="aeb09a8489d490272f5185a999b7fb8c7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb09a8489d490272f5185a999b7fb8c7">&#9670;&#160;</a></span>triggerMappings</h2>
+<a id="a9a0c499aeb119d2f1a78e485f2feb5f6" name="a9a0c499aeb119d2f1a78e485f2feb5f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a0c499aeb119d2f1a78e485f2feb5f6">&#9670;&#160;</a></span>m_buttons</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::map&lt;<a class="el" href="input__types_8hpp.html#a68dc8420d4850fe68378bc682c360e30">Trigger</a>, <a class="el" href="structTriggerInput.html">TriggerInput</a>&gt; KeymapProfile::triggerMappings</td>
+          <td class="memname">std::array&lt;<a class="el" href="structInputBinding.html">InputBinding</a>, <a class="el" href="#a145bbc6e10a1dc95891eea3e15783fdd">kButtonCount</a>&gt; KeymapProfile::m_buttons {}</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7b4d645edb5f0d7a602962b460a1e3f2" name="a7b4d645edb5f0d7a602962b460a1e3f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b4d645edb5f0d7a602962b460a1e3f2">&#9670;&#160;</a></span>m_thumbsticks</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;<a class="el" href="structThumbstickInput.html">ThumbstickInput</a>, <a class="el" href="#a73fb8eb5974835450ee69eefb7ddf294">kThumbstickInputCount</a>&gt; KeymapProfile::m_thumbsticks {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad0bb0e37bd6bf23cc507ff4cc869f959" name="ad0bb0e37bd6bf23cc507ff4cc869f959"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad0bb0e37bd6bf23cc507ff4cc869f959">&#9670;&#160;</a></span>m_triggers</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt;<a class="el" href="structTriggerInput.html">TriggerInput</a>, <a class="el" href="#a8185d4cd39e33cb11c46e6e44c45fd90">kTriggerInputCount</a>&gt; KeymapProfile::m_triggers {}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

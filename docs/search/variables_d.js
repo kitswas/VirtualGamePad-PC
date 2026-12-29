@@ -1,9 +1,13 @@
 var searchData=
 [
-  ['reading_0',['reading',['../structParseResult.html#ade9dc05f9d6e18c34cbbefa1c8552b3f',1,'ParseResult']]],
-  ['requestcount_1',['requestCount',['../classServer.html#acfdf2a7093b61a78b64b48d7abd39e47',1,'Server']]],
-  ['right_2',['right',['../structThumbstickInput.html#a01a15497760b20c5dc2fe211b82e6ab9',1,'ThumbstickInput']]],
-  ['right_5fthumbstick_5fx_3',['right_thumbstick_x',['../structvgp__data__exchange__gamepad__reading.html#ac53ae1338cd7518e1bac31cde12f17c2',1,'vgp_data_exchange_gamepad_reading']]],
-  ['right_5fthumbstick_5fy_4',['right_thumbstick_y',['../structvgp__data__exchange__gamepad__reading.html#abc3ed3d3801cb8fdd33491d4a0334650',1,'vgp_data_exchange_gamepad_reading']]],
-  ['right_5ftrigger_5',['right_trigger',['../structvgp__data__exchange__gamepad__reading.html#a6604222d754dd7a62d480631eea4ccfb',1,'vgp_data_exchange_gamepad_reading']]]
+  ['p50ms_0',['p50Ms',['../structIntervalStats.html#a563b5d9b5557237e9353e7a7bd2d9d9e',1,'IntervalStats']]],
+  ['p95ms_1',['p95Ms',['../structIntervalStats.html#a55ab51308a4c041185be6fb7e8fdfd44',1,'IntervalStats']]],
+  ['p99ms_2',['p99Ms',['../structIntervalStats.html#a4d43a99301cc608c404cabb9913addd3',1,'IntervalStats']]],
+  ['penalty_5fn1_3',['PENALTY_N1',['../classqrcodegen_1_1QrCode.html#a47967d3b28e943239ca9c757ed585777',1,'qrcodegen::QrCode']]],
+  ['penalty_5fn2_4',['PENALTY_N2',['../classqrcodegen_1_1QrCode.html#a1f8ffe23ea2cb7af280d30554893aca3',1,'qrcodegen::QrCode']]],
+  ['penalty_5fn3_5',['PENALTY_N3',['../classqrcodegen_1_1QrCode.html#a7a00c403332106763683d8a95ca2df8d',1,'qrcodegen::QrCode']]],
+  ['penalty_5fn4_6',['PENALTY_N4',['../classqrcodegen_1_1QrCode.html#a6548999f6a5f71a60a205bf9dcc86481',1,'qrcodegen::QrCode']]],
+  ['press_5finterval_7',['PRESS_INTERVAL',['../classKeyboardInjector.html#a71afe7b3dda3476e1f6970a46b95125b',1,'KeyboardInjector']]],
+  ['profilekey_8',['profileKey',['../structGamepadButtonInfo.html#acd929d2ba9bf5d6105b1f871bbfcb733',1,'GamepadButtonInfo']]],
+  ['profiles_5factive_9',['profiles_active',['../namespacesetting__keys.html#a618a6174407c6a93ddd8d507ea40b01e',1,'setting_keys']]]
 ];

@@ -1,5 +1,13 @@
 <map id="src/ui/mainwindow.hpp" name="src/ui/mainwindow.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,176,33"/>
-<area shape="rect" id="Node000002" title=" " alt="" coords="33,81,148,109"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="92,32,93,66,88,64,89,36"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="188,5,359,33"/>
+<area shape="rect" id="Node000002" href="$mainmenu_8hpp.html" title=" " alt="" coords="72,81,192,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="246,35,172,76,170,71,250,32"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="216,81,331,109"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="275,31,276,67,271,64,272,36"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="355,81,432,109"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="295,31,362,73,357,73,294,36"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,157,134,184"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="123,108,92,147,89,143,119,110"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="158,157,235,184"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="145,107,177,145,172,145,143,112"/>
 </map>

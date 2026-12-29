@@ -1,9 +1,5 @@
 <map id="src/settings/settings.hpp" name="src/settings/settings.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="167,5,348,33"/>
-<area shape="rect" id="Node000002" href="$keymap__profile_8cpp.html" title=" " alt="" coords="5,81,158,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="218,39,129,83,127,78,213,41"/>
-<area shape="rect" id="Node000003" href="$settings__singleton_8cpp.html" title=" " alt="" coords="181,81,334,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="259,47,260,82,255,79,256,51"/>
-<area shape="rect" id="Node000004" href="$preferences_8cpp.html" title=" " alt="" coords="358,90,522,117"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="301,37,414,89,408,89,300,42"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,186,33"/>
+<area shape="rect" id="Node000002" href="$settings__session_8cpp.html" title=" " alt="" coords="19,81,172,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="97,47,98,81,93,79,94,51"/>
 </map>

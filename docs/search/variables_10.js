@@ -1,6 +1,26 @@
 var searchData=
 [
-  ['ui_0',['ui',['../classServer.html#aabe557b518515564f4d0a30a0989eb2b',1,'Server::ui'],['../classAbout.html#adfa33f2f4c104e11729d6305e2860355',1,'About::ui'],['../classMainMenu.html#a27390a5fd51774a72dfabff7f3a590a9',1,'MainMenu::ui'],['../classMainWindow.html#a35466a70ed47252a0191168126a352a5',1,'MainWindow::ui'],['../classPreferences.html#ad1e1eb6aa662fc386473268b35c891fb',1,'Preferences::ui']]],
-  ['up_1',['up',['../structThumbstickInput.html#af1118b3612d1eecffddd69524eceaf38',1,'ThumbstickInput']]],
-  ['utf8_2',['utf8',['../structcolfer__text.html#a27f97020de33ac27e8f30f0ae887753c',1,'colfer_text']]]
+  ['s_0',['S',['../namespacehid.html#a073dd0abb1b96d79087138e2f42108b3',1,'hid']]],
+  ['samplecount_1',['sampleCount',['../structIntervalStats.html#adef6338ce758d6c548d48f206f7058f0',1,'IntervalStats::sampleCount'],['../structConnectionMetrics_1_1SecondSlot.html#a176093b6fb3e534b541faf59c6168fad',1,'ConnectionMetrics::SecondSlot::sampleCount']]],
+  ['second_2',['second',['../structConnectionMetrics_1_1SecondSlot.html#abf0b837e3599eab40e48d61d2b5735ed',1,'ConnectionMetrics::SecondSlot']]],
+  ['secondslots_5f_3',['secondSlots_',['../classConnectionMetrics.html#aa2e8297cf6d8b83374ac638736a20b63',1,'ConnectionMetrics']]],
+  ['server_5fport_4',['server_port',['../namespacesetting__keys.html#a8b5e9503cde2d0dc3531a3b74c3d15b5',1,'setting_keys']]],
+  ['session_5',['session',['../structConnectionStats.html#af774924f0b5a5389b6fe9b563cc431d0',1,'ConnectionStats']]],
+  ['sessionbuckets_5f_6',['sessionBuckets_',['../classConnectionMetrics.html#acaf820997120c4e362413403ecd44416',1,'ConnectionMetrics']]],
+  ['sessionmaxms_5f_7',['sessionMaxMs_',['../classConnectionMetrics.html#a77ee3822fe0d1552c1dbdfd389c3b3d1',1,'ConnectionMetrics']]],
+  ['sessionsamplecount_5f_8',['sessionSampleCount_',['../classConnectionMetrics.html#a688d376ea4d6687a426effcc4daccdde',1,'ConnectionMetrics']]],
+  ['sessionslowrequestcount_5f_9',['sessionSlowRequestCount_',['../classConnectionMetrics.html#a24d0016c1ec795befffa54cae7ad30b5',1,'ConnectionMetrics']]],
+  ['sessionsumms_5f_10',['sessionSumMs_',['../classConnectionMetrics.html#a2a67000ae3d62b0de743e09428f05e8b',1,'ConnectionMetrics']]],
+  ['sessiontimer_5f_11',['sessionTimer_',['../classConnectionMetrics.html#a1d1e596361e0c0423ee93177fcc0cb35',1,'ConnectionMetrics']]],
+  ['sessionveryslowrequestcount_5f_12',['sessionVerySlowRequestCount_',['../classConnectionMetrics.html#af1958b3a4730d3e7a0f8e4ef25d2518a',1,'ConnectionMetrics']]],
+  ['size_13',['size',['../classqrcodegen_1_1QrCode.html#afb81ee27110cc6b6aec3dbe39891a0d8',1,'qrcodegen::QrCode']]],
+  ['slowcount_14',['slowCount',['../structConnectionMetrics_1_1SecondSlot.html#a424088b992750501c1476cd47c3eeb48',1,'ConnectionMetrics::SecondSlot']]],
+  ['slowrequestcount_15',['slowRequestCount',['../structIntervalStats.html#afe96ce9f7dddbce70cf84e8ceefc0f86',1,'IntervalStats']]],
+  ['startserver_16',['startServer',['../structCliOptions.html#a1ef5ed1787c5b2f48ddcdd85ae9a8872',1,'CliOptions']]],
+  ['stats_17',['stats',['../structConnectionViewState.html#a5813d8a78aa646cf50c9d020fc8e1dfe',1,'ConnectionViewState']]],
+  ['statslogticks_5f_18',['statsLogTicks_',['../classServer.html#a6c9979b6ccaca4fca15d2fd0bedae86b',1,'Server']]],
+  ['statstimer_5f_19',['statsTimer_',['../classServer.html#ab886564e1517824dd1cf6ea6328228f0',1,'Server']]],
+  ['status_20',['status',['../structCommitResult.html#a101822d1571e0907606f2d09e308a8a1',1,'CommitResult']]],
+  ['success_21',['success',['../structParseResult.html#aafbd4d463ea1355923f06bac71e3374d',1,'ParseResult']]],
+  ['summs_22',['sumMs',['../structConnectionMetrics_1_1SecondSlot.html#a000c8f8460cefdfeba20836ed5dd8bdc',1,'ConnectionMetrics::SecondSlot']]]
 ];

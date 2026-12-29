@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['requirements_0',['Common Requirements',['../md_Build.html#common-requirements',1,'']]]
+  ['migration_0',['Legacy (schema version 1) migration',['../md_documentation_2keymap-profiles.html#legacy-schema-version-1-migration',1,'']]]
 ];

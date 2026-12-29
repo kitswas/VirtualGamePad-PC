@@ -1,19 +1,15 @@
 var searchData=
 [
-  ['m_5factivekeymapprofile_0',['m_activeKeymapProfile',['../classSettingsSingleton.html#a1b4952e0d077c7d44641c9566e1ae003',1,'SettingsSingleton']]],
-  ['m_5factiveprofilename_1',['m_activeProfileName',['../classSettingsSingleton.html#a46f1a7f1cf71dc92a07babca08643194',1,'SettingsSingleton']]],
-  ['m_5fdisplayname_2',['m_displayName',['../classButtonInputBox.html#a257ac87fc24672c1a56d5c79db2c0aa6',1,'ButtonInputBox']]],
-  ['m_5finjector_3',['m_injector',['../classGamepadExecutor.html#a01cf9b7fb72696ee2bd5879236ffeece',1,'GamepadExecutor']]],
-  ['m_5fkeyboardinjector_4',['m_keyboardInjector',['../classKeyboardMouseExecutor.html#a26a2d211391a5589f0f1e81e2052758f',1,'KeyboardMouseExecutor']]],
-  ['m_5fmouseinjector_5',['m_mouseInjector',['../classKeyboardMouseExecutor.html#a0061e67fdf5596e1491bb144bf7ffa30',1,'KeyboardMouseExecutor']]],
-  ['m_5fvk_6',['m_vk',['../classButtonInputBox.html#a3c028d2ebf320ae6ac784feaba5e08f5',1,'ButtonInputBox']]],
-  ['mask_7',['mask',['../classqrcodegen_1_1QrCode.html#af660f7dee1a8d8a8ff8f7616b3f37d0c',1,'qrcodegen::QrCode']]],
-  ['max_5flog_5ffiles_8',['max_log_files',['../main_8cpp.html#a1110162d6c6bcd10ceb6079ecdbef3da',1,'main.cpp']]],
-  ['max_5fversion_9',['MAX_VERSION',['../classqrcodegen_1_1QrCode.html#ac884bc36ec4765b89540751ad8c7dfa1',1,'qrcodegen::QrCode']]],
-  ['min_5fversion_10',['MIN_VERSION',['../classqrcodegen_1_1QrCode.html#a49443c1e43f8c73b6a5c6069c6b24bd4',1,'qrcodegen::QrCode']]],
-  ['mode_11',['mode',['../classqrcodegen_1_1QrSegment.html#a3baf40039866112e795965e86826205e',1,'qrcodegen::QrSegment']]],
-  ['modebits_12',['modeBits',['../classqrcodegen_1_1QrSegment_1_1Mode.html#abf6370926d771ea555d45656789f8d99',1,'qrcodegen::QrSegment::Mode']]],
-  ['modules_13',['modules',['../classqrcodegen_1_1QrCode.html#a2d156221013f4f01f37c83963dab3290',1,'qrcodegen::QrCode']]],
-  ['mouse_5fsensitivity_14',['mouse_sensitivity',['../classSettingsSingleton.html#a5a06e5db3b8e7c078b0b87121a1955d0',1,'SettingsSingleton::mouse_sensitivity'],['../namespacesetting__keys.html#af8e79629a7c9897382570511a4ea7d4e',1,'setting_keys::mouse_sensitivity']]],
-  ['mouse_5fsensitivity_5fmultiplier_15',['MOUSE_SENSITIVITY_MULTIPLIER',['../classSettingsSingleton.html#a6168513fffdec0324b04d5b2275e31a6',1,'SettingsSingleton']]]
+  ['label_0',['label',['../structMouseButtonInfo.html#a1aa5d1dafd06db0f5f43bc491325ff26',1,'MouseButtonInfo']]],
+  ['left_1',['Left',['../namespacehid.html#a8b050ff4a790b718cee38ee0d3888ea2',1,'hid']]],
+  ['left_2',['left',['../structThumbstickInput.html#a641094dcac066126551f0dcc6db87acd',1,'ThumbstickInput']]],
+  ['left_5fthumbstick_5fx_3',['left_thumbstick_x',['../structvgp__data__exchange__gamepad__reading.html#acb3546ec010078aba97f107b270a4580',1,'vgp_data_exchange_gamepad_reading']]],
+  ['left_5fthumbstick_5fy_4',['left_thumbstick_y',['../structvgp__data__exchange__gamepad__reading.html#a28d6f9209e204659ce6193d240a1b217',1,'vgp_data_exchange_gamepad_reading']]],
+  ['left_5ftrigger_5',['left_trigger',['../structvgp__data__exchange__gamepad__reading.html#a11b01ae0e19b1210f70848e863f39165',1,'vgp_data_exchange_gamepad_reading']]],
+  ['leftctrl_6',['LeftCtrl',['../namespacehid.html#a520fa767c02de1657985bbe3f0a86bdb',1,'hid']]],
+  ['leftshift_7',['LeftShift',['../namespacehid.html#aea38dd8b34236a04291a16122e506223',1,'hid']]],
+  ['len_8',['len',['../structcolfer__text.html#a1aa34b097162bc01dbf83c9b53c30908',1,'colfer_text::len'],['../structcolfer__binary.html#ab2f4b6d20643d6eeeb2ec481cf005afd',1,'colfer_binary::len']]],
+  ['linkurl_9',['linkUrl',['../classBadge.html#a1fe6f0d2b6f6f8d90ff3db252cdd96b0',1,'Badge']]],
+  ['linuxkey_10',['linuxKey',['../structinput__keys_1_1HidKeyRow.html#a63293f9cf8ec599e1217c67ae6ed29b4',1,'input_keys::HidKeyRow']]],
+  ['loglevel_11',['logLevel',['../structCliOptions.html#ad1315e7e3557fd26e73e5e551ed893f3',1,'CliOptions']]]
 ];

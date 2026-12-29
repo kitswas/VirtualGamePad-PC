@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['input_5ftypes_2ehpp_0',['input_types.hpp',['../input__types_8hpp.html',1,'']]]
+  ['helphint_2ecpp_0',['helphint.cpp',['../helphint_8cpp.html',1,'']]],
+  ['helphint_2ehpp_1',['helphint.hpp',['../helphint_8hpp.html',1,'']]]
 ];

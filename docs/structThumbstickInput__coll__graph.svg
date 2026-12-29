@@ -20,9 +20,9 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="structButtonInput.html" target="_top" xlink:title=" ">
-<polygon fill="white" stroke="#666666" points="85.38,-146.5 12.38,-146.5 12.38,-125.75 85.38,-125.75 85.38,-146.5"/>
-<text xml:space="preserve" text-anchor="middle" x="48.88" y="-133" font-family="Helvetica,sans-Serif" font-size="10.00">ButtonInput</text>
+<g id="a_Node000002"><a xlink:href="structInputBinding.html" target="_top" xlink:title=" ">
+<polygon fill="white" stroke="#666666" points="87.62,-146.5 10.12,-146.5 10.12,-125.75 87.62,-125.75 87.62,-146.5"/>
+<text xml:space="preserve" text-anchor="middle" x="48.88" y="-133" font-family="Helvetica,sans-Serif" font-size="10.00">InputBinding</text>
 </a>
 </g>
 </g>

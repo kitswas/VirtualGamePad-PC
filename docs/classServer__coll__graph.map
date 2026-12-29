@@ -1,5 +1,7 @@
 <map id="Server" name="Server">
-<area shape="rect" id="Node000001" title=" " alt="" coords="12,81,76,109"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="79,106,142,134"/>
 <area shape="rect" id="Node000002" title=" " alt="" coords="5,5,83,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="46,47,47,81,41,80,42,51"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="63,44,104,105,99,106,60,48"/>
+<area shape="rect" id="Node000003" href="$classConnectionMetrics.html" title="Collects request arrival intervals for the session and the last 60 seconds." alt="" coords="106,5,248,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="163,45,122,107,118,104,158,47"/>
 </map>

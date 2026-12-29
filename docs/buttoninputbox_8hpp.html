@@ -133,7 +133,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('buttoninputbox
   <div class="headertitle"><div class="title">buttoninputbox.hpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;QEvent&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="input__types_8hpp.html">../settings/input_types.hpp</a>&quot;</code><br />
+<code>#include &lt;QEvent&gt;</code><br />
 <code>#include &lt;QKeyEvent&gt;</code><br />
 <code>#include &lt;QLineEdit&gt;</code><br />
 <code>#include &lt;QMouseEvent&gt;</code><br />
@@ -141,12 +142,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('buttoninputbox
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for buttoninputbox.hpp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="buttoninputbox_8hpp__incl.svg" width="500" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="buttoninputbox_8hpp__incl.svg" width="1434" height="283"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="buttoninputbox_8hpp__dep__incl.svg" width="563" height="131"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="buttoninputbox_8hpp__dep__incl.svg" width="387" height="115"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -154,30 +155,10 @@ Classes</h2></td></tr>
 <tr class="memitem:ButtonInputBox" id="r_ButtonInputBox"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classButtonInputBox.html">ButtonInputBox</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A QLineEdit subclass for capturing keyboard and mouse input for key mapping.  <a href="classButtonInputBox.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
-Typedefs</h2></td></tr>
-<tr class="memitem:adda8ad2b33c4bac34c0b4c308af9b2c4" id="r_adda8ad2b33c4bac34c0b4c308af9b2c4"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#adda8ad2b33c4bac34c0b4c308af9b2c4">KeyCodeType</a> = quint32</td></tr>
-<tr class="memdesc:adda8ad2b33c4bac34c0b4c308af9b2c4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Platform-native key code type.  <br /></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-namespaces" class="groupheader"><a id="namespaces" name="namespaces"></a>
+Namespaces</h2></td></tr>
+<tr class="memitem:input_5Fkeys" id="r_input_5Fkeys"><td class="memItemLeft">namespace &#160;</td><td class="memItemRight"><a class="el" href="namespaceinput__keys.html">input_keys</a></td></tr>
 </table>
-<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
-<a id="adda8ad2b33c4bac34c0b4c308af9b2c4" name="adda8ad2b33c4bac34c0b4c308af9b2c4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adda8ad2b33c4bac34c0b4c308af9b2c4">&#9670;&#160;</a></span>KeyCodeType</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="#adda8ad2b33c4bac34c0b4c308af9b2c4">KeyCodeType</a> = quint32</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Platform-native key code type. </p>
-<p>On Windows: Windows virtual key codes (VK_*) from QKeyEvent::nativeVirtualKey() On Linux: evdev keycodes (KEY_*) from QKeyEvent::nativeScanCode()</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classButtonInputBox.html#a40088483be128e7fb603af39540acc0c" title="Captures a key press and stores the platform-native key code.">ButtonInputBox::keyPressEvent()</a> for details on platform differences. </dd></dl>
-
-</div>
-</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

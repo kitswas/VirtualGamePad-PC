@@ -1,5 +1,5 @@
 <map id="ThumbstickInput" name="ThumbstickInput">
 <area shape="rect" id="Node000001" title=" " alt="" coords="5,173,136,201"/>
-<area shape="rect" id="Node000002" href="$structButtonInput.html" title=" " alt="" coords="22,5,119,33"/>
+<area shape="rect" id="Node000002" href="$structInputBinding.html" title=" " alt="" coords="19,5,122,33"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="73,48,73,173,68,172,68,49"/>
 </map>

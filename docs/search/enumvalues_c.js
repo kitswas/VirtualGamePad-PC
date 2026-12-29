@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['schemamismatch_0',['SchemaMismatch',['../structParseResult.html#a837b5ce21b3a3bb019a78fda3fa3459aa45037b851653a6ba3f3d8f6c508e03d4',1,'ParseResult']]]
+  ['off_0',['Off',['../logging_8hpp.html#aca1fd1d8935433e6ba2e3918214e07f9ad15305d7a4e34e02489c74a5ef542f36',1,'logging.hpp']]],
+  ['ok_1',['Ok',['../settings__session_8hpp.html#a160f913883f506cf765a0ec383f6446aaa60852f204ed8028c1c58808b746d115',1,'Ok:&#160;settings_session.hpp'],['../settings__session_8hpp.html#a40bce497731b29d1d0756af6c5e40986aa60852f204ed8028c1c58808b746d115',1,'Ok:&#160;settings_session.hpp']]]
 ];

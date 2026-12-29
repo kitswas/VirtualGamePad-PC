@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['medium_0',['MEDIUM',['../classqrcodegen_1_1QrCode.html#a9ac15e987cf5cb71b1662373e6c9fec0ac87f3be66ffc3c0d4249f1c2cc5f3cce',1,'qrcodegen::QrCode']]],
-  ['menu_1',['MENU',['../namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682aac8d153069f1b4503022bc088fd14549',1,'setting_keys']]]
+  ['key_0',['Key',['../input__types_8hpp.html#a4e99c9d0b221cbc46abf145fc67be021a897356954c2cd3d41b221e3f24f99bba',1,'input_types.hpp']]],
+  ['keyboardmouseexecutor_1',['KeyboardMouseExecutor',['../settings__session_8hpp.html#ab7d080543827c6dbf401f5ff88c91467aa18e933d38bc074e0c3f95b0a02f7936',1,'settings_session.hpp']]]
 ];

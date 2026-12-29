@@ -1,8 +1,8 @@
 var searchData=
 [
-  ['code_0',['Visual Studio Code',['../md_Build.html#visual-studio-code',1,'']]],
-  ['code_20formatting_1',['Code Formatting',['../md_Build.html#code-formatting',1,'']]],
-  ['common_20issues_2',['Avoiding Common Issues',['../md_Build.html#avoiding-common-issues',1,'']]],
-  ['common_20requirements_3',['Common Requirements',['../md_Build.html#common-requirements',1,'']]],
-  ['creator_4',['Qt Creator',['../md_Build.html#qt-creator',1,'']]]
+  ['and_20commit_0',['Session draft and commit',['../md_documentation_2keymap-profiles.html#session-draft-and-commit',1,'']]],
+  ['are_20stored_1',['Where profiles are stored',['../md_documentation_2keymap-profiles.html#where-profiles-are-stored',1,'']]],
+  ['artifacts_20location_2',['Build Artifacts Location',['../md_Build.html#build-artifacts-location',1,'']]],
+  ['avoiding_20common_20issues_3',['Avoiding Common Issues',['../md_Build.html#avoiding-common-issues',1,'']]],
+  ['aware_20key_20labels_4',['Layout-aware key labels',['../md_documentation_2keymap-profiles.html#layout-aware-key-labels',1,'']]]
 ];

@@ -1,8 +1,8 @@
 var structThumbstickInput =
 [
-    [ "down", "structThumbstickInput.html#a73ebfb46c6f19cb7aec3a40314e4d174", null ],
+    [ "down", "structThumbstickInput.html#a6f4aa0ceb988cfc78d07e039b679757b", null ],
     [ "is_mouse_move", "structThumbstickInput.html#a72cfcfb2c94a47743cab00a15ecae880", null ],
-    [ "left", "structThumbstickInput.html#a89103bf3dc74776c141b1ab219826089", null ],
-    [ "right", "structThumbstickInput.html#a01a15497760b20c5dc2fe211b82e6ab9", null ],
-    [ "up", "structThumbstickInput.html#af1118b3612d1eecffddd69524eceaf38", null ]
+    [ "left", "structThumbstickInput.html#a641094dcac066126551f0dcc6db87acd", null ],
+    [ "right", "structThumbstickInput.html#ab0752ac102605b5986f0d67200f761c3", null ],
+    [ "up", "structThumbstickInput.html#ac80cda7dc0dea3e2cf0154ca76a081f5", null ]
 ];

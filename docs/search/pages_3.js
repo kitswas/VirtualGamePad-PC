@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['debian_0',['Linux (Ubuntu/Debian)',['../md_Build.html#linux-ubuntudebian',1,'']]],
-  ['development_1',['History of the server&apos;s development',['../index.html#history-of-the-servers-development',1,'']]],
-  ['development_20builds_2',['Development Builds',['../md_Build.html#development-builds',1,'']]],
-  ['documentation_3',['Documentation',['../md_Build.html#documentation',1,'Documentation'],['../index.html#generating-documentation',1,'Generating Documentation']]]
+  ['bindings_0',['Portable key bindings',['../md_documentation_2keymap-profiles.html#portable-key-bindings',1,'']]],
+  ['build_20artifacts_20location_1',['Build Artifacts Location',['../md_Build.html#build-artifacts-location',1,'']]],
+  ['build_20instructions_2',['Build Instructions',['../md_Build.html',1,'Build Instructions'],['../index.html#build-instructions',1,'Build Instructions']]],
+  ['builds_3',['Development Builds',['../md_Build.html#development-builds',1,'']]]
 ];

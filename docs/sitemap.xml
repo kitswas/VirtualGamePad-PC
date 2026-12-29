@@ -8,13 +8,31 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/Build_8md.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/command-line_8md.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/keymap-profiles_8md.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/README_8MD.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/appdir_8hpp.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/command__line_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/command__line_8hpp.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/main_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/connection__metrics_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/connection__metrics_8hpp.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/executor_8cpp.html</loc>
@@ -29,13 +47,31 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/server_8hpp.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/logging_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/logging_8hpp.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/console_8cpp.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/console_8hpp.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/gamepad__types_8hpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/input__keys_8hpp.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/input__types_8hpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/key__labels_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/key__labels_8hpp.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/keymap__profile_8cpp.html</loc>
@@ -45,6 +81,12 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/settings_8hpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/settings__session_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/settings__session_8hpp.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/settings__singleton_8cpp.html</loc>
@@ -98,6 +140,18 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/buttoninputbox_8hpp.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/connectionstatuspanel_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/connectionstatuspanel_8hpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/helphint_8cpp.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/helphint_8hpp.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/mainmenu_8cpp.html</loc>
   </url>
   <url>
@@ -131,6 +185,12 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/md_Build.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/md_documentation_2command-line.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/md_documentation_2keymap-profiles.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classAbout.html</loc>
   </url>
   <url>
@@ -143,16 +203,16 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classBadge-members.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/structButtonInput.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/structButtonInput-members.html</loc>
-  </url>
-  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classButtonInputBox.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classButtonInputBox-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structCliOptions.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structCliOptions-members.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/structcolfer__binary.html</loc>
@@ -167,10 +227,52 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/structcolfer__text-members.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structCommitResult.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structCommitResult-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classConnectionMetrics.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classConnectionMetrics-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structConnectionMetrics_1_1SecondSlot.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structConnectionMetrics_1_1SecondSlot-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structConnectionStats.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structConnectionStats-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classConnectionStatusPanel.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classConnectionStatusPanel-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structConnectionViewState.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structConnectionViewState-members.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classExecutorInterface.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classExecutorInterface-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structGamepadButtonInfo.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structGamepadButtonInfo-members.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classGamepadExecutor.html</loc>
@@ -183,6 +285,24 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classGamepadInjector-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classHelpHint.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classHelpHint-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structInputBinding.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structInputBinding-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structIntervalStats.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structIntervalStats-members.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classKeyboardInjector.html</loc>
@@ -203,6 +323,12 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classKeymapProfile-members.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classLogSession.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classLogSession-members.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classMainMenu.html</loc>
   </url>
   <url>
@@ -213,6 +339,12 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classMainWindow-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structMouseButtonInfo.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structMouseButtonInfo-members.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classMouseInjector.html</loc>
@@ -237,6 +369,12 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classServer-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classSettingsSession.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classSettingsSession-members.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/classSettingsSingleton.html</loc>
@@ -267,6 +405,36 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/structvgp__data__exchange__message-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespaceconnection__metrics.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacehid.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespaceinput__keys.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structinput__keys_1_1HidKeyRow.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structinput__keys_1_1HidKeyRow-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classinput__keys_1_1KeyLabels.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/classinput__keys_1_1KeyLabels-members.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/structinput__keys_1_1KeyLabels_1_1State.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespaceinput__keys_1_1detail.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemouse__button__detail.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/namespaceqrcodegen.html</loc>
@@ -314,7 +482,13 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_88c6395d8493bc3adc418af3b7358ed8.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_b78fdfbbb632ce54d070469d6a721373.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_98c81f08efbe756925b190bcd4a64e9c.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_138aff360eb965c43b94267b8d1ce09e.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_78d16722181cecf5b7335f34b157e257.html</loc>
@@ -353,34 +527,40 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_73da1cbaa7295a322cff2a1de86d0b28.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000003_000011.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000001_000006.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000003_000007.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000005_000013.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000003_000006.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000005_000009.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000003_000009.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000005_000012.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000006_000011.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000005_000008.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000006_000010.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000005_000011.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000008_000004.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000008_000010.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000010_000003.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000008_000013.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000010_000006.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000010_000001.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000010_000012.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000012_000005.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/dir_000012_000008.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/index.html</loc>
@@ -431,6 +611,60 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_vars.html</loc>
   </url>
   <url>
@@ -441,36 +675,6 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_enum.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_enum.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/namespacemembers_eval.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/annotated.html</loc>
@@ -512,6 +716,9 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_i.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_j.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_k.html</loc>
   </url>
   <url>
@@ -546,6 +753,9 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_v.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_w.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_~.html</loc>
@@ -668,10 +878,22 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_vars.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_vars.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_vars.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_enum.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_enum.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/functions_rela.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/files.html</loc>
@@ -710,6 +932,30 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/globals.html</loc>
   </url>
   <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_func.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_func.html</loc>
+  </url>
+  <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_func.html</loc>
   </url>
   <url>
@@ -735,18 +981,6 @@
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_vars.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_vars.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_vars.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_vars.html</loc>
-  </url>
-  <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_type.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_type.html</loc>
@@ -764,7 +998,19 @@
     <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_enum.html</loc>
   </url>
   <url>
-    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_eval.html</loc>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_enum.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_enum.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_enum.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_enum.html</loc>
+  </url>
+  <url>
+    <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_enum.html</loc>
   </url>
   <url>
     <loc>https://kitswas.github.io/VirtualGamePad-PC/globals_eval.html</loc>

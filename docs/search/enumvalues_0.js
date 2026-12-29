@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['a_0',['A',['../namespacesetting__keys.html#a3d2e3476b8369ffee99d6dae6a2f9682a168cf061f68be3ba99e44b3a8f48e049',1,'setting_keys']]]
+  ['alreadyexists_0',['AlreadyExists',['../settings__session_8hpp.html#a160f913883f506cf765a0ec383f6446aa89b69484680b18e9179e826c6e023805',1,'settings_session.hpp']]]
 ];

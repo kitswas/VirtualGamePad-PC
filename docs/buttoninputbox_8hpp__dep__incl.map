@@ -1,9 +1,7 @@
 <map id="src/ui/buttoninputbox.hpp" name="src/ui/buttoninputbox.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="181,5,368,33"/>
-<area shape="rect" id="Node000002" href="$keymap__profile_8cpp.html" title=" " alt="" coords="5,81,158,126"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="232,39,134,83,132,78,227,40"/>
-<area shape="rect" id="Node000003" href="$buttoninputbox_8cpp.html" title=" " alt="" coords="182,90,368,117"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="277,47,277,91,273,88,273,51"/>
-<area shape="rect" id="Node000004" href="$preferences_8cpp.html" title=" " alt="" coords="393,90,557,117"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="322,37,445,89,440,89,320,42"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="105,5,292,33"/>
+<area shape="rect" id="Node000002" href="$buttoninputbox_8cpp.html" title=" " alt="" coords="5,81,192,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="171,42,118,83,115,78,166,43"/>
+<area shape="rect" id="Node000003" href="$preferences_8cpp.html" title=" " alt="" coords="216,81,381,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="229,40,283,81,278,80,228,45"/>
 </map>

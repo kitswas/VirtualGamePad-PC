@@ -1,0 +1,9 @@
+<map id="src/networking/connection_metrics.hpp" name="src/networking/connection_metrics.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="93,5,286,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,98,126,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="160,50,99,92,96,87,154,51"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="150,98,229,126"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="191,48,192,84,187,81,188,52"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="252,98,308,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="214,48,257,87,252,87,212,53"/>
+</map>

@@ -134,86 +134,24 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('main_8cpp.html
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="appdir_8hpp.html">appdir.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="command__line_8hpp.html">cli/command_line.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="logging_8hpp.html">platform/logging.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="console_8hpp.html">platform/windows/console.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="mainwindow_8hpp.html">ui/mainwindow.hpp</a>&quot;</code><br />
 <code>#include &lt;QApplication&gt;</code><br />
-<code>#include &lt;QDir&gt;</code><br />
-<code>#include &lt;QFile&gt;</code><br />
-<code>#include &lt;QFileInfo&gt;</code><br />
-<code>#include &lt;QLockFile&gt;</code><br />
-<code>#include &lt;QMutex&gt;</code><br />
-<code>#include &lt;QStandardPaths&gt;</code><br />
+<code>#include &lt;QCoreApplication&gt;</code><br />
 <code>#include &lt;QStyleFactory&gt;</code><br />
-<code>#include &lt;memory&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for main.cpp:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="main_8cpp__incl.svg" width="1475" height="190"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="main_8cpp__incl.svg" width="1807" height="266"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:a21a8df2d778e058d06eab719479173e9" id="r_a21a8df2d778e058d06eab719479173e9"><td class="memItemLeft">static QFile&#160;</td><td class="memItemRight"><a class="el" href="#a21a8df2d778e058d06eab719479173e9">logFile</a> (logFilePath)</td></tr>
-<tr class="memitem:a35b2f080279f960ee17ecf4af0092bca" id="r_a35b2f080279f960ee17ecf4af0092bca"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a35b2f080279f960ee17ecf4af0092bca">customMessageHandler</a> (QtMsgType type, const QMessageLogContext &amp;context, const QString &amp;msg)</td></tr>
 <tr class="memitem:a0ddf1224851353fc92bfbff6f499fa97" id="r_a0ddf1224851353fc92bfbff6f499fa97"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a0ddf1224851353fc92bfbff6f499fa97">main</a> (int argc, char *argv[])</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
-Variables</h2></td></tr>
-<tr class="memitem:a1110162d6c6bcd10ceb6079ecdbef3da" id="r_a1110162d6c6bcd10ceb6079ecdbef3da"><td class="memItemLeft">const int8_t&#160;</td><td class="memItemRight"><a class="el" href="#a1110162d6c6bcd10ceb6079ecdbef3da">max_log_files</a> = 5</td></tr>
-<tr class="memdesc:a1110162d6c6bcd10ceb6079ecdbef3da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of log files to try to create. If all are in use, logging to file will be disabled.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a35b2f080279f960ee17ecf4af0092bca" name="a35b2f080279f960ee17ecf4af0092bca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a35b2f080279f960ee17ecf4af0092bca">&#9670;&#160;</a></span>customMessageHandler()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void customMessageHandler </td>
-          <td>(</td>
-          <td class="paramtype">QtMsgType</td>          <td class="paramname"><span class="paramname"><em>type</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const QMessageLogContext &amp;</td>          <td class="paramname"><span class="paramname"><em>context</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const QString &amp;</td>          <td class="paramname"><span class="paramname"><em>msg</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a21a8df2d778e058d06eab719479173e9" name="a21a8df2d778e058d06eab719479173e9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a21a8df2d778e058d06eab719479173e9">&#9670;&#160;</a></span>logFile()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">QFile logFile </td>
-          <td>(</td>
-          <td class="paramtype">logFilePath</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a0ddf1224851353fc92bfbff6f499fa97" name="a0ddf1224851353fc92bfbff6f499fa97"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0ddf1224851353fc92bfbff6f499fa97">&#9670;&#160;</a></span>main()</h2>
 
@@ -232,24 +170,6 @@ Variables</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>This does not modify ACLs, so the effectiveness can be limited</p>
-
-</div>
-</div>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="a1110162d6c6bcd10ceb6079ecdbef3da" name="a1110162d6c6bcd10ceb6079ecdbef3da"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1110162d6c6bcd10ceb6079ecdbef3da">&#9670;&#160;</a></span>max_log_files</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const int8_t max_log_files = 5</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Maximum number of log files to try to create. If all are in use, logging to file will be disabled. </p>
 
 </div>
 </div>

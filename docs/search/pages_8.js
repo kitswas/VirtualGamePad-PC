@@ -1,7 +1,6 @@
 var searchData=
 [
-  ['layout_0',['Source Layout',['../index.html#source-layout',1,'']]],
-  ['linux_20permission_20issues_1',['Linux Permission Issues',['../md_Build.html#linux-permission-issues',1,'']]],
-  ['linux_20ubuntu_20debian_2',['Linux (Ubuntu/Debian)',['../md_Build.html#linux-ubuntudebian',1,'']]],
-  ['location_3',['Build Artifacts Location',['../md_Build.html#build-artifacts-location',1,'']]]
+  ['history_20of_20the_20server_20s_20development_0',['History of the server&apos;s development',['../index.html#history-of-the-servers-development',1,'']]],
+  ['hooks_1',['Git Hooks',['../md_Build.html#git-hooks',1,'']]],
+  ['how_20it_20works_2',['How it works',['../index.html#how-it-works',1,'']]]
 ];
