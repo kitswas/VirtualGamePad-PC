@@ -140,15 +140,21 @@ run = "if [ -f cmake_cache_linux.cmake ]; then cmake --preset linux-installable 
 run_windows = "if exist cmake_cache_windows.cmake (cmake --preset windows-installable -C cmake_cache_windows.cmake) else (cmake --preset windows-installable) && cmake --build build-windows-installable --config Release"
 
 [tasks.clean]
-description = "Remove build directories (needed when switching Qt package or compiler)"
-run = "rm -rf build-linux build-linux-installable build-windows build-windows-installable"
+description = "Remove build directories and generated Qt cache (needed when switching Qt package or compiler)"
+run = "rm -rf build-linux build-linux-installable build-windows build-windows-installable build-flatpak cmake_cache_linux.cmake cmake_cache_windows.cmake"
 run_windows = '''
 #!/usr/bin/env -S powershell -NoProfile
 $ErrorActionPreference = 'Stop'
-foreach ($dir in 'build-linux', 'build-linux-installable', 'build-windows', 'build-windows-installable') {
+foreach ($dir in 'build-linux', 'build-linux-installable', 'build-windows', 'build-windows-installable', 'build-flatpak') {
   if (Test-Path $dir) {
     Remove-Item $dir -Recurse -Force
     Write-Host "Removed $dir"
+  }
+}
+foreach ($file in 'cmake_cache_linux.cmake', 'cmake_cache_windows.cmake') {
+  if (Test-Path $file) {
+    Remove-Item $file -Force
+    Write-Host "Removed $file"
   }
 }
 '''
