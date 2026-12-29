@@ -18,11 +18,6 @@ class KeymapProfile
 	static constexpr std::size_t kTriggerInputCount = kTriggerOrder.size();
 
 	KeymapProfile();
-	~KeymapProfile();
-	KeymapProfile(const KeymapProfile &other);
-	KeymapProfile &operator=(const KeymapProfile &other);
-	KeymapProfile(KeymapProfile &&) noexcept = default;
-	KeymapProfile &operator=(KeymapProfile &&) noexcept = default;
 
 	bool load(const QString &profilePath);
 	bool save(const QString &profilePath) const;
@@ -42,8 +37,6 @@ class KeymapProfile
 	std::array<InputBinding, kButtonCount> m_buttons{};
 	std::array<ThumbstickInput, kThumbstickInputCount> m_thumbsticks{};
 	std::array<TriggerInput, kTriggerInputCount> m_triggers{};
-	QString m_originalPath;
-	bool m_preserveOriginal = false;
 
 	void loadFromSettings(QSettings const &settings);
 	void saveToSettings(QSettings &settings) const;

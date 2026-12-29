@@ -125,6 +125,7 @@ class SettingsSession
 	ExecutorType m_executorType = DEFAULT_EXECUTOR_TYPE;
 	QString m_activeProfileName = DEFAULT_PROFILE_NAME;
 	QMap<QString, KeymapProfile> m_profiles;
+	QMap<QString, QString> m_preservedOriginalPaths;
 	bool m_activeProfileDirty = false;
 
 	KeymapProfile &mutableActiveProfile();

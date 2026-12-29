@@ -249,32 +249,8 @@ KeymapProfile::KeymapProfile()
 	resetToDefaults();
 }
 
-KeymapProfile::~KeymapProfile()
-{
-}
-
-KeymapProfile::KeymapProfile(const KeymapProfile &other)
-	: m_buttons(other.m_buttons), m_thumbsticks(other.m_thumbsticks), m_triggers(other.m_triggers)
-{
-}
-
-KeymapProfile &KeymapProfile::operator=(const KeymapProfile &other)
-{
-	if (this != &other)
-	{
-		m_buttons = other.m_buttons;
-		m_thumbsticks = other.m_thumbsticks;
-		m_triggers = other.m_triggers;
-		m_originalPath.clear();
-		m_preserveOriginal = false;
-	}
-	return *this;
-}
-
 bool KeymapProfile::load(const QString &profilePath)
 {
-	m_originalPath.clear();
-	m_preserveOriginal = false;
 	if (!QFile::exists(profilePath))
 	{
 		qInfo() << "Profile file" << profilePath << "does not exist. Loading defaults.";
@@ -282,24 +258,17 @@ bool KeymapProfile::load(const QString &profilePath)
 		return false;
 	}
 
-	auto preserveOriginal = [this, &profilePath]()
-	{
-		resetToDefaults();
-		m_originalPath = profilePath;
-		m_preserveOriginal = true;
-	};
-
 	if (!isValidProfileFile(profilePath))
 	{
 		qWarning() << "Failed to parse keymap profile:" << profilePath;
-		preserveOriginal();
+		resetToDefaults();
 		return false;
 	}
 	QSettings settings(profilePath, QSettings::IniFormat);
 	if (settings.status() != QSettings::NoError)
 	{
 		qWarning() << "Failed to open keymap profile:" << profilePath;
-		preserveOriginal();
+		resetToDefaults();
 		return false;
 	}
 	loadFromSettings(settings);
@@ -308,18 +277,6 @@ bool KeymapProfile::load(const QString &profilePath)
 
 bool KeymapProfile::save(const QString &profilePath) const
 {
-	if (m_preserveOriginal)
-	{
-		if (QFileInfo(m_originalPath).absoluteFilePath() == QFileInfo(profilePath).absoluteFilePath())
-			return true;
-		if (!QFile::exists(m_originalPath) || !QFile::copy(m_originalPath, profilePath))
-		{
-			qWarning() << "Failed to preserve original profile:" << m_originalPath;
-			return false;
-		}
-		return true;
-	}
-
 	QSettings settings(profilePath, QSettings::IniFormat);
 	if (settings.status() != QSettings::NoError)
 	{
@@ -351,7 +308,6 @@ void KeymapProfile::setButtonBinding(GamepadButtons button, const InputBinding &
 	if (!index.has_value())
 		return;
 
-	m_preserveOriginal = false;
 	if (!binding.isBound())
 	{
 		m_buttons[*index] = {};
@@ -372,7 +328,6 @@ void KeymapProfile::setThumbstickInput(Thumbstick thumbstick, const ThumbstickIn
 	const std::size_t index = thumbstickIndex(thumbstick);
 	if (index >= KeymapProfile::kThumbstickInputCount)
 		return;
-	m_preserveOriginal = false;
 	m_thumbsticks[index] = input;
 }
 
@@ -388,7 +343,6 @@ void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 	const std::size_t index = triggerIndex(trigger);
 	if (index >= KeymapProfile::kTriggerInputCount)
 		return;
-	m_preserveOriginal = false;
 	TriggerInput stored = input;
 	stored.threshold = normalizeTriggerThreshold(stored.threshold);
 	m_triggers[index] = stored;
@@ -396,8 +350,6 @@ void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 
 void KeymapProfile::resetToDefaults()
 {
-	m_originalPath.clear();
-	m_preserveOriginal = false;
 	m_buttons.fill(InputBinding{});
 	for (const auto &info : kGamepadButtons)
 		m_buttons[info.bitIndex] = defaultButtonBinding(kButtonTable[info.bitIndex]);

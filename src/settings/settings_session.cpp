@@ -85,11 +85,24 @@ QString stagingDirectoryTemplate(const QDir &profilesParent, const QFileInfo &pr
 	return profilesParent.filePath(stagingPrefix + STAGING_DIR_SUFFIX);
 }
 
-bool stageProfiles(const QMap<QString, KeymapProfile> &profiles, const QDir &stagedProfilesDir)
+bool stageProfiles(const QMap<QString, KeymapProfile> &profiles,
+				   const QMap<QString, QString> &preservedOriginalPaths,
+				   const QDir &stagedProfilesDir)
 {
 	for (auto it = profiles.constBegin(); it != profiles.constEnd(); ++it)
 	{
 		const QString stagedPath = profileFilePath(stagedProfilesDir, it.key());
+		const auto preservedPath = preservedOriginalPaths.constFind(it.key());
+		if (preservedPath != preservedOriginalPaths.constEnd())
+		{
+			const QString &originalPath = preservedPath.value();
+			if (!QFile::exists(originalPath) || !QFile::copy(originalPath, stagedPath))
+			{
+				qWarning() << "Failed to preserve original profile:" << originalPath;
+				return false;
+			}
+			continue;
+		}
 		if (!it.value().save(stagedPath))
 		{
 			qWarning() << "Failed to stage profile:" << it.key();
@@ -212,6 +225,7 @@ void SettingsSession::load()
 		savedProfile = DEFAULT_PROFILE_NAME;
 	}
 
+	m_preservedOriginalPaths.clear();
 	QDir profilesDir(m_profilesDir);
 	if (profilesDir.exists())
 	{
@@ -227,6 +241,8 @@ void SettingsSession::load()
 			{
 				qWarning() << "Failed to load profile" << name
 						   << "- original file will be preserved:" << file.absoluteFilePath();
+				if (QFile::exists(file.absoluteFilePath()))
+					m_preservedOriginalPaths.insert(name, file.absoluteFilePath());
 			}
 			m_profiles[name] = std::move(profile);
 		}
@@ -272,6 +288,7 @@ KeymapProfile &SettingsSession::mutableActiveProfile()
 void SettingsSession::markActiveProfileEdited()
 {
 	m_activeProfileDirty = true;
+	m_preservedOriginalPaths.remove(m_activeProfileName);
 }
 
 void SettingsSession::setButtonBinding(GamepadButtons button, const InputBinding &binding)
@@ -328,6 +345,7 @@ ProfileChangeResult SettingsSession::createProfile(const QString &profileName)
 		return AlreadyExists;
 
 	m_profiles.insert(profileName, activeProfile());
+	m_preservedOriginalPaths.remove(profileName);
 	m_activeProfileName = profileName;
 	return Ok;
 }
@@ -359,6 +377,7 @@ ProfileChangeResult SettingsSession::deleteProfile(const QString &profileName)
 		}
 	}
 	m_profiles.remove(profileName);
+	m_preservedOriginalPaths.remove(profileName);
 	return Ok;
 }
 
@@ -368,7 +387,7 @@ void SettingsSession::restoreDefaults()
 	m_port = DEFAULT_PORT_NUMBER;
 	m_executorType = DEFAULT_EXECUTOR_TYPE;
 	mutableActiveProfile().resetToDefaults();
-	m_activeProfileDirty = true;
+	markActiveProfileEdited();
 }
 
 int SettingsSession::triggerThresholdPercent(float threshold)
@@ -410,7 +429,8 @@ CommitResult SettingsSession::commit()
 		qWarning() << "Failed to create staging profiles directory:" << newProfilesPath;
 		return {CommitStatus::Failed, {}};
 	}
-	if (const QDir stagedProfilesDir(newProfilesPath); !stageProfiles(m_profiles, stagedProfilesDir))
+	if (const QDir stagedProfilesDir(newProfilesPath);
+		!stageProfiles(m_profiles, m_preservedOriginalPaths, stagedProfilesDir))
 		return {CommitStatus::Failed, {}};
 
 	const QString stagedSettingsPath = stagingRoot.filePath(SETTINGS_FILE_NAME);

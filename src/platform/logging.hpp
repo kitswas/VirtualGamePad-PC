@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QStringView>
+#include <memory>
 #include <optional>
 
 /**
@@ -42,5 +43,9 @@ class LogSession
 	/**
 	 * @brief Filter messages below @p level and update Qt logging rules.
 	 */
-	void setLevel(LogLevel level) const;
+	void setLevel(LogLevel level);
+
+  private:
+	struct Impl;
+	std::unique_ptr<Impl> impl_;
 };

@@ -10,6 +10,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(std::make_uniq
 	qDebug() << "Initializing MainWindow";
 
 	ui->setupUi(this);
+	// QStackedWidget takes ownership on addWidget; keep only a non-owning reference for startServer().
 	auto mainMenu = std::make_unique<MainMenu>(ui->stackedWidget);
 	m_mainMenu = mainMenu.get();
 	ui->stackedWidget->addWidget(mainMenu.release());
