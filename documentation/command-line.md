@@ -31,7 +31,7 @@ case-insensitive:
 
 | Value | Behavior |
 | --- | --- |
-| `debug` | Write all messages, including verbose gamepad, network, and UI diagnostics. |
+| `debug` | Write all compiled-in debug messages: periodic connection stats in Release builds, plus verbose packet, gamepad, and UI diagnostics in Debug builds. |
 | `info` | Write informational messages and higher (default). |
 | `warning` | Write warnings and higher. |
 | `critical` | Write critical errors and fatal messages. |
@@ -40,4 +40,5 @@ case-insensitive:
 Logs are written to the log file only; console behavior is unchanged. An
 invalid value prints an error and help text to stderr and exits with a failure
 status. Run `VGamepadPC --help` to discover the option. Use `debug` when
-troubleshooting noisy gamepad or network issues.
+troubleshooting noisy gamepad or network issues; per-packet diagnostics are only
+compiled into Debug builds.

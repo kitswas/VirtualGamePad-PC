@@ -203,7 +203,7 @@ If the module is not loaded, run `sudo modprobe uinput`. To load it at boot, add
 ### Avoiding Common Issues
 
 - Update the CMake cache files with correct Qt installation paths
-- For Windows, ensure the compiler matches the Qt package: Clang for `llvm-mingw_64`, GCC for `mingw_64`, or MSVC.
+- For Windows, ensure the compiler matches the Qt package: Clang for `llvm-mingw_64` or GCC for `mingw_64`.
 
 ### Build Artifacts Location
 

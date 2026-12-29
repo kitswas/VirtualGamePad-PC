@@ -4,7 +4,7 @@
 # Qt6 configuration for Windows
 # Adjust the paths based on your Qt installation
 set(QT_VERSION "6.12.1")
-set(QT_COMPILER "llvm-mingw_64") # "llvm-mingw_64" / "mingw_64" / "msvc2022_64"
+set(QT_COMPILER "llvm-mingw_64") # "llvm-mingw_64" / "mingw_64"
 set(CMAKE_PREFIX_PATH "D:/Qt/${QT_VERSION}/${QT_COMPILER}" CACHE STRING "Qt installation path")
 message(STATUS "Using Qt6 from: ${CMAKE_PREFIX_PATH}")
 
@@ -20,6 +20,4 @@ elseif(QT_COMPILER STREQUAL "mingw_64")
     set(CMAKE_CXX_COMPILER "${QT_BUNDLED_MINGW}/bin/g++.exe" CACHE FILEPATH "C++ compiler")
 endif()
 
-# For MSVC, launch the x64 Native Tools Command Prompt for VS 2022
-# before running any commands
-# Currently, MSVC requires a couple of extra options in CMakeLists.txt to work properly
+# MSVC is not currently supported: the hardening flags and CMake setup target GCC/Clang.

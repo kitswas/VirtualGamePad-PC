@@ -45,7 +45,7 @@ inline bool isDirWritable(const QString &path)
  * @details
  * - Portable mode: Parent directory of the executable's directory
  * - Installable mode:
- *   - Linux: ~/.config/VirtualGamePad/
+ *   - Linux: ~/.config/kitswas/VirtualGamePad/ (Qt AppConfigLocation)
  *   - Windows: %LOCALAPPDATA%/<org>/<app>/ (Qt AppConfigLocation)
  * - Debug builds: Always use application directory
  *
@@ -97,7 +97,7 @@ inline QString getConfigDir()
  * @details
  * - Portable mode: Same as config directory
  * - Installable mode:
- *   - Linux: ~/.local/share/VirtualGamePad/
+ *   - Linux: ~/.local/share/kitswas/VirtualGamePad/ (Qt AppDataLocation)
  *   - Windows: %LOCALAPPDATA%/<org>/<app>/ (Qt AppConfigLocation, same as config)
  * - Debug builds: Always use application directory
  *

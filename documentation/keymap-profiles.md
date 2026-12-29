@@ -13,8 +13,8 @@ directory under `profiles/`, as `<ProfileName>.ini`.
 - **Portable build (default):** both directories are the application directory
   (the parent of `bin/`).
 - **Installable build (`-DPORTABLE_BUILD=OFF`):** Qt's standard per-user
-  locations are used (`~/.config/VirtualGamePad` for settings and
-  `~/.local/share/VirtualGamePad` for profiles on Linux;
+  locations are used (`~/.config/kitswas/VirtualGamePad` for settings and
+  `~/.local/share/kitswas/VirtualGamePad` for profiles on Linux;
   `%LOCALAPPDATA%/<org>/<app>` for both on Windows).
 - **Debug builds:** both directories are the executable directory
   (`QApplication::applicationDirPath()`, i.e. `bin/`).
@@ -194,9 +194,10 @@ layout does not leave stale legends behind.
   trimmed, limited to 24 characters, and reject a label that is exactly `?` or
   contains control characters.
 - **Linux:** when built with `libxkbcommon` (`libxkbcommon-dev`, optional), the
-  label comes from the active xkb keymap for the key's evdev code; the same
-  normalization rules apply. Without `libxkbcommon`, labels fall back to the
-  built-in names.
+  label is resolved from the xkb keymap selected by `XKB_DEFAULT_*` or system
+  defaults for the key's evdev code; it may not match a layout configured only
+  in the desktop session. The same normalization rules apply. Without
+  `libxkbcommon`, labels fall back to the built-in names.
 - **Fallback:** if layout lookup is unavailable or rejected, each HID usage has
   a built-in label from the key table (for example `Left Shift`, `Left Ctrl`,
   `Keypad /`, `Menu`). Bindings fields show these built-in names when no
