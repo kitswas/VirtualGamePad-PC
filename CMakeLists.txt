@@ -114,6 +114,8 @@ set(PROJECT_SOURCES
     src/ui/connectionstatuspanel.cpp
     src/ui/connectionstatuspanel.hpp
     src/ui/connectionstatuspanel.ui
+    src/ui/helphint.cpp
+    src/ui/helphint.hpp
     src/ui/mainmenu.cpp
     src/ui/mainmenu.hpp
     src/ui/mainmenu.ui

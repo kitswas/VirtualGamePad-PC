@@ -63,9 +63,6 @@
          </item>
          <item>
           <widget class="QSpinBox" name="portSpinBox">
-           <property name="toolTip">
-            <string>Port number for the server (1024-65535). 0 means auto.</string>
-           </property>
            <property name="minimum">
             <number>0</number>
            </property>
@@ -76,6 +73,9 @@
             <number>0</number>
            </property>
           </widget>
+         </item>
+         <item>
+          <widget class="HelpHint" name="portHint"/>
          </item>
         </layout>
        </item>
@@ -1030,6 +1030,11 @@
    <class>ButtonInputBox</class>
    <extends>QWidget</extends>
    <header>ui/buttoninputbox.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>HelpHint</class>
+   <extends>QToolButton</extends>
+   <header>ui/helphint.hpp</header>
   </customwidget>
  </customwidgets>
  <resources/>

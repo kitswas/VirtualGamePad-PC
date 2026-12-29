@@ -72,6 +72,9 @@
        </property>
       </widget>
      </item>
+     <item>
+      <widget class="HelpHint" name="qualityHint"/>
+     </item>
     </layout>
    </item>
    <item>
@@ -214,17 +217,40 @@
        </widget>
       </item>
       <item>
-       <widget class="QLabel" name="jitterLabel">
-        <property name="text">
-         <string/>
+       <layout class="QHBoxLayout" name="jitterRow">
+        <property name="spacing">
+         <number>6</number>
         </property>
-        <property name="textInteractionFlags">
-         <set>Qt::TextSelectableByMouse</set>
-        </property>
-        <property name="wordWrap">
-         <bool>true</bool>
-        </property>
-       </widget>
+        <item>
+         <widget class="QLabel" name="jitterLabel">
+          <property name="text">
+           <string/>
+          </property>
+          <property name="textInteractionFlags">
+           <set>Qt::TextSelectableByMouse</set>
+          </property>
+          <property name="wordWrap">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="HelpHint" name="jitterHint"/>
+        </item>
+        <item>
+         <spacer name="jitterSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>0</width>
+            <height>0</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
       </item>
       <item>
        <widget class="QLabel" name="tailLabel">
@@ -241,6 +267,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>HelpHint</class>
+   <extends>QToolButton</extends>
+   <header>ui/helphint.hpp</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

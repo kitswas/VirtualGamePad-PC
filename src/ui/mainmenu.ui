@@ -12,14 +12,18 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QPushButton" name="startButton">
-     <property name="toolTip">
-      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Attempts to start the server on the given Port.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-     </property>
-     <property name="text">
-      <string>Start Server</string>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="startRow">
+     <item>
+      <widget class="QPushButton" name="startButton">
+       <property name="text">
+        <string>Start Server</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="HelpHint" name="startHint"/>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QPushButton" name="settingsButton">
@@ -37,6 +41,13 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>HelpHint</class>
+   <extends>QToolButton</extends>
+   <header>ui/helphint.hpp</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

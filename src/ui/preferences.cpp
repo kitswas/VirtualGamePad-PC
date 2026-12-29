@@ -5,6 +5,7 @@
 #include "../settings/key_labels.hpp"
 #include "../settings/settings_singleton.hpp"
 #include "buttoninputbox.hpp"
+#include "helphint.hpp"
 #include "ui_preferences.h"
 
 #include <QCheckBox>
@@ -164,6 +165,7 @@ Preferences::Preferences(QWidget *parent)
 	qDebug() << "Initializing Preferences dialog";
 
 	ui->setupUi(this);
+	ui->portHint->setHelpText(tr("Port number for the server (1024-65535). 0 means auto."));
 	for (ButtonInputBox *box : findChildren<ButtonInputBox *>())
 		box->setLabels(&m_labels);
 	ui->pointerSlider->adjustSize();

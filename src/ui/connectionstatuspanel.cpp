@@ -70,6 +70,7 @@ ConnectionStatusPanel::ConnectionStatusPanel(QWidget *parent)
 {
 	ui->setupUi(this);
 	metricValueLabels_ = {ui->p50Value, ui->p95Value, ui->p99Value, ui->maxValue};
+	ui->jitterHint->setHelpText(tr("Jitter is request interval variation (P99 - P50)."));
 
 	for (QLabel *valueLabel : metricValueLabels_)
 		valueLabel->setObjectName(QStringLiteral("metricValue"));
@@ -97,6 +98,7 @@ void ConnectionStatusPanel::setState(const ConnectionViewState &state)
 	const bool isConnected = state.view == ConnectionView::Connected;
 	ui->hintLabel->setVisible(!hasDevice);
 	ui->qualityBadge->setVisible(isConnected);
+	ui->qualityHint->setVisible(isConnected);
 	ui->contextLabel->setVisible(state.view == ConnectionView::LastSession);
 	ui->statsHost->setVisible(hasDevice);
 
@@ -120,7 +122,7 @@ void ConnectionStatusPanel::applyQuality(ConnectionQuality quality)
 		QStringLiteral("QLabel { color: %1; background-color: %2; border-radius: "
 					   "9px; padding: 2px 9px; font-weight: 600; }")
 			.arg(style.foreground, style.background));
-	ui->qualityBadge->setToolTip(qualityTooltip());
+	ui->qualityHint->setHelpText(qualityTooltip());
 	ui->qualityBadge->setAccessibleName(tr("Connection quality: %1").arg(style.name));
 }
 
@@ -142,7 +144,6 @@ void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats)
 
 	ui->jitterLabel->setText(
 		tr("Jitter: %1 \u00B7 Requests: %2").arg(formatIntervalMs(stats.jitterMs)).arg(stats.requestCount));
-	ui->jitterLabel->setToolTip(tr("Jitter is request interval variation (P99 - P50)."));
 	applyTailAlert(stats);
 }
 
