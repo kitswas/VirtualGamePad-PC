@@ -16,7 +16,7 @@
 namespace
 {
 constexpr int kStatsSampleIntervalMs = 1000;
-constexpr int kStatsLogIntervalTicks = 15 * 60; // 15 minutes at one-second stats ticks
+constexpr int kStatsLogIntervalTicks = 60; // 1 minute at one-second stats ticks
 } // namespace
 
 /**
@@ -201,17 +201,26 @@ void Server::refreshConnectionView()
 	if (++statsLogTicks_ >= kStatsLogIntervalTicks)
 	{
 		statsLogTicks_ = 0;
-		logConnectionSessionStats(connectionMetrics_.snapshot());
+		qDebug().noquote() << connectionSessionStatsText(connectionMetrics_.snapshot());
 	}
 	showConnectionView(ConnectionView::Connected, connectedDeviceText_);
 }
 
-void Server::logConnectionSessionStats(const ConnectionStats &stats)
+QString Server::connectionSessionStatsText(const ConnectionStats &stats) const
 {
 	const IntervalStats &session = stats.session;
-	qInfo() << "Connection stats: Average Request Interval" << session.averageMs
-			<< "ms, P50:" << session.p50Ms << "ms, P95:" << session.p95Ms << "ms, P99:" << session.p99Ms
-			<< "ms, Request Count:" << stats.requestCount;
+	return QStringLiteral("Connection stats: Average Request Interval %1 ms, P50: %2 ms, P95: %3 ms, "
+						  "P99: %4 ms, Request Count: %5")
+		.arg(session.averageMs)
+		.arg(session.p50Ms)
+		.arg(session.p95Ms)
+		.arg(session.p99Ms)
+		.arg(stats.requestCount);
+}
+
+void Server::logConnectionSessionStats(const ConnectionStats &stats)
+{
+	qInfo().noquote() << connectionSessionStatsText(stats);
 }
 
 void Server::showConnectionView(ConnectionView view, const QString &deviceText)

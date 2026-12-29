@@ -37,6 +37,7 @@ class Server : public QWidget
 	void initServer();
 	void serveClient();
 	void refreshConnectionView();
+	QString connectionSessionStatsText(const ConnectionStats &stats) const;
 	void logConnectionSessionStats(const ConnectionStats &stats);
 	void showConnectionView(ConnectionView view, const QString &deviceText);
 
