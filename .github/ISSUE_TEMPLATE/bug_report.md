@@ -28,5 +28,5 @@ Add any other context about the problem here.
 
 **Log File**
 On Windows, attach the newest `virtualgamepad.*.log` from the same folder as `VGamepadPC.exe`.
-On Linux, attach the newest `virtualgamepad.*.log` from `$XDG_CACHE_HOME/virtualgamepad/` (default `~/.cache/virtualgamepad/`; for Flatpak, `~/.var/app/io.github.kitswas.VirtualGamePad-PC/cache/virtualgamepad/`).
+On Linux, attach the newest `virtualgamepad.*.log` from `$XDG_CACHE_HOME/kitswas/VirtualGamePad/` (default `~/.cache/kitswas/VirtualGamePad/`; for Flatpak, `~/.var/app/io.github.kitswas.VirtualGamePad-PC/cache/kitswas/VirtualGamePad/`).
 For more detailed logs, relaunch with `--log-level debug`.

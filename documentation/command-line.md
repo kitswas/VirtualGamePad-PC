@@ -7,8 +7,8 @@
 | --- | --- |
 | `--start` | Launch the app and start the server automatically. |
 | `--log-level <level>` | Set the minimum log severity written to the log file: `debug`, `info`, `warning`, `critical`, or `off`. Default: `info`. |
-| `--help` | Print usage and exit without opening a window. |
-| `--version` | Print the application version and exit without opening a window. |
+| `--help` | Print usage and exit without opening a window or creating a log file. |
+| `--version` | Print the application version and exit without opening a window or creating a log file. |
 
 ## `--start`
 

@@ -1,5 +1,6 @@
 #include "logging.hpp"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFile>
@@ -25,11 +26,11 @@ constexpr int maxLogFiles = 5;
 
 QString defaultLogFilePath()
 {
-#if defined(QT_DEBUG) || defined(_WIN32)
-	return QStringLiteral("virtualgamepad.log");
+#if defined(_WIN32)
+	return QCoreApplication::applicationDirPath() + QStringLiteral("/virtualgamepad.log");
 #elif defined(__linux__)
 	return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) +
-		   QStringLiteral("/virtualgamepad/virtualgamepad.log");
+		   QStringLiteral("/virtualgamepad.log");
 #else
 #error "Unsupported platform"
 #endif
@@ -144,11 +145,11 @@ void setLogLevel(LogLevel level)
 	QLoggingCategory::setFilterRules(filterRulesFor(level));
 }
 
-LogSession::LogSession()
+LogSession::LogSession(LogLevel level)
 {
 	LogState &s = state();
 	qSetMessagePattern(QStringLiteral("[%{time yyyy-MM-ddTHH:mm:ss.zzz} %{pid} %{type}] %{message}"));
-	setLogLevel(LogLevel::Info);
+	setLogLevel(level);
 
 	const QString logFilePath = defaultLogFilePath();
 	s.file.setFileName(logFilePath);

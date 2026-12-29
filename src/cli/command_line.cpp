@@ -8,12 +8,17 @@
 #include <cstdio>
 #include <cstdlib>
 
-CliOptions parseCommandLine(const QCoreApplication &app)
+CliOptions parseCommandLine(int argc, char *argv[])
 {
+	QStringList arguments;
+	arguments.reserve(argc);
+	for (int i = 0; i < argc; ++i)
+		arguments.append(QString::fromLocal8Bit(argv[i]));
+
 	QCommandLineParser parser;
 	parser.setApplicationDescription(QCoreApplication::translate("main", "VirtualGamePad server"));
-	parser.addHelpOption();
-	parser.addVersionOption();
+	const QCommandLineOption helpOption = parser.addHelpOption();
+	const QCommandLineOption versionOption = parser.addVersionOption();
 
 	QCommandLineOption startOption(
 		QStringList{"start"},
@@ -29,7 +34,17 @@ CliOptions parseCommandLine(const QCoreApplication &app)
 		QCoreApplication::translate("main", "level"));
 	parser.addOption(logLevelOption);
 
-	parser.process(app);
+	if (!parser.parse(arguments))
+	{
+		QTextStream err(stderr);
+		err << QCoreApplication::applicationName() << ": " << parser.errorText() << '\n'
+			<< parser.helpText() << Qt::flush;
+		std::exit(EXIT_FAILURE);
+	}
+	if (parser.isSet(versionOption))
+		parser.showVersion();
+	if (parser.isSet(helpOption))
+		parser.showHelp(EXIT_SUCCESS);
 
 	CliOptions options;
 	options.startServer = parser.isSet(startOption);
@@ -39,16 +54,14 @@ CliOptions parseCommandLine(const QCoreApplication &app)
 		const std::optional<LogLevel> level = parseLogLevel(value);
 		if (!level)
 		{
-			{
-				QTextStream err(stderr);
-				err << QCoreApplication::translate(
-						   "main",
-						   "Invalid value '%1' for option '--log-level'. Allowed values: debug, info, "
-						   "warning, critical, off.")
-						   .arg(value)
-					<< '\n'
-					<< parser.helpText() << Qt::flush;
-			}
+			QTextStream err(stderr);
+			err << QCoreApplication::translate(
+					   "main",
+					   "Invalid value '%1' for option '--log-level'. Allowed values: debug, info, "
+					   "warning, critical, off.")
+					   .arg(value)
+				<< '\n'
+				<< parser.helpText() << Qt::flush;
 			std::exit(EXIT_FAILURE);
 		}
 		options.logLevel = *level;

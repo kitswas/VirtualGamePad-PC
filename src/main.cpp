@@ -5,6 +5,7 @@
 #include "ui/mainwindow.hpp"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QStyleFactory>
 
 int main(int argc, char *argv[])
@@ -14,22 +15,22 @@ int main(int argc, char *argv[])
 	attachToParentConsole();
 #endif
 
-	LogSession logSession;
-	qInfo() << "Launching app...";
+	QCoreApplication::setOrganizationName("kitswas");
+	QCoreApplication::setOrganizationDomain("io.github.kitswas");
+	QCoreApplication::setApplicationName("VirtualGamePad");
+	QCoreApplication::setApplicationVersion(APP_VERSION);
+
+	const CliOptions options = parseCommandLine(argc, argv);
 
 	QApplication a(argc, argv);
 	QApplication::setStyle(QStyleFactory::create("Fusion"));
-	QApplication::setOrganizationName("kitswas");
-	QApplication::setOrganizationDomain("io.github.kitswas");
-	QApplication::setApplicationName("VirtualGamePad");
 	QApplication::setDesktopFileName("io.github.kitswas.VirtualGamePad-PC");
-	QApplication::setApplicationVersion(APP_VERSION);
+
+	LogSession logSession(options.logLevel);
+	qInfo() << "Launching app...";
 	qInfo() << "Build mode:" << (isPortableMode() ? "PORTABLE" : "INSTALLABLE");
 	qInfo() << "Config directory:" << getConfigDir();
 	qInfo() << "Data directory:" << getDataDir();
-
-	const CliOptions options = parseCommandLine(a);
-	setLogLevel(options.logLevel);
 
 	MainWindow w;
 	w.show();
