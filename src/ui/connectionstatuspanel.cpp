@@ -63,12 +63,17 @@ QString formatTailPercent(int count, int total)
 	return QStringLiteral("%1%").arg(percent, 0, 'f', 1);
 }
 
+bool atLeastOnePercent(int count, int sampleCount)
+{
+	return sampleCount > 0 && static_cast<qint64>(count) * 100 >= sampleCount;
+}
+
 QString tailAlertStyle(const IntervalStats &recent)
 {
-	if (recent.verySlowRequestCount > 0)
+	if (atLeastOnePercent(recent.verySlowRequestCount, recent.sampleCount))
 		return QStringLiteral("QLabel { color: #b71c1c; background-color: #fdecea; border: 1px solid "
 							  "#f5c6cb; border-radius: 4px; padding: 6px 8px; }");
-	if (recent.slowRequestCount > 0)
+	if (atLeastOnePercent(recent.slowRequestCount, recent.sampleCount))
 		return QStringLiteral("QLabel { color: #8a5300; background-color: #fff1db; border: 1px solid "
 							  "#f0d199; border-radius: 4px; padding: 6px 8px; }");
 	return neutralTailStyle();
