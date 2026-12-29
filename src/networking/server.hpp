@@ -5,7 +5,6 @@
 #include "ui/connectionstatuspanel.hpp"
 
 #include <QByteArray>
-#include <QDialog>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <memory>

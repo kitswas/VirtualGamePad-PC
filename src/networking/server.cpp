@@ -10,7 +10,6 @@
 #include <QList>
 #include <QMessageBox>
 #include <QNetworkInterface>
-#include <QThread>
 #include <QTimer>
 
 namespace
