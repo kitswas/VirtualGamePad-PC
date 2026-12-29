@@ -110,9 +110,9 @@
        <number>0</number>
       </property>
       <item>
-       <widget class="QLabel" name="metricsTitleLabel">
+       <widget class="QLabel" name="formulaLabel">
         <property name="text">
-         <string>Request interval</string>
+         <string>Request interval = Polling interval + Latency</string>
         </property>
        </widget>
       </item>

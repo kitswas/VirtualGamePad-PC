@@ -80,9 +80,9 @@ ConnectionStatusPanel::ConnectionStatusPanel(QWidget *parent)
 
 	setStyleSheet(QStringLiteral(
 		"QFrame#ConnectionStatusPanel { border: 1px solid #c8c8c8; border-radius: 8px; background-color: #fafafa; }"
-		"QLabel#metricsTitleLabel { color: #555555; font-size: 11px; font-weight: 600; }"
 		"QLabel#metricValue { font-size: 16px; font-weight: 600; }"
 		"QLabel#metricCaption { color: #666666; font-size: 11px; }"
+		"QLabel#formulaLabel { color: #555555; font-size: 11px; font-weight: 600; }"
 		"QLabel#contextLabel { color: #666666; font-size: 11px; }"
 		"QLabel#hintLabel { color: #666666; }"
 		"QLabel#jitterLabel { color: #555555; }"));
