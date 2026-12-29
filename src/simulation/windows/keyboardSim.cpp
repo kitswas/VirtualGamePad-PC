@@ -1,6 +1,6 @@
 #include "../keyboardSim.hpp"
 
-#include <QKeySequence>
+#include <QDebug>
 
 namespace
 {
@@ -40,17 +40,31 @@ void KeyboardInjector::addScanCode(INPUT &input, quint32 nativeScanCode)
 		input.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
 }
 
+void KeyboardInjector::sendInputs(UINT count, INPUT *inputs)
+{
+	if (SendInput(count, inputs, sizeof(INPUT)) == count)
+	{
+		injectionFailureLogged = false;
+		return;
+	}
+	if (!injectionFailureLogged)
+	{
+		qWarning() << "Failed to inject keyboard input:" << GetLastError();
+		injectionFailureLogged = true;
+	}
+}
+
 void KeyboardInjector::pressKey(quint32 nativeScanCode)
 {
 	INPUT input = {};
 	input.type = INPUT_KEYBOARD;
 	addScanCode(input, nativeScanCode);
-	SendInput(1, &input, sizeof(INPUT));
+	sendInputs(1, &input);
 	// Wait
 	Sleep(PRESS_INTERVAL);
 	// Release the key
 	input.ki.dwFlags |= KEYEVENTF_KEYUP;
-	SendInput(1, &input, sizeof(INPUT));
+	sendInputs(1, &input);
 }
 
 void KeyboardInjector::pressKeyCombo(std::vector<quint32> nativeKeys)
@@ -69,7 +83,7 @@ void KeyboardInjector::pressKeyCombo(std::vector<quint32> nativeKeys)
 		inputs[i + nativeKeys.size()].ki.dwFlags = KEYEVENTF_KEYUP;
 		addScanCode(inputs[i + nativeKeys.size()], nativeKeys[i]);
 	}
-	SendInput(static_cast<UINT>(nativeKeys.size() * 2), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(nativeKeys.size() * 2), inputs.data());
 }
 
 void KeyboardInjector::keyDown(quint32 nativeScanCode)
@@ -77,7 +91,7 @@ void KeyboardInjector::keyDown(quint32 nativeScanCode)
 	INPUT input = {};
 	input.type = INPUT_KEYBOARD;
 	addScanCode(input, nativeScanCode);
-	SendInput(1, &input, sizeof(INPUT));
+	sendInputs(1, &input);
 }
 
 void KeyboardInjector::keyUp(quint32 nativeScanCode)
@@ -86,7 +100,7 @@ void KeyboardInjector::keyUp(quint32 nativeScanCode)
 	input.type = INPUT_KEYBOARD;
 	input.ki.dwFlags = KEYEVENTF_KEYUP;
 	addScanCode(input, nativeScanCode);
-	SendInput(1, &input, sizeof(INPUT));
+	sendInputs(1, &input);
 }
 
 void KeyboardInjector::keyComboUp(std::vector<quint32> nativeKeys)
@@ -98,7 +112,7 @@ void KeyboardInjector::keyComboUp(std::vector<quint32> nativeKeys)
 		inputs[i].ki.dwFlags = KEYEVENTF_KEYUP;
 		addScanCode(inputs[i], nativeKeys[i]);
 	}
-	SendInput(static_cast<UINT>(nativeKeys.size()), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(nativeKeys.size()), inputs.data());
 }
 
 void KeyboardInjector::keyComboDown(std::vector<quint32> nativeKeys)
@@ -109,7 +123,7 @@ void KeyboardInjector::keyComboDown(std::vector<quint32> nativeKeys)
 		inputs[i].type = INPUT_KEYBOARD;
 		addScanCode(inputs[i], nativeKeys[i]);
 	}
-	SendInput(static_cast<UINT>(nativeKeys.size()), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(nativeKeys.size()), inputs.data());
 }
 
 void KeyboardInjector::typeUnicodeString(const QString &str)
@@ -127,5 +141,5 @@ void KeyboardInjector::typeUnicodeString(const QString &str)
 		inputs[2 * i + 1].ki.wScan = static_cast<WORD>(wstr[i]);
 		inputs[2 * i + 1].ki.dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP;
 	}
-	SendInput(static_cast<UINT>(wstr.size() * 2), inputs.data(), sizeof(INPUT));
+	sendInputs(static_cast<UINT>(wstr.size() * 2), inputs.data());
 }
