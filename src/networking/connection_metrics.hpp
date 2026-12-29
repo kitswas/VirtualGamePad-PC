@@ -56,7 +56,7 @@ class ConnectionMetrics
 {
   public:
 	void recordRequest();
-	ConnectionStats snapshot() const;
+	ConnectionStats snapshot();
 	void reset();
 
   private:

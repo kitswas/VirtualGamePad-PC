@@ -1,6 +1,7 @@
 #include "connection_metrics.hpp"
 
 #include <algorithm>
+#include <limits>
 
 namespace
 {
@@ -24,11 +25,7 @@ int percentileFromBuckets(const Buckets &buckets, int sampleCount, int percentil
 	{
 		cumulative += buckets[bucket];
 		if (cumulative >= rank)
-		{
-			const bool isOverflowBucket = bucket == connection_metrics::kOverflowBucket;
-			return isOverflowBucket ? std::max(maxMs, connection_metrics::kOverflowBucket)
-									: static_cast<int>(bucket);
-		}
+			return static_cast<int>(bucket);
 	}
 	return maxMs;
 }
@@ -80,7 +77,8 @@ void ConnectionMetrics::recordRequest()
 		return;
 	}
 
-	const int intervalMs = static_cast<int>(requestTimer_.restart());
+	const qint64 elapsedMs = requestTimer_.restart();
+	const int intervalMs = static_cast<int>(std::min<qint64>(elapsedMs, std::numeric_limits<int>::max()));
 	recordSessionInterval(intervalMs);
 	advanceWindowTo(sessionTimer_.elapsed() / 1000);
 	recordRecentInterval(intervalMs);
@@ -180,8 +178,11 @@ void ConnectionMetrics::clearRecentWindow()
 	recentVerySlowRequestCount_ = 0;
 }
 
-ConnectionStats ConnectionMetrics::snapshot() const
+ConnectionStats ConnectionMetrics::snapshot()
 {
+	if (sessionTimer_.isValid())
+		advanceWindowTo(sessionTimer_.elapsed() / 1000);
+
 	ConnectionStats stats;
 	stats.requestCount = requestCount_;
 
