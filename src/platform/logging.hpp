@@ -1,7 +1,6 @@
 #pragma once
 
 #include <QStringView>
-#include <memory>
 #include <optional>
 
 /**
@@ -24,6 +23,11 @@ enum class LogLevel
 std::optional<LogLevel> parseLogLevel(QStringView text);
 
 /**
+ * @brief Filter messages below @p level and update Qt logging rules.
+ */
+void setLogLevel(LogLevel level);
+
+/**
  * @brief RAII session that captures Qt messages to a rotating log file.
  *
  * Construction sets the message pattern, filters output at Info level,
@@ -39,13 +43,4 @@ class LogSession
 
 	LogSession(const LogSession &) = delete;
 	LogSession &operator=(const LogSession &) = delete;
-
-	/**
-	 * @brief Filter messages below @p level and update Qt logging rules.
-	 */
-	void setLevel(LogLevel level);
-
-  private:
-	struct Impl;
-	std::unique_ptr<Impl> impl_;
 };

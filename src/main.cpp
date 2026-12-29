@@ -29,7 +29,7 @@ int main(int argc, char *argv[])
 	qInfo() << "Data directory:" << getDataDir();
 
 	const CliOptions options = parseCommandLine(a);
-	logSession.setLevel(options.logLevel);
+	setLogLevel(options.logLevel);
 
 	MainWindow w;
 	w.show();

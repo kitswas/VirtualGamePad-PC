@@ -89,9 +89,7 @@ QString filterRulesFor(LogLevel level)
 		.arg(flag(debug), flag(info), flag(warning), flag(critical));
 }
 
-} // namespace
-
-struct LogSession::Impl
+struct LogState
 {
 	QMutex mutex;
 	QFile file;
@@ -99,24 +97,61 @@ struct LogSession::Impl
 	QtMessageHandler previousHandler = nullptr;
 	bool handlerInstalled = false;
 	std::unique_ptr<QLockFile> lockFile;
-	static Impl *active;
-
-	Impl();
-	~Impl();
-	void setLevel(LogLevel level);
-	static void handleMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 };
 
-LogSession::Impl *LogSession::Impl::active = nullptr;
-
-LogSession::Impl::Impl()
+LogState &state()
 {
-	active = this;
+	static LogState logState;
+	return logState;
+}
+
+void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	LogState &s = state();
+	if (type != QtFatalMsg && messageSeverity(type) < s.minSeverity.load())
+		return;
+
+	const QString text = qFormatLogMessage(type, context, msg);
+	QMutexLocker locker(&s.mutex);
+	QTextStream textStream(&s.file);
+	textStream << text << Qt::endl;
+
+	if (type == QtFatalMsg)
+		std::abort();
+}
+
+} // namespace
+
+std::optional<LogLevel> parseLogLevel(QStringView text)
+{
+	const QString value = text.toString();
+	if (value.compare(QStringLiteral("debug"), Qt::CaseInsensitive) == 0)
+		return LogLevel::Debug;
+	if (value.compare(QStringLiteral("info"), Qt::CaseInsensitive) == 0)
+		return LogLevel::Info;
+	if (value.compare(QStringLiteral("warning"), Qt::CaseInsensitive) == 0)
+		return LogLevel::Warning;
+	if (value.compare(QStringLiteral("critical"), Qt::CaseInsensitive) == 0)
+		return LogLevel::Critical;
+	if (value.compare(QStringLiteral("off"), Qt::CaseInsensitive) == 0)
+		return LogLevel::Off;
+	return std::nullopt;
+}
+
+void setLogLevel(LogLevel level)
+{
+	state().minSeverity.store(levelThreshold(level));
+	QLoggingCategory::setFilterRules(filterRulesFor(level));
+}
+
+LogSession::LogSession()
+{
+	LogState &s = state();
 	qSetMessagePattern(QStringLiteral("[%{time yyyy-MM-ddTHH:mm:ss.zzz} %{pid} %{type}] %{message}"));
-	setLevel(LogLevel::Info);
+	setLogLevel(LogLevel::Info);
 
 	const QString logFilePath = defaultLogFilePath();
-	file.setFileName(logFilePath);
+	s.file.setFileName(logFilePath);
 
 	// Try to find a free log file slot (virtualgamepad.1.log, virtualgamepad.2.log, etc.)
 	const QFileInfo baseInfo(logFilePath);
@@ -135,17 +170,17 @@ LogSession::Impl::Impl()
 		lock->setStaleLockTime(0);
 		if (lock->tryLock())
 		{
-			lockFile = std::move(lock);
-			file.setFileName(fullPath);
+			s.lockFile = std::move(lock);
+			s.file.setFileName(fullPath);
 			break;
 		}
 	}
 
 	bool logFileOpened = false;
-	if (lockFile)
+	if (s.lockFile)
 	{
-		logFileOpened =
-			file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Unbuffered | QIODevice::Text);
+		logFileOpened = s.file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Unbuffered |
+									QIODevice::Text);
 	}
 	else
 	{
@@ -154,12 +189,12 @@ LogSession::Impl::Impl()
 					  "Logging to file disabled.";
 	}
 
-	qInfo() << "Log file path:" << QFileInfo(file).absoluteFilePath();
+	qInfo() << "Log file path:" << QFileInfo(s.file).absoluteFilePath();
 
 	if (logFileOpened)
 	{
-		previousHandler = qInstallMessageHandler(&Impl::handleMessage);
-		handlerInstalled = true;
+		s.previousHandler = qInstallMessageHandler(messageHandler);
+		s.handlerInstalled = true;
 	}
 	else
 	{
@@ -167,74 +202,23 @@ LogSession::Impl::Impl()
 	}
 }
 
-LogSession::Impl::~Impl()
+LogSession::~LogSession()
 {
-	if (handlerInstalled)
+	LogState &s = state();
+	if (s.handlerInstalled)
 	{
-		qInstallMessageHandler(previousHandler);
-		handlerInstalled = false;
-		previousHandler = nullptr;
+		qInstallMessageHandler(s.previousHandler);
+		s.handlerInstalled = false;
+		s.previousHandler = nullptr;
 	}
-	if (file.isOpen())
+	if (s.file.isOpen())
 	{
-		file.close();
+		s.file.close();
 		// Set permissions (allow non-admin users to read/write if run as admin)
 		//! This does not modify ACLs, so the effectiveness can be limited
 		// Needs more testing
-		file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup |
-							QFileDevice::WriteGroup | QFileDevice::ReadUser | QFileDevice::WriteUser);
+		s.file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup |
+							  QFileDevice::WriteGroup | QFileDevice::ReadUser | QFileDevice::WriteUser);
 	}
-	lockFile.reset();
-	if (active == this)
-		active = nullptr;
-}
-
-void LogSession::Impl::setLevel(LogLevel level)
-{
-	minSeverity.store(levelThreshold(level));
-	QLoggingCategory::setFilterRules(filterRulesFor(level));
-}
-
-void LogSession::Impl::handleMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-	Impl *session = Impl::active;
-	if (!session)
-		return;
-	if (type != QtFatalMsg && messageSeverity(type) < session->minSeverity.load())
-		return;
-
-	const QString text = qFormatLogMessage(type, context, msg);
-	QMutexLocker locker(&session->mutex);
-	QTextStream textStream(&session->file);
-	textStream << text << Qt::endl;
-
-	if (type == QtFatalMsg)
-		std::abort();
-}
-
-std::optional<LogLevel> parseLogLevel(QStringView text)
-{
-	const QString value = text.toString();
-	if (value.compare(QStringLiteral("debug"), Qt::CaseInsensitive) == 0)
-		return LogLevel::Debug;
-	if (value.compare(QStringLiteral("info"), Qt::CaseInsensitive) == 0)
-		return LogLevel::Info;
-	if (value.compare(QStringLiteral("warning"), Qt::CaseInsensitive) == 0)
-		return LogLevel::Warning;
-	if (value.compare(QStringLiteral("critical"), Qt::CaseInsensitive) == 0)
-		return LogLevel::Critical;
-	if (value.compare(QStringLiteral("off"), Qt::CaseInsensitive) == 0)
-		return LogLevel::Off;
-	return std::nullopt;
-}
-
-LogSession::LogSession() : impl_(std::make_unique<Impl>())
-{
-}
-
-LogSession::~LogSession() = default;
-
-void LogSession::setLevel(LogLevel level)
-{
-	impl_->setLevel(level);
+	s.lockFile.reset();
 }
