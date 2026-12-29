@@ -237,13 +237,12 @@ void SettingsSession::load()
 			if (!isValidProfileName(name))
 				continue;
 			KeymapProfile profile;
-			if (!profile.load(file.absoluteFilePath()))
-			{
+			const bool loaded = profile.load(file.absoluteFilePath());
+			if (!loaded)
 				qWarning() << "Failed to load profile" << name
 						   << "- original file will be preserved:" << file.absoluteFilePath();
-				if (QFile::exists(file.absoluteFilePath()))
-					m_preservedOriginalPaths.insert(name, file.absoluteFilePath());
-			}
+			if (!loaded && QFile::exists(file.absoluteFilePath()))
+				m_preservedOriginalPaths.insert(name, file.absoluteFilePath());
 			m_profiles[name] = std::move(profile);
 		}
 	}
