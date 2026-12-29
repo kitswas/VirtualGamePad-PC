@@ -34,8 +34,8 @@ QualityStyle qualityStyle(ConnectionQuality quality)
 
 QString qualityTooltip()
 {
-	return QObject::tr("Input quality from request interval tail: Good P99 - P50 \u2264 %1 ms \u00B7 Fair "
-					   "\u2264 %2 ms \u00B7 Poor > %2 ms. Needs %3 samples.")
+	return QObject::tr("Input quality from jitter (P99 - P50): Good \u2264 %1 ms \u00B7 Fair \u2264 %2 ms "
+					   "\u00B7 Poor > %2 ms. Needs %3 samples.")
 		.arg(connection_metrics::kGoodJitterMaxMs)
 		.arg(connection_metrics::kFairJitterMaxMs)
 		.arg(connection_metrics::kMinQualitySamples);
@@ -140,9 +140,9 @@ void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats)
 	for (std::size_t i = 0; i < values.size(); ++i)
 		metricValueLabels_.at(static_cast<qsizetype>(i))->setText(formatIntervalMs(values[i]));
 
-	ui->jitterLabel->setText(tr("Tail excess (P99 - P50): %1 \u00B7 Requests: %2")
-								 .arg(formatIntervalMs(stats.jitterMs))
-								 .arg(stats.requestCount));
+	ui->jitterLabel->setText(
+		tr("Jitter: %1 \u00B7 Requests: %2").arg(formatIntervalMs(stats.jitterMs)).arg(stats.requestCount));
+	ui->jitterLabel->setToolTip(tr("Jitter is request interval variation (P99 - P50)."));
 	applyTailAlert(stats);
 }
 
