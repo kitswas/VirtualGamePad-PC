@@ -1,5 +1,7 @@
 #pragma once
 
+#include "mainmenu.hpp"
+
 #include <QMainWindow>
 #include <memory>
 
@@ -7,8 +9,6 @@ namespace Ui
 {
 class MainWindow;
 }
-
-class MainMenu;
 
 class MainWindow final : public QMainWindow
 {
@@ -22,5 +22,6 @@ class MainWindow final : public QMainWindow
 
   private:
 	std::unique_ptr<Ui::MainWindow> ui;
-	MainMenu *m_mainMenu = nullptr;
+	// Destroyed before ui, so it leaves stackedWidget before Qt deletes it.
+	MainMenu m_mainMenu;
 };

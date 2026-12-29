@@ -13,7 +13,7 @@ class MainMenu : public QWidget
 	Q_OBJECT
 
   public:
-	explicit MainMenu(QStackedWidget *parent);
+	explicit MainMenu(QWidget *parent = nullptr);
 	~MainMenu() override;
 
 	void triggerStart();
@@ -24,6 +24,7 @@ class MainMenu : public QWidget
 	void launch_about();
 
   private:
+	QStackedWidget *navigationStack() const;
+
 	Ui::MainMenu *ui;
-	QStackedWidget *stack;
 };
