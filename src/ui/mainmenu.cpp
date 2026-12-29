@@ -2,7 +2,6 @@
 
 #include "../networking/server.hpp"
 #include "about.hpp"
-#include "helphint.hpp"
 #include "preferences.hpp"
 #include "ui_mainmenu.h"
 
@@ -13,8 +12,6 @@
 MainMenu::MainMenu(QStackedWidget *parent) : QWidget(parent), ui(new Ui::MainMenu), stack(parent)
 {
 	ui->setupUi(this);
-	ui->startRow->setStretch(0, 1);
-	ui->startHint->setHelpText(tr("Attempts to start the server on the given Port."));
 	connect(ui->settingsButton, &QPushButton::pressed, this, &MainMenu::launch_preferences);
 	connect(ui->startButton, &QPushButton::pressed, this, &MainMenu::launch_server);
 	connect(ui->pushButton_About, &QPushButton::clicked, this, &MainMenu::launch_about);

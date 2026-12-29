@@ -12,18 +12,11 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <layout class="QHBoxLayout" name="startRow">
-     <item>
-      <widget class="QPushButton" name="startButton">
-       <property name="text">
-        <string>Start Server</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="HelpHint" name="startHint"/>
-     </item>
-    </layout>
+    <widget class="QPushButton" name="startButton">
+     <property name="text">
+      <string>Start Server</string>
+     </property>
+    </widget>
    </item>
    <item>
     <widget class="QPushButton" name="settingsButton">
@@ -41,13 +34,6 @@
    </item>
   </layout>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>HelpHint</class>
-   <extends>QToolButton</extends>
-   <header>ui/helphint.hpp</header>
-  </customwidget>
- </customwidgets>
  <resources/>
  <connections/>
 </ui>
