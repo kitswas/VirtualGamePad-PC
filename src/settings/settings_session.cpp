@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <ranges>
 #include <utility>
 
 namespace
@@ -34,12 +35,13 @@ QString profileFilePath(const QDir &profilesDir, const QString &profileName)
 
 ExecutorType parseExecutorType(int value, ExecutorType fallback)
 {
+	using enum ExecutorType;
 	switch (value)
 	{
-	case static_cast<int>(ExecutorType::GamepadExecutor):
-		return ExecutorType::GamepadExecutor;
-	case static_cast<int>(ExecutorType::KeyboardMouseExecutor):
-		return ExecutorType::KeyboardMouseExecutor;
+	case static_cast<int>(GamepadExecutor):
+		return GamepadExecutor;
+	case static_cast<int>(KeyboardMouseExecutor):
+		return KeyboardMouseExecutor;
 	default:
 		qWarning() << "Unknown executor type in settings:" << value << "- using default";
 		return fallback;
@@ -171,12 +173,12 @@ bool SettingsSession::isValidProfileName(const QString &profileName) const
 		return false;
 	if (profileName.endsWith('.'))
 		return false;
-	for (const QChar ch : profileName)
-	{
-		if (ch.unicode() < 0x20 || QStringView(u"<>:\"/\\|?*").contains(ch))
-			return false;
-	}
-	return true;
+	constexpr QStringView kInvalidProfileCharacters = uR"(<>:"/\|?*)";
+	return !std::ranges::any_of(profileName,
+								[&](QChar ch)
+								{
+									return ch.unicode() < 0x20 || kInvalidProfileCharacters.contains(ch);
+								});
 }
 
 void SettingsSession::load()
@@ -297,49 +299,52 @@ QStringList SettingsSession::availableProfiles() const
 
 ProfileChangeResult SettingsSession::switchProfile(const QString &profileName)
 {
+	using enum ProfileChangeResult;
 	if (profileName.isEmpty())
-		return ProfileChangeResult::EmptyName;
+		return EmptyName;
 	if (!isValidProfileName(profileName))
-		return ProfileChangeResult::InvalidName;
+		return InvalidName;
 	if (profileName == m_activeProfileName)
-		return ProfileChangeResult::Ok;
+		return Ok;
 	if (m_activeProfileDirty)
-		return ProfileChangeResult::UnsavedChanges;
+		return UnsavedChanges;
 	if (!m_profiles.contains(profileName))
-		return ProfileChangeResult::NotFound;
+		return NotFound;
 
 	m_activeProfileName = profileName;
-	return ProfileChangeResult::Ok;
+	return Ok;
 }
 
 ProfileChangeResult SettingsSession::createProfile(const QString &profileName)
 {
+	using enum ProfileChangeResult;
 	if (profileName.isEmpty())
-		return ProfileChangeResult::EmptyName;
+		return EmptyName;
 	if (!isValidProfileName(profileName))
-		return ProfileChangeResult::InvalidName;
+		return InvalidName;
 	if (m_activeProfileDirty)
-		return ProfileChangeResult::UnsavedChanges;
+		return UnsavedChanges;
 	if (m_profiles.contains(profileName))
-		return ProfileChangeResult::AlreadyExists;
+		return AlreadyExists;
 
 	m_profiles.insert(profileName, activeProfile());
 	m_activeProfileName = profileName;
-	return ProfileChangeResult::Ok;
+	return Ok;
 }
 
 ProfileChangeResult SettingsSession::deleteProfile(const QString &profileName)
 {
+	using enum ProfileChangeResult;
 	if (profileName.isEmpty())
-		return ProfileChangeResult::EmptyName;
+		return EmptyName;
 	if (!isValidProfileName(profileName))
-		return ProfileChangeResult::InvalidName;
+		return InvalidName;
 	if (m_activeProfileDirty)
-		return ProfileChangeResult::UnsavedChanges;
+		return UnsavedChanges;
 	if (!m_profiles.contains(profileName))
-		return ProfileChangeResult::NotFound;
+		return NotFound;
 	if (m_profiles.size() <= 1)
-		return ProfileChangeResult::LastProfile;
+		return LastProfile;
 
 	if (profileName == m_activeProfileName)
 	{
@@ -354,7 +359,7 @@ ProfileChangeResult SettingsSession::deleteProfile(const QString &profileName)
 		}
 	}
 	m_profiles.remove(profileName);
-	return ProfileChangeResult::Ok;
+	return Ok;
 }
 
 void SettingsSession::restoreDefaults()
@@ -405,8 +410,7 @@ CommitResult SettingsSession::commit()
 		qWarning() << "Failed to create staging profiles directory:" << newProfilesPath;
 		return {CommitStatus::Failed, {}};
 	}
-	const QDir stagedProfilesDir(newProfilesPath);
-	if (!stageProfiles(m_profiles, stagedProfilesDir))
+	if (const QDir stagedProfilesDir(newProfilesPath); !stageProfiles(m_profiles, stagedProfilesDir))
 		return {CommitStatus::Failed, {}};
 
 	const QString stagedSettingsPath = stagingRoot.filePath(SETTINGS_FILE_NAME);

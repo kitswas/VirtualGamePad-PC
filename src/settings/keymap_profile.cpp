@@ -5,7 +5,6 @@
 #include <QFileInfo>
 #include <QSettings>
 #include <QStringConverter>
-#include <exception>
 #include <iterator>
 #include <optional>
 
@@ -27,7 +26,7 @@ constexpr std::size_t thumbstickIndex(Thumbstick thumbstick)
 	for (std::size_t i = 0; i < std::size(kThumbstickOrder); ++i)
 		if (kThumbstickOrder[i] == thumbstick)
 			return i;
-	return KeymapProfile::kThumbstickCount;
+	return KeymapProfile::kThumbstickInputCount;
 }
 
 constexpr std::size_t triggerIndex(Trigger trigger)
@@ -35,7 +34,7 @@ constexpr std::size_t triggerIndex(Trigger trigger)
 	for (std::size_t i = 0; i < std::size(kTriggerOrder); ++i)
 		if (kTriggerOrder[i] == trigger)
 			return i;
-	return KeymapProfile::kTriggerCount;
+	return KeymapProfile::kTriggerInputCount;
 }
 
 struct ButtonProfileDefaults
@@ -47,21 +46,21 @@ struct ButtonProfileDefaults
 
 // Indexed by GamepadButtonInfo::bitIndex; the static_assert below proves the order
 // matches kGamepadButtons, and INI keys come from kGamepadButtons.
-constexpr ButtonProfileDefaults kButtonTable[] = {
-	{GamepadButtons_Menu, hid::Application, MouseButton::None},
-	{GamepadButtons_View, hid::Tab, MouseButton::None},
-	{GamepadButtons_A, hid::Enter, MouseButton::None},
-	{GamepadButtons_B, hid::Escape, MouseButton::None},
-	{GamepadButtons_X, hid::LeftShift, MouseButton::None},
-	{GamepadButtons_Y, hid::LeftCtrl, MouseButton::None},
-	{GamepadButtons_DPadUp, hid::Up, MouseButton::None},
-	{GamepadButtons_DPadDown, hid::Down, MouseButton::None},
-	{GamepadButtons_DPadLeft, hid::Left, MouseButton::None},
-	{GamepadButtons_DPadRight, hid::Right, MouseButton::None},
-	{GamepadButtons_LeftShoulder, 0, MouseButton::Left},
-	{GamepadButtons_RightShoulder, 0, MouseButton::Right},
-	{GamepadButtons_LeftThumbstick, hid::LeftShift, MouseButton::None},
-	{GamepadButtons_RightThumbstick, hid::LeftCtrl, MouseButton::None}};
+constexpr auto kButtonTable = std::to_array<ButtonProfileDefaults>(
+	{{GamepadButtons_Menu, hid::Application, MouseButton::None},
+	 {GamepadButtons_View, hid::Tab, MouseButton::None},
+	 {GamepadButtons_A, hid::Enter, MouseButton::None},
+	 {GamepadButtons_B, hid::Escape, MouseButton::None},
+	 {GamepadButtons_X, hid::LeftShift, MouseButton::None},
+	 {GamepadButtons_Y, hid::LeftCtrl, MouseButton::None},
+	 {GamepadButtons_DPadUp, hid::Up, MouseButton::None},
+	 {GamepadButtons_DPadDown, hid::Down, MouseButton::None},
+	 {GamepadButtons_DPadLeft, hid::Left, MouseButton::None},
+	 {GamepadButtons_DPadRight, hid::Right, MouseButton::None},
+	 {GamepadButtons_LeftShoulder, 0, MouseButton::Left},
+	 {GamepadButtons_RightShoulder, 0, MouseButton::Right},
+	 {GamepadButtons_LeftThumbstick, hid::LeftShift, MouseButton::None},
+	 {GamepadButtons_RightThumbstick, hid::LeftCtrl, MouseButton::None}});
 static_assert(std::size(kButtonTable) == KeymapProfile::kButtonCount,
 			  "kButtonTable must have one entry per gamepad button");
 
@@ -93,20 +92,20 @@ struct ThumbstickProfileEntry
 	std::array<DirectionProfileEntry, kDirectionCount> directions;
 };
 
-constexpr ThumbstickProfileEntry kThumbstickTable[] = {
-	{Thumbstick::Left,
-	 "thumbsticks/LeftThumbstickMode",
-	 {DirectionProfileEntry{"thumbsticks/LeftThumbstickUp", hid::W},
-	  DirectionProfileEntry{"thumbsticks/LeftThumbstickDown", hid::S},
-	  DirectionProfileEntry{"thumbsticks/LeftThumbstickLeft", hid::A},
-	  DirectionProfileEntry{"thumbsticks/LeftThumbstickRight", hid::D}}},
-	{Thumbstick::Right,
-	 "thumbsticks/RightThumbstickMode",
-	 {DirectionProfileEntry{"thumbsticks/RightThumbstickUp", hid::Up},
-	  DirectionProfileEntry{"thumbsticks/RightThumbstickDown", hid::Down},
-	  DirectionProfileEntry{"thumbsticks/RightThumbstickLeft", hid::Left},
-	  DirectionProfileEntry{"thumbsticks/RightThumbstickRight", hid::Right}}}};
-static_assert(std::size(kThumbstickTable) == KeymapProfile::kThumbstickCount);
+constexpr auto kThumbstickTable = std::to_array<ThumbstickProfileEntry>(
+	{{Thumbstick::Left,
+	  "thumbsticks/LeftThumbstickMode",
+	  {DirectionProfileEntry{"thumbsticks/LeftThumbstickUp", hid::W},
+	   DirectionProfileEntry{"thumbsticks/LeftThumbstickDown", hid::S},
+	   DirectionProfileEntry{"thumbsticks/LeftThumbstickLeft", hid::A},
+	   DirectionProfileEntry{"thumbsticks/LeftThumbstickRight", hid::D}}},
+	 {Thumbstick::Right,
+	  "thumbsticks/RightThumbstickMode",
+	  {DirectionProfileEntry{"thumbsticks/RightThumbstickUp", hid::Up},
+	   DirectionProfileEntry{"thumbsticks/RightThumbstickDown", hid::Down},
+	   DirectionProfileEntry{"thumbsticks/RightThumbstickLeft", hid::Left},
+	   DirectionProfileEntry{"thumbsticks/RightThumbstickRight", hid::Right}}}});
+static_assert(std::size(kThumbstickTable) == KeymapProfile::kThumbstickInputCount);
 
 struct TriggerProfileEntry
 {
@@ -116,10 +115,10 @@ struct TriggerProfileEntry
 	quint16 defaultUsage;
 };
 
-constexpr TriggerProfileEntry kTriggerTable[] = {
-	{Trigger::Left, "triggers/LeftTriggerKey", "triggers/LeftTriggerThreshold", hid::LeftShift},
-	{Trigger::Right, "triggers/RightTriggerKey", "triggers/RightTriggerThreshold", hid::LeftCtrl}};
-static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerCount,
+constexpr auto kTriggerTable = std::to_array<TriggerProfileEntry>(
+	{{Trigger::Left, "triggers/LeftTriggerKey", "triggers/LeftTriggerThreshold", hid::LeftShift},
+	 {Trigger::Right, "triggers/RightTriggerKey", "triggers/RightTriggerThreshold", hid::LeftCtrl}});
+static_assert(std::size(kTriggerTable) == KeymapProfile::kTriggerInputCount,
 			  "kTriggerTable must have one entry per trigger");
 
 constexpr bool triggerTableIsConsistent()
@@ -250,6 +249,10 @@ KeymapProfile::KeymapProfile()
 	resetToDefaults();
 }
 
+KeymapProfile::~KeymapProfile()
+{
+}
+
 KeymapProfile::KeymapProfile(const KeymapProfile &other)
 	: m_buttons(other.m_buttons), m_thumbsticks(other.m_thumbsticks), m_triggers(other.m_triggers)
 {
@@ -286,37 +289,21 @@ bool KeymapProfile::load(const QString &profilePath)
 		m_preserveOriginal = true;
 	};
 
-	try
+	if (!isValidProfileFile(profilePath))
 	{
-		if (!isValidProfileFile(profilePath))
-		{
-			qWarning() << "Failed to parse keymap profile:" << profilePath;
-			preserveOriginal();
-			return false;
-		}
-		QSettings settings(profilePath, QSettings::IniFormat);
-		if (settings.status() != QSettings::NoError)
-		{
-			qWarning() << "Failed to open keymap profile:" << profilePath;
-			preserveOriginal();
-			return false;
-		}
-		loadFromSettings(settings);
-		return true;
-	}
-	catch (const std::exception &e)
-	{
-		qWarning() << "Error loading keymap profile" << profilePath << ":" << e.what()
-				   << "Loading defaults.";
+		qWarning() << "Failed to parse keymap profile:" << profilePath;
 		preserveOriginal();
 		return false;
 	}
-	catch (...)
+	QSettings settings(profilePath, QSettings::IniFormat);
+	if (settings.status() != QSettings::NoError)
 	{
-		qWarning() << "Error loading keymap profile" << profilePath << ". Loading defaults.";
+		qWarning() << "Failed to open keymap profile:" << profilePath;
 		preserveOriginal();
 		return false;
 	}
+	loadFromSettings(settings);
+	return true;
 }
 
 bool KeymapProfile::save(const QString &profilePath) const
@@ -353,7 +340,7 @@ bool KeymapProfile::save(const QString &profilePath) const
 InputBinding KeymapProfile::buttonBinding(GamepadButtons button) const
 {
 	const std::optional<std::size_t> index = buttonIndex(button);
-	if (!index)
+	if (!index.has_value())
 		return InputBinding{};
 	return m_buttons[*index];
 }
@@ -361,7 +348,7 @@ InputBinding KeymapProfile::buttonBinding(GamepadButtons button) const
 void KeymapProfile::setButtonBinding(GamepadButtons button, const InputBinding &binding)
 {
 	const std::optional<std::size_t> index = buttonIndex(button);
-	if (!index)
+	if (!index.has_value())
 		return;
 
 	m_preserveOriginal = false;
@@ -377,13 +364,13 @@ const ThumbstickInput &KeymapProfile::thumbstickInput(Thumbstick thumbstick) con
 {
 	static const ThumbstickInput empty;
 	const std::size_t index = thumbstickIndex(thumbstick);
-	return index < KeymapProfile::kThumbstickCount ? m_thumbsticks[index] : empty;
+	return index < KeymapProfile::kThumbstickInputCount ? m_thumbsticks[index] : empty;
 }
 
 void KeymapProfile::setThumbstickInput(Thumbstick thumbstick, const ThumbstickInput &input)
 {
 	const std::size_t index = thumbstickIndex(thumbstick);
-	if (index >= KeymapProfile::kThumbstickCount)
+	if (index >= KeymapProfile::kThumbstickInputCount)
 		return;
 	m_preserveOriginal = false;
 	m_thumbsticks[index] = input;
@@ -393,13 +380,13 @@ const TriggerInput &KeymapProfile::triggerInput(Trigger trigger) const
 {
 	static const TriggerInput empty;
 	const std::size_t index = triggerIndex(trigger);
-	return index < KeymapProfile::kTriggerCount ? m_triggers[index] : empty;
+	return index < KeymapProfile::kTriggerInputCount ? m_triggers[index] : empty;
 }
 
 void KeymapProfile::setTriggerInput(Trigger trigger, const TriggerInput &input)
 {
 	const std::size_t index = triggerIndex(trigger);
-	if (index >= KeymapProfile::kTriggerCount)
+	if (index >= KeymapProfile::kTriggerInputCount)
 		return;
 	m_preserveOriginal = false;
 	TriggerInput stored = input;

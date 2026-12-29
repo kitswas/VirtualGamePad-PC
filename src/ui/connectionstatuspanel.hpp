@@ -5,6 +5,7 @@
 #include <QFrame>
 #include <QList>
 #include <QString>
+#include <memory>
 
 class QLabel;
 
@@ -47,6 +48,6 @@ class ConnectionStatusPanel : public QFrame
 	void applyMetrics(const ConnectionStats &stats);
 	void applyTailAlert(const ConnectionStats &stats);
 
-	Ui::ConnectionStatusPanel *ui;
+	std::unique_ptr<Ui::ConnectionStatusPanel> ui;
 	QList<QLabel *> metricValueLabels_;
 };

@@ -3,6 +3,7 @@
 #include "input_keys.hpp"
 
 #include <QChar>
+#include <array>
 
 #if defined(__linux__) && defined(HAVE_XKBCOMMON)
 #include <xkbcommon/xkbcommon.h>
@@ -39,6 +40,7 @@ QString normalizeLayoutLabel(const QString &raw)
 inline constexpr int kKeyNameBufferSize = 64;
 inline constexpr int kKeyNameMaxLength = 24;
 inline constexpr int kUnicodeBufferSize = 16;
+inline constexpr std::size_t kKeyStateSize = 256;
 inline constexpr int kScanCodeShift = 16;
 inline constexpr LONG kExtendedKeyFlag = 0x01000000L;
 // ToUnicodeEx flag 0x4 reads the active layout without changing dead-key state.
@@ -49,11 +51,11 @@ QString windowsKeyName(quint16 winScan)
 	LONG lParam = static_cast<LONG>(winScan & 0xFFu) << kScanCodeShift;
 	if ((winScan & 0xE000u) != 0)
 		lParam |= kExtendedKeyFlag;
-	wchar_t buffer[kKeyNameBufferSize] = {};
-	const int length = GetKeyNameTextW(lParam, buffer, kKeyNameBufferSize);
+	std::array<wchar_t, kKeyNameBufferSize> buffer{};
+	const int length = GetKeyNameTextW(lParam, buffer.data(), kKeyNameBufferSize);
 	if (length <= 0)
 		return {};
-	const QString name = QString::fromWCharArray(buffer, length).trimmed();
+	const QString name = QString::fromWCharArray(buffer.data(), length).trimmed();
 	if (name.isEmpty() || name.size() > kKeyNameMaxLength || name == QStringLiteral("?"))
 		return {};
 	for (const QChar ch : name)
@@ -71,12 +73,12 @@ QString windowsCharacterLabel(const input_keys::HidKeyRow &row)
 	const UINT vk = MapVirtualKeyExW(scan, MAPVK_VSC_TO_VK_EX, layout);
 	if (vk == 0)
 		return {};
-	BYTE keyState[256] = {};
-	wchar_t buffer[kUnicodeBufferSize] = {};
+	std::array<BYTE, kKeyStateSize> keyState{};
+	std::array<wchar_t, kUnicodeBufferSize> buffer{};
 	const int length = ToUnicodeEx(vk,
 								   scan,
-								   keyState,
-								   buffer,
+								   keyState.data(),
+								   buffer.data(),
 								   kUnicodeBufferSize,
 								   kToUnicodeReadWithoutStateChange,
 								   layout);
@@ -86,7 +88,7 @@ QString windowsCharacterLabel(const input_keys::HidKeyRow &row)
 	const int count = length < 0 ? -length : length;
 	if (count <= 0 || count > kUnicodeBufferSize)
 		return {};
-	return normalizeLayoutLabel(QString::fromUtf16(reinterpret_cast<const char16_t *>(buffer), count));
+	return normalizeLayoutLabel(QString::fromWCharArray(buffer.data(), count));
 }
 #endif
 
@@ -101,12 +103,12 @@ QString linuxXkbLabel(xkb_state *state, const input_keys::HidKeyRow &row)
 	const xkb_keysym_t sym = xkb_state_key_get_one_sym(state, keycode);
 	if (sym == XKB_KEY_NoSymbol)
 		return {};
-	char buffer[kXkbUtf8BufferSize] = {};
-	const int length = xkb_keysym_to_utf8(sym, buffer, sizeof(buffer));
+	std::array<char, kXkbUtf8BufferSize> buffer{};
+	const int length = xkb_keysym_to_utf8(sym, buffer.data(), buffer.size());
 	if (length <= 1)
 		return {};
 	// xkb_keysym_to_utf8 returns a NUL-terminated string, so length includes the NUL.
-	return normalizeLayoutLabel(QString::fromUtf8(buffer, length - 1));
+	return normalizeLayoutLabel(QString::fromUtf8(buffer.data(), length - 1));
 }
 #endif
 } // namespace

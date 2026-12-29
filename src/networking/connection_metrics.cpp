@@ -35,13 +35,14 @@ int percentileFromBuckets(const Buckets &buckets, int sampleCount, int percentil
 
 ConnectionQuality qualityFor(int sampleCount, const ConnectionStats &stats)
 {
+	using enum ConnectionQuality;
 	if (sampleCount < connection_metrics::kMinQualitySamples)
-		return ConnectionQuality::Measuring;
+		return Measuring;
 	if (stats.jitterMs <= connection_metrics::kGoodJitterMaxMs)
-		return ConnectionQuality::Good;
+		return Good;
 	if (stats.jitterMs <= connection_metrics::kFairJitterMaxMs)
-		return ConnectionQuality::Fair;
-	return ConnectionQuality::Poor;
+		return Fair;
+	return Poor;
 }
 
 } // namespace

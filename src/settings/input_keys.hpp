@@ -20,7 +20,7 @@ inline constexpr quint16 kX11ScanCodeOffset = 8;
 struct HidKeyRow
 {
 	quint16 usage;				 // USB HID Keyboard/Keypad page (0x07) usage ID
-	quint8 winScan;				 // PC scan code set 1 code without the extended prefix
+	quint16 winScan;			 // PC scan code set 1 code without the extended prefix
 	WinScanPrefix winScanPrefix; // Extended prefix required by the scan code
 	quint16 linuxKey;			 // Linux evdev KEY_* code
 	const char *fallbackLabel;	 // Built-in label when the OS layout lookup is unavailable
@@ -28,7 +28,7 @@ struct HidKeyRow
 };
 
 // clang-format off
-inline constexpr HidKeyRow kHidKeys[] = {
+inline constexpr auto kHidKeys = std::to_array<HidKeyRow>({
 	{0x04, 0x1E, WinScanPrefix::None, 30, "A", true}, // A
 	{0x05, 0x30, WinScanPrefix::None, 48, "B", true}, // B
 	{0x06, 0x2E, WinScanPrefix::None, 46, "C", true}, // C
@@ -133,15 +133,17 @@ inline constexpr HidKeyRow kHidKeys[] = {
 	{0xE5, 0x36, WinScanPrefix::None, 54, "Right Shift", false}, // RightShift
 	{0xE6, 0x38, WinScanPrefix::Extended, 100, "Right Alt", false}, // RightAlt
 	{0xE7, 0x5C, WinScanPrefix::Extended, 126, "Right Win", false}, // RightGUI
-};
+});
 // clang-format on
 
-inline constexpr quint16 windowsScanCode(const HidKeyRow &row)
+constexpr quint16 windowsScanCode(const HidKeyRow &row)
 {
-	return static_cast<quint16>(row.winScan | (row.winScanPrefix == WinScanPrefix::None ? 0u : 0xE000u));
+	constexpr quint16 kExtendedScanFlag = 0xE000;
+	const quint16 prefix = row.winScanPrefix == WinScanPrefix::None ? 0 : kExtendedScanFlag;
+	return static_cast<quint16>(prefix | row.winScan);
 }
 
-inline constexpr const HidKeyRow *rowForUsage(quint16 usage)
+constexpr const HidKeyRow *rowForUsage(quint16 usage)
 {
 	for (const auto &row : kHidKeys)
 	{
@@ -151,13 +153,13 @@ inline constexpr const HidKeyRow *rowForUsage(quint16 usage)
 	return nullptr;
 }
 
-inline constexpr const HidKeyRow *rowForWindowsScan(quint16 scan)
+constexpr const HidKeyRow *rowForWindowsScan(quint16 scan)
 {
-	const quint8 prefix = static_cast<quint8>(scan >> 8);
+	const auto prefix = static_cast<quint16>(scan >> 8);
 	if (prefix != 0x00 && prefix != 0xE0)
 		return nullptr;
 	const bool extended = prefix == 0xE0;
-	const quint8 code = static_cast<quint8>(scan & 0xFFu);
+	const auto code = static_cast<quint16>(scan & 0xFFu);
 	for (const auto &row : kHidKeys)
 	{
 		if (row.winScan != code)
@@ -175,7 +177,7 @@ inline constexpr const HidKeyRow *rowForWindowsScan(quint16 scan)
 	return nullptr;
 }
 
-inline constexpr const HidKeyRow *rowForLinuxKey(quint16 linuxKey)
+constexpr const HidKeyRow *rowForLinuxKey(quint16 linuxKey)
 {
 	for (const auto &row : kHidKeys)
 	{
@@ -185,38 +187,38 @@ inline constexpr const HidKeyRow *rowForLinuxKey(quint16 linuxKey)
 	return nullptr;
 }
 
-inline constexpr quint16 usageForWindowsScan(quint16 scan)
+constexpr quint16 usageForWindowsScan(quint16 scan)
 {
 	const HidKeyRow *row = rowForWindowsScan(scan);
 	return row ? row->usage : 0;
 }
 
-inline constexpr quint16 usageForLinuxKey(quint16 linuxKey)
+constexpr quint16 usageForLinuxKey(quint16 linuxKey)
 {
 	const HidKeyRow *row = rowForLinuxKey(linuxKey);
 	return row ? row->usage : 0;
 }
 
-inline constexpr quint16 windowsScanForUsage(quint16 usage)
+constexpr quint16 windowsScanForUsage(quint16 usage)
 {
 	const HidKeyRow *row = rowForUsage(usage);
 	return row ? windowsScanCode(*row) : 0;
 }
 
-inline constexpr quint16 linuxKeyForUsage(quint16 usage)
+constexpr quint16 linuxKeyForUsage(quint16 usage)
 {
 	const HidKeyRow *row = rowForUsage(usage);
 	return row ? row->linuxKey : 0;
 }
 
-inline constexpr bool isKnownUsage(quint16 usage)
+constexpr bool isKnownUsage(quint16 usage)
 {
 	return usage != 0 && rowForUsage(usage) != nullptr;
 }
 
 namespace detail
 {
-inline constexpr quint16 usageForFallbackLabel(std::string_view label)
+constexpr quint16 usageForFallbackLabel(std::string_view label)
 {
 	for (const auto &row : kHidKeys)
 	{

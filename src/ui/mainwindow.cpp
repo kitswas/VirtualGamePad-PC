@@ -3,13 +3,16 @@
 #include "mainmenu.hpp"
 #include "ui_mainwindow.h"
 
-MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow)
+#include <memory>
+
+MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(std::make_unique<Ui::MainWindow>())
 {
 	qDebug() << "Initializing MainWindow";
 
 	ui->setupUi(this);
-	m_mainMenu = new MainMenu(ui->stackedWidget);
-	ui->stackedWidget->addWidget(m_mainMenu);
+	auto mainMenu = std::make_unique<MainMenu>(ui->stackedWidget);
+	m_mainMenu = mainMenu.get();
+	ui->stackedWidget->addWidget(mainMenu.release());
 
 	qDebug() << "MainWindow initialized successfully";
 }
@@ -17,7 +20,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 MainWindow::~MainWindow()
 {
 	qDebug() << "Destroying MainWindow";
-	delete ui;
 }
 
 void MainWindow::startServer()

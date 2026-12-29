@@ -86,7 +86,7 @@ struct ThumbstickWidgetEntry
 	ButtonInputBox *Ui::Preferences::*right;
 };
 
-constexpr std::array<ThumbstickWidgetEntry, KeymapProfile::kThumbstickCount> kThumbstickWidgets = {{
+constexpr std::array<ThumbstickWidgetEntry, KeymapProfile::kThumbstickInputCount> kThumbstickWidgets = {{
 	{Thumbstick::Left,
 	 &Ui::Preferences::leftThumbMouseMove,
 	 &Ui::Preferences::leftThumbUpMap,
@@ -117,7 +117,7 @@ struct TriggerWidgetEntry
 	QDoubleSpinBox *Ui::Preferences::*threshold;
 };
 
-constexpr std::array<TriggerWidgetEntry, KeymapProfile::kTriggerCount> kTriggerWidgets = {{
+constexpr std::array<TriggerWidgetEntry, KeymapProfile::kTriggerInputCount> kTriggerWidgets = {{
 	{Trigger::Left, &Ui::Preferences::leftTriggerButtonMap, &Ui::Preferences::leftTriggerThreshold},
 	{Trigger::Right, &Ui::Preferences::rightTriggerButtonMap, &Ui::Preferences::rightTriggerThreshold},
 }};
@@ -133,23 +133,24 @@ static_assert(coversCanonical(kTriggerWidgets,
 
 QString profileChangeMessage(ProfileChangeResult result, const QString &profileName, const QString &action)
 {
+	using enum ProfileChangeResult;
 	switch (result)
 	{
-	case ProfileChangeResult::EmptyName:
+	case EmptyName:
 		return "Profile name cannot be empty.";
-	case ProfileChangeResult::InvalidName:
+	case InvalidName:
 		return "Profile name contains characters that are not allowed.";
-	case ProfileChangeResult::AlreadyExists:
+	case AlreadyExists:
 		return "A profile named '" + profileName + "' already exists.";
-	case ProfileChangeResult::LastProfile:
+	case LastProfile:
 		return "At least one profile must remain.";
-	case ProfileChangeResult::NotFound:
+	case NotFound:
 		return "Profile '" + profileName + "' was not found.";
-	case ProfileChangeResult::UnsavedChanges:
+	case UnsavedChanges:
 		return "Save or cancel current profile changes first.";
-	case ProfileChangeResult::Failed:
+	case Failed:
 		return "Failed to " + action + " profile '" + profileName + "'.";
-	case ProfileChangeResult::Ok:
+	case Ok:
 		break;
 	}
 	return {};
@@ -361,8 +362,8 @@ void Preferences::new_profile()
 
 	qInfo() << "Creating new profile:" << profileName;
 
-	const ProfileChangeResult result = m_session.createProfile(profileName);
-	if (result != ProfileChangeResult::Ok)
+	if (const ProfileChangeResult result = m_session.createProfile(profileName);
+		result != ProfileChangeResult::Ok)
 	{
 		const QString message = profileChangeMessage(result, profileName, "create");
 		if (result == ProfileChangeResult::AlreadyExists)
@@ -401,8 +402,8 @@ void Preferences::delete_profile()
 	if (reply != QMessageBox::Yes)
 		return;
 
-	const ProfileChangeResult result = m_session.deleteProfile(profileName);
-	if (result != ProfileChangeResult::Ok)
+	if (const ProfileChangeResult result = m_session.deleteProfile(profileName);
+		result != ProfileChangeResult::Ok)
 	{
 		const QString title =
 			result == ProfileChangeResult::LastProfile ? "Cannot Delete" : "Profile Error";
@@ -427,8 +428,8 @@ void Preferences::profile_selection_changed(const QString &profileName)
 	if (profileName == m_session.activeProfileName())
 		return;
 
-	const ProfileChangeResult result = m_session.switchProfile(profileName);
-	if (result != ProfileChangeResult::Ok)
+	if (const ProfileChangeResult result = m_session.switchProfile(profileName);
+		result != ProfileChangeResult::Ok)
 	{
 		if (result != ProfileChangeResult::EmptyName && result != ProfileChangeResult::UnsavedChanges)
 		{

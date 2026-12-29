@@ -62,14 +62,14 @@ struct MouseButtonInfo
 	InputKeyCode nativeCode;
 };
 
-inline constexpr MouseButtonInfo kMouseButtons[] = {
+inline constexpr auto kMouseButtons = std::to_array<MouseButtonInfo>({
 	{MouseButton::None, nullptr, Qt::NoButton, nullptr, false, 0},
 	{MouseButton::Left, "left", Qt::LeftButton, "Left Click", true, kMouseNativeLeft},
 	{MouseButton::Right, "right", Qt::RightButton, "Right Click", true, kMouseNativeRight},
 	{MouseButton::Middle, "middle", Qt::MiddleButton, "Middle Click", true, kMouseNativeMiddle},
-};
+});
 
-inline constexpr std::size_t kMouseButtonCount = sizeof(kMouseButtons) / sizeof(kMouseButtons[0]);
+inline constexpr std::size_t kMouseButtonCount = kMouseButtons.size();
 
 namespace mouse_button_detail
 {
@@ -88,7 +88,7 @@ constexpr bool tableIsComplete()
 static_assert(mouse_button_detail::tableIsComplete(),
 			  "MouseButtonInfo table must cover every MouseButton enumerator");
 
-inline constexpr const MouseButtonInfo *mouseButtonInfo(MouseButton button)
+constexpr const MouseButtonInfo *mouseButtonInfo(MouseButton button)
 {
 	for (const auto &info : kMouseButtons)
 	{
@@ -98,7 +98,7 @@ inline constexpr const MouseButtonInfo *mouseButtonInfo(MouseButton button)
 	return nullptr;
 }
 
-inline constexpr MouseButton mouseButtonFromQtButton(Qt::MouseButton button)
+constexpr MouseButton mouseButtonFromQtButton(Qt::MouseButton button)
 {
 	for (const auto &info : kMouseButtons)
 	{
@@ -136,12 +136,9 @@ struct InputBinding
 			return mouseButtonInfo(mouseButton) != nullptr;
 		return false;
 	}
-};
 
-constexpr bool operator==(const InputBinding &lhs, const InputBinding &rhs)
-{
-	return lhs.kind == rhs.kind && lhs.keyUsage == rhs.keyUsage && lhs.mouseButton == rhs.mouseButton;
-}
+	friend constexpr bool operator==(const InputBinding &, const InputBinding &) = default;
+};
 
 inline InputBinding keyBinding(quint16 keyUsage)
 {
@@ -173,8 +170,8 @@ inline InputBinding bindingFromQtMouseButton(Qt::MouseButton button)
 #ifdef WIN32
 inline InputBinding windowsKeyBinding(quint32 virtualKey, quint32 rawOrFullScanCode)
 {
-	const WORD vk = static_cast<WORD>(virtualKey);
-	quint16 scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
+	const auto vk = static_cast<WORD>(virtualKey);
+	auto scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
 	if (scan == 0)
 		scan = static_cast<quint16>(rawOrFullScanCode);
 	const quint16 usage = input_keys::usageForWindowsScan(scan);
@@ -297,8 +294,11 @@ inline InputBinding decodeLegacyBinding(quint32 stored)
  * */
 struct ThumbstickInput
 {
-	bool is_mouse_move = false;					// true if the thumbstick is mapped to mouse movement
-	InputBinding up{}, down{}, left{}, right{}; // up, down, left, right directions of the thumbstick
+	bool is_mouse_move = false; // true if the thumbstick is mapped to mouse movement
+	InputBinding up{};			// up direction of the thumbstick
+	InputBinding down{};		// down direction of the thumbstick
+	InputBinding left{};		// left direction of the thumbstick
+	InputBinding right{};		// right direction of the thumbstick
 };
 
 inline constexpr float kDefaultTriggerThreshold = 0.5f;

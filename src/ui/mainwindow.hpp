@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QMainWindow>
+#include <memory>
 
 namespace Ui
 {
@@ -20,6 +21,6 @@ class MainWindow final : public QMainWindow
 	void startServer();
 
   private:
-	Ui::MainWindow *ui;
-	MainMenu *m_mainMenu;
+	std::unique_ptr<Ui::MainWindow> ui;
+	MainMenu *m_mainMenu = nullptr;
 };

@@ -98,14 +98,6 @@ void GamepadInjector::inject()
 			injectionFailureLogged = true;
 		}
 	}
-	catch (const std::exception &error)
-	{
-		if (!injectionFailureLogged)
-		{
-			qWarning() << "Failed to inject gamepad input:" << error.what();
-			injectionFailureLogged = true;
-		}
-	}
 	catch (...)
 	{
 		if (!injectionFailureLogged)

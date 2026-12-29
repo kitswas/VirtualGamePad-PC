@@ -43,40 +43,41 @@ std::pair<float, float> circleToSquare(float x, float y)
 #ifdef _WIN32
 WinRTGamepadButtons winRtButton(GamepadButtons button)
 {
+	using enum winrt::Windows::Gaming::Input::GamepadButtons;
 	switch (button)
 	{
 	case GamepadButtons_None:
-		return WinRTGamepadButtons::None;
+		return None;
 	case GamepadButtons_Menu:
-		return WinRTGamepadButtons::Menu;
+		return Menu;
 	case GamepadButtons_View:
-		return WinRTGamepadButtons::View;
+		return View;
 	case GamepadButtons_A:
-		return WinRTGamepadButtons::A;
+		return A;
 	case GamepadButtons_B:
-		return WinRTGamepadButtons::B;
+		return B;
 	case GamepadButtons_X:
-		return WinRTGamepadButtons::X;
+		return X;
 	case GamepadButtons_Y:
-		return WinRTGamepadButtons::Y;
+		return Y;
 	case GamepadButtons_DPadUp:
-		return WinRTGamepadButtons::DPadUp;
+		return DPadUp;
 	case GamepadButtons_DPadDown:
-		return WinRTGamepadButtons::DPadDown;
+		return DPadDown;
 	case GamepadButtons_DPadLeft:
-		return WinRTGamepadButtons::DPadLeft;
+		return DPadLeft;
 	case GamepadButtons_DPadRight:
-		return WinRTGamepadButtons::DPadRight;
+		return DPadRight;
 	case GamepadButtons_LeftShoulder:
-		return WinRTGamepadButtons::LeftShoulder;
+		return LeftShoulder;
 	case GamepadButtons_RightShoulder:
-		return WinRTGamepadButtons::RightShoulder;
+		return RightShoulder;
 	case GamepadButtons_LeftThumbstick:
-		return WinRTGamepadButtons::LeftThumbstick;
+		return LeftThumbstick;
 	case GamepadButtons_RightThumbstick:
-		return WinRTGamepadButtons::RightThumbstick;
+		return RightThumbstick;
 	}
-	return WinRTGamepadButtons::None;
+	return None;
 }
 #elif defined(__linux__)
 uint16_t linuxButtonCode(GamepadButtons button)
@@ -254,8 +255,7 @@ void KeyboardMouseExecutor::handleButton(const InputBinding &binding, bool press
 		break;
 	case InputKind::Key:
 	{
-		const InputKeyCode nativeCode = nativeKeyCode(binding);
-		if (nativeCode != 0)
+		if (const InputKeyCode nativeCode = nativeKeyCode(binding); nativeCode != 0)
 		{
 			if (pressed)
 				m_keyboardInjector->keyDown(nativeCode);

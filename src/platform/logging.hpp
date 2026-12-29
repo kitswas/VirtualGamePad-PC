@@ -42,5 +42,5 @@ class LogSession
 	/**
 	 * @brief Filter messages below @p level and update Qt logging rules.
 	 */
-	void setLevel(LogLevel level);
+	void setLevel(LogLevel level) const;
 };

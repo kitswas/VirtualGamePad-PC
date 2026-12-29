@@ -56,17 +56,18 @@ int messageSeverity(QtMsgType type)
 
 int levelThreshold(LogLevel level)
 {
+	using enum LogLevel;
 	switch (level)
 	{
-	case LogLevel::Debug:
+	case Debug:
 		return 0;
-	case LogLevel::Info:
+	case Info:
 		return 1;
-	case LogLevel::Warning:
+	case Warning:
 		return 2;
-	case LogLevel::Critical:
+	case Critical:
 		return 3;
-	case LogLevel::Off:
+	case Off:
 		return 4;
 	}
 	return 1;
@@ -74,14 +75,15 @@ int levelThreshold(LogLevel level)
 
 QString filterRulesFor(LogLevel level)
 {
+	using enum LogLevel;
 	const auto flag = [](bool enabled)
 	{
 		return enabled ? QStringLiteral("true") : QStringLiteral("false");
 	};
-	const bool debug = level == LogLevel::Debug;
-	const bool info = debug || level == LogLevel::Info;
-	const bool warning = info || level == LogLevel::Warning;
-	const bool critical = warning || level == LogLevel::Critical;
+	const bool debug = level == Debug;
+	const bool info = debug || level == Info;
+	const bool warning = info || level == Warning;
+	const bool critical = warning || level == Critical;
 	// Restrict rules to Qt's default category so Qt-internal categories keep their own defaults.
 	return QStringLiteral("default.debug=%1\ndefault.info=%2\ndefault.warning=%3\ndefault.critical=%4")
 		.arg(flag(debug), flag(info), flag(warning), flag(critical));
@@ -106,7 +108,7 @@ LogState &state()
 void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
 	LogState &s = state();
-	if (type != QtFatalMsg && messageSeverity(type) < s.minSeverity.load(std::memory_order_relaxed))
+	if (type != QtFatalMsg && messageSeverity(type) < s.minSeverity.load())
 	{
 		return;
 	}
@@ -219,8 +221,8 @@ LogSession::~LogSession()
 	s.lockFile.reset();
 }
 
-void LogSession::setLevel(LogLevel level)
+void LogSession::setLevel(LogLevel level) const
 {
-	state().minSeverity.store(levelThreshold(level), std::memory_order_relaxed);
+	state().minSeverity.store(levelThreshold(level));
 	QLoggingCategory::setFilterRules(filterRulesFor(level));
 }

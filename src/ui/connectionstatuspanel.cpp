@@ -3,6 +3,7 @@
 #include "ui_connectionstatuspanel.h"
 
 #include <QLabel>
+#include <array>
 
 namespace
 {
@@ -16,15 +17,16 @@ struct QualityStyle
 
 QualityStyle qualityStyle(ConnectionQuality quality)
 {
+	using enum ConnectionQuality;
 	switch (quality)
 	{
-	case ConnectionQuality::Good:
+	case Good:
 		return {QStringLiteral("Good"), QStringLiteral("#1b5e20"), QStringLiteral("#e6f4ea")};
-	case ConnectionQuality::Fair:
+	case Fair:
 		return {QStringLiteral("Fair"), QStringLiteral("#8a5300"), QStringLiteral("#fff1db")};
-	case ConnectionQuality::Poor:
+	case Poor:
 		return {QStringLiteral("Poor"), QStringLiteral("#b71c1c"), QStringLiteral("#fdecea")};
-	case ConnectionQuality::Measuring:
+	case Measuring:
 		break;
 	}
 	return {QStringLiteral("Measuring\u2026"), QStringLiteral("#555555"), QStringLiteral("#e8e8e8")};
@@ -64,7 +66,7 @@ QString tailAlertStyle(const ConnectionStats &stats)
 } // namespace
 
 ConnectionStatusPanel::ConnectionStatusPanel(QWidget *parent)
-	: QFrame(parent), ui(new Ui::ConnectionStatusPanel)
+	: QFrame(parent), ui(std::make_unique<Ui::ConnectionStatusPanel>())
 {
 	ui->setupUi(this);
 	metricValueLabels_ = {ui->p50Value, ui->p95Value, ui->p99Value, ui->maxValue};
@@ -87,10 +89,7 @@ ConnectionStatusPanel::ConnectionStatusPanel(QWidget *parent)
 	setState(ConnectionViewState{});
 }
 
-ConnectionStatusPanel::~ConnectionStatusPanel()
-{
-	delete ui;
-}
+ConnectionStatusPanel::~ConnectionStatusPanel() = default;
 
 void ConnectionStatusPanel::setState(const ConnectionViewState &state)
 {
@@ -137,9 +136,9 @@ void ConnectionStatusPanel::applyMetrics(const ConnectionStats &stats)
 		return;
 	}
 
-	const int values[] = {stats.p50Ms, stats.p95Ms, stats.p99Ms, stats.maxMs};
-	for (int i = 0; i < metricValueLabels_.size(); ++i)
-		metricValueLabels_.at(i)->setText(formatIntervalMs(values[i]));
+	const std::array values = {stats.p50Ms, stats.p95Ms, stats.p99Ms, stats.maxMs};
+	for (std::size_t i = 0; i < values.size(); ++i)
+		metricValueLabels_.at(static_cast<qsizetype>(i))->setText(formatIntervalMs(values[i]));
 
 	ui->jitterLabel->setText(tr("Tail excess (P99 - P50): %1 \u00B7 Requests: %2")
 								 .arg(formatIntervalMs(stats.jitterMs))

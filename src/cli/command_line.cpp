@@ -8,7 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-CliOptions parseCommandLine(QCoreApplication &app)
+CliOptions parseCommandLine(const QCoreApplication &app)
 {
 	QCommandLineParser parser;
 	parser.setApplicationDescription(QCoreApplication::translate("main", "VirtualGamePad server"));

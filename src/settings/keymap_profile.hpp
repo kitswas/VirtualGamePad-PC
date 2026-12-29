@@ -13,12 +13,12 @@ class QSettings;
 class KeymapProfile
 {
   public:
-	static constexpr std::size_t kButtonCount = std::size(kGamepadButtons);
-	static constexpr std::size_t kThumbstickCount = std::size(kThumbstickOrder);
-	static constexpr std::size_t kTriggerCount = std::size(kTriggerOrder);
+	static constexpr std::size_t kButtonCount = kGamepadButtons.size();
+	static constexpr std::size_t kThumbstickInputCount = kThumbstickOrder.size();
+	static constexpr std::size_t kTriggerInputCount = kTriggerOrder.size();
 
 	KeymapProfile();
-	~KeymapProfile() = default;
+	~KeymapProfile();
 	KeymapProfile(const KeymapProfile &other);
 	KeymapProfile &operator=(const KeymapProfile &other);
 	KeymapProfile(KeymapProfile &&) noexcept = default;
@@ -40,8 +40,8 @@ class KeymapProfile
 
   private:
 	std::array<InputBinding, kButtonCount> m_buttons{};
-	std::array<ThumbstickInput, kThumbstickCount> m_thumbsticks{};
-	std::array<TriggerInput, kTriggerCount> m_triggers{};
+	std::array<ThumbstickInput, kThumbstickInputCount> m_thumbsticks{};
+	std::array<TriggerInput, kTriggerInputCount> m_triggers{};
 	QString m_originalPath;
 	bool m_preserveOriginal = false;
 
