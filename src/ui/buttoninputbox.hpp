@@ -42,35 +42,28 @@ class ButtonInputBox : public QLineEdit
 	bool event(QEvent *event) override;
 
 	/**
-	 * @brief Captures a key press and stores the platform-native key code.
+	 * @brief Captures a key press as a portable InputBinding.
 	 *
 	 * @par Platform-Specific Behavior
 	 *
-	 * Qt provides two native key identifiers, but their meaning differs by platform:
+	 * Qt provides two native key identifiers whose meaning differs by platform:
 	 *
 	 * @par Linux (X11/XCB):
-	 * - `nativeVirtualKey()` returns X11 keysyms (defined in X11/keysymdef.h)
-	 *   - For Latin letters, these match ASCII codes (e.g., XK_k = 0x006b = 107)
-	 *   - Represent the logical/semantic meaning of a key
-	 * - `nativeScanCode()` returns evdev keycodes (defined in linux/input-event-codes.h)
-	 *   - Hardware-oriented codes for physical key positions (e.g., KEY_K = 37)
-	 *   - Used by Linux kernel input subsystem (evdev/uinput)
-	 *
-	 * Since KeyboardInjector uses libevdev/uinput, we use `nativeScanCode()` on Linux.
+	 * - `nativeScanCode()` returns evdev keycodes shifted up by 8 (e.g., KEY_K = 37 is
+	 *   reported as 45). The offset is removed and the code is mapped to a USB HID usage.
+	 * - `nativeVirtualKey()` is not used for capture.
 	 *
 	 * @par Windows:
-	 * - `nativeVirtualKey()` returns Windows virtual key codes (VK_*)
-	 * - These are directly usable with SendInput API
+	 * - `nativeScanCode()` is a PC scan code set 1 code. Extended keys carry the 0xE0
+	 *   prefix (0xE000 in Qt's value), which distinguishes right-side modifiers and
+	 *   keypad Enter. The code is mapped to a USB HID usage.
+	 * - `nativeVirtualKey()` is only a fallback when no scan code is available.
 	 *
-	 * @par Example Mappings (Linux)
-	 * | Key   | nativeVirtualKey() | nativeScanCode() |
-	 * |-------|-------------------|------------------|
-	 * | K     | 107 (XK_k)        | 37 (KEY_K)       |
-	 * | A     | 97 (XK_a)         | 30 (KEY_A)       |
-	 * | Enter | 0xff0d (XK_Return)| 28 (KEY_ENTER)   |
+	 * Bindings store HID physical usages, so profiles stay portable across keyboard
+	 * layouts and operating systems; injection maps them back to platform key codes
+	 * at runtime.
 	 *
 	 * @see https://doc.qt.io/qt-6/qkeyevent.html#nativeVirtualKey
-	 * @see https://wiki.archlinux.org/title/Keyboard_input
 	 */
 	void keyPressEvent(QKeyEvent *event) override;
 
@@ -80,4 +73,5 @@ class ButtonInputBox : public QLineEdit
 	InputBinding m_binding;
 	const input_keys::KeyLabels *m_labels = nullptr;
 	void updateDisplay();
+	void clearBinding();
 };

@@ -16,11 +16,8 @@ ButtonInputBox::ButtonInputBox(QWidget *parent) : QLineEdit(parent)
 			this,
 			[this](const QString &text)
 			{
-				if (text.isEmpty() && m_binding.isBound())
-				{
-					m_binding = {};
-					emit bindingChanged(m_binding);
-				}
+				if (text.isEmpty())
+					clearBinding();
 			});
 }
 
@@ -57,17 +54,49 @@ void ButtonInputBox::updateDisplay()
 	}
 }
 
+void ButtonInputBox::clearBinding()
+{
+	if (!m_binding.isBound() && text().isEmpty())
+		return;
+	m_binding = {};
+	clear();
+	emit bindingChanged(m_binding);
+}
+
 bool ButtonInputBox::event(QEvent *event)
 {
 	if (event->type() == QEvent::KeyPress)
 	{
-		keyPressEvent(static_cast<QKeyEvent *>(event));
+		auto *keyEvent = static_cast<QKeyEvent *>(event);
+		switch (keyEvent->key())
+		{
+		case Qt::Key_Tab:
+		case Qt::Key_Backtab:
+		case Qt::Key_Escape:
+			return QLineEdit::event(event);
+		case Qt::Key_Backspace:
+		case Qt::Key_Delete:
+			clearBinding();
+			return true;
+		default:
+			break;
+		}
+		if (text().isEmpty())
+		{
+			keyPressEvent(keyEvent);
+			return true;
+		}
 		return true;
 	}
 	if (event->type() == QEvent::MouseButtonPress)
 	{
-		mousePressEvent(static_cast<QMouseEvent *>(event));
-		return true;
+		auto *mouseEvent = static_cast<QMouseEvent *>(event);
+		if (text().isEmpty() && hasFocus())
+		{
+			mousePressEvent(mouseEvent);
+			return true;
+		}
+		return QLineEdit::event(event);
 	}
 	return QLineEdit::event(event);
 }
