@@ -168,12 +168,13 @@ inline InputBinding bindingFromQtMouseButton(Qt::MouseButton button)
 }
 
 #ifdef WIN32
-inline InputBinding windowsKeyBinding(quint32 virtualKey, quint32 rawOrFullScanCode)
+inline InputBinding windowsKeyBinding(quint32 virtualKey, quint32 nativeScanCode)
 {
-	const auto vk = static_cast<WORD>(virtualKey);
-	auto scan = static_cast<quint16>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC_EX));
+	// Prefer the event's scan code: it distinguishes right-side modifiers and keypad Enter,
+	// which MapVirtualKeyW collapses to their left/main virtual-key counterparts.
+	auto scan = static_cast<quint16>(nativeScanCode);
 	if (scan == 0)
-		scan = static_cast<quint16>(rawOrFullScanCode);
+		scan = static_cast<quint16>(MapVirtualKeyW(static_cast<WORD>(virtualKey), MAPVK_VK_TO_VSC_EX));
 	const quint16 usage = input_keys::usageForWindowsScan(scan);
 	return keyBinding(usage);
 }
@@ -277,7 +278,8 @@ inline InputBinding decodeLegacyBinding(quint32 stored)
 		return mouseBinding(button);
 
 #ifdef WIN32
-	return windowsKeyBinding(stored, stored);
+	// Legacy values are virtual-key codes; map them to scan codes.
+	return windowsKeyBinding(stored, 0);
 #elif defined(__linux__)
 	// Old Linux Qt mouse values 1/2/4 stay keys: valid evdev codes overlap them.
 	return keyBinding(input_keys::usageForLinuxKey(static_cast<quint16>(stored)));
