@@ -287,8 +287,16 @@ void SettingsSession::load()
 		qWarning() << "Invalid server port in settings; using default";
 
 	const int savedExecutorType =
-		settings.value(setting_keys::executor_type, static_cast<int>(DEFAULT_EXECUTOR_TYPE)).toInt();
-	m_executorType = parseExecutorType(savedExecutorType, DEFAULT_EXECUTOR_TYPE);
+		settings.value(setting_keys::executor_type, static_cast<int>(DEFAULT_EXECUTOR_TYPE)).toInt(&ok);
+	if (!ok)
+	{
+		qWarning() << "Invalid executor type in settings; using default";
+		m_executorType = DEFAULT_EXECUTOR_TYPE;
+	}
+	else
+	{
+		m_executorType = parseExecutorType(savedExecutorType, DEFAULT_EXECUTOR_TYPE);
+	}
 
 	QString savedProfile = settings.value(setting_keys::profiles_active, DEFAULT_PROFILE_NAME).toString();
 	if (!isValidProfileName(savedProfile))
