@@ -233,7 +233,7 @@ void SettingsSession::load()
 			profilesDir.entryInfoList(QStringList{PROFILE_FILE_FILTER}, QDir::Files, QDir::Name);
 		for (const QFileInfo &file : files)
 		{
-			const QString name = file.baseName();
+			const QString name = file.completeBaseName();
 			if (!isValidProfileName(name))
 				continue;
 			KeymapProfile profile;
