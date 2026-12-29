@@ -132,7 +132,7 @@ static_assert(coversCanonical(kTriggerWidgets,
 							  }),
 			  "Every canonical Trigger entry must have a matching preferences widget");
 
-QString profileChangeMessage(ProfileChangeResult result, const QString &profileName, const QString &action)
+QString profileChangeMessage(ProfileChangeResult result, const QString &profileName)
 {
 	using enum ProfileChangeResult;
 	switch (result)
@@ -150,8 +150,6 @@ QString profileChangeMessage(ProfileChangeResult result, const QString &profileN
 		return "Profile '" + profileName + "' was not found.";
 	case UnsavedChanges:
 		return "Save or cancel current profile changes first.";
-	case Failed:
-		return "Failed to " + action + " profile '" + profileName + "'.";
 	case Ok:
 		break;
 	}
@@ -368,7 +366,7 @@ void Preferences::new_profile()
 	if (const ProfileChangeResult result = m_session.createProfile(profileName);
 		result != ProfileChangeResult::Ok)
 	{
-		const QString message = profileChangeMessage(result, profileName, "create");
+		const QString message = profileChangeMessage(result, profileName);
 		if (result == ProfileChangeResult::AlreadyExists)
 		{
 			qWarning() << "Profile creation failed - profile already exists:" << profileName;
@@ -410,7 +408,7 @@ void Preferences::delete_profile()
 	{
 		const QString title =
 			result == ProfileChangeResult::LastProfile ? "Cannot Delete" : "Profile Error";
-		const QString message = profileChangeMessage(result, profileName, "delete");
+		const QString message = profileChangeMessage(result, profileName);
 		qCritical() << "Failed to delete profile:" << profileName << message;
 		QMessageBox::warning(this, title, message);
 		return;
@@ -436,7 +434,7 @@ void Preferences::profile_selection_changed(const QString &profileName)
 	{
 		if (result != ProfileChangeResult::EmptyName && result != ProfileChangeResult::UnsavedChanges)
 		{
-			const QString message = profileChangeMessage(result, profileName, "load");
+			const QString message = profileChangeMessage(result, profileName);
 			qCritical() << "Failed to load profile:" << profileName << message;
 			QMessageBox::warning(this, "Profile Error", message);
 		}

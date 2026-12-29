@@ -20,8 +20,7 @@ enum class ProfileChangeResult
 	AlreadyExists,
 	LastProfile,
 	NotFound,
-	UnsavedChanges,
-	Failed
+	UnsavedChanges
 };
 
 enum class CommitStatus
