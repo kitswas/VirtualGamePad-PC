@@ -151,12 +151,13 @@ Mouse buttons are stored as portable `mouse:` tokens (`mouse:left`,
 `mouse:right`, `mouse:middle`), not platform codes.
 
 When a key is captured in Preferences, the OS-native event is converted to a
-HID usage: Windows maps virtual-key codes to scan codes and then to HID usages
-through the built-in table; Linux maps evdev key codes (X11 native scan codes
-minus 8). At injection time the HID usage is mapped back to a Windows scan code
-set 1 code or a Linux evdev `KEY_*` code. On Windows the injector sends scan
-codes directly, so the active keyboard layout does not remap physical keys.
-Keys outside the built-in HID table are ignored during capture.
+HID usage: on Windows, the event's native scan code is preferred so right-side
+modifiers and keypad Enter stay distinct; if it is missing, the virtual-key code
+is mapped to a scan code first. Linux maps evdev key codes (X11 native scan
+codes minus 8). At injection time the HID usage is mapped back to a Windows
+scan code set 1 code or a Linux evdev `KEY_*` code. On Windows the injector
+sends scan codes directly, so the active keyboard layout does not remap
+physical keys. Keys outside the built-in HID table are ignored during capture.
 
 ## Legacy (schema version 1) migration
 
