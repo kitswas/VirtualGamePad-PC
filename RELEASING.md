@@ -11,7 +11,7 @@ Draft from git history. Confirm each step before relying on it.
    - Source `tag` in `res/flatpak/io.github.kitswas.VirtualGamePad-PC.yaml`.
    - Latest `<release version="..." date="...">` entry and notes in `res/flatpak/io.github.kitswas.VirtualGamePad-PC.metainfo.xml`.
    - Validate both files with `flatpak-builder-lint` (see [Build.md](Build.md)).
-5. Update the `VGP_Data_Exchange` submodule only if the protocol changed.
+5. Prepare the release notes for `vX.Y.Z` and update user-facing website/docs that changed in the release.
 6. Regenerate docs if the API changed: `mise run docs` (CI also does this).
 
 ## Package
@@ -20,7 +20,10 @@ Draft from git history. Confirm each step before relying on it.
 mise run install
 ```
 
-Output goes to `./dist` (same layout on Windows and Linux).
+Output goes to `./dist`. Both Windows and Linux use the same structure:
+`bin/` contains the executable and Qt libraries, with `plugins/` and
+`translations/` beside it. Portable settings and profiles live in the folder
+that contains `bin/`.
 
 ## Tag
 
@@ -28,7 +31,9 @@ Output goes to `./dist` (same layout on Windows and Linux).
 
 ## Publish binaries
 
-TODO: the `VGP-builds` repo has a manual workflow ("VGamepad PC produce binaries") that builds from a branch, tag or commit. Document how its artifacts are published, and any Windows installer signing steps.
+1. In the `VGP-builds` repo, run the manual workflow **VGamepad PC produce binaries** with `build_from` set to the release tag `vX.Y.Z` (branch, tag, short SHA, and full SHA are accepted).
+2. Download the `Virtual-GamePad-Windows` and `Virtual-GamePad-Ubuntu` artifacts from the workflow run.
+3. Create the GitHub release for `vX.Y.Z`, paste the release notes, and attach both zips. The workflow produces zip artifacts only; installers and signing are not automated.
 
 ## Flatpak
 

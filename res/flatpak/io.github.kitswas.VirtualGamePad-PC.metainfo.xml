@@ -18,8 +18,8 @@
   <launchable type="desktop-id">io.github.kitswas.VirtualGamePad-PC.desktop</launchable>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/kitswas/VirtualGamePad/56875112bb3e8c25a7e99ea412d7b40e8f680541/static/assets/VGP_Server.png</image>
-      <caption>Main window</caption>
+      <image>https://github.com/kitswas/VirtualGamePad/blob/e8010beaa8b6619fc54b39000e85078f475130be/static/assets/VGP_Server.png</image>
+      <caption>Server connected with connection quality panel</caption>
     </screenshot>
   </screenshots>
   <url type="homepage">https://kitswas.github.io/VirtualGamePad/</url>
@@ -30,16 +30,7 @@
   </provides>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="0.5.0" date="2026-12-27">
-      <description>
-        <ul>
-          <li>Added a keymap diagram and profile editor to Preferences.</li>
-          <li>Stored key bindings in portable USB HID codes.</li>
-          <li>Fixed inverted Linux trigger axes.</li>
-          <li>Added Flatpak packaging for Linux.</li>
-        </ul>
-      </description>
-    </release>
+    <release version="0.5.0" date="2026-12-30" />
     <release version="0.4.1" date="2025-12-28" />
   </releases>
 </component>

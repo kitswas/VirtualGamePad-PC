@@ -66,7 +66,7 @@ See [Command-line options](documentation/command-line.md) for `--start`, `--log-
 
 See [the build document](Build.md) for detailed build instructions, including Linux Flatpak packaging.
 
-Linux releases are distributed via [Flathub](https://flathub.org/apps/io.github.kitswas.VirtualGamePad-PC).
+Flatpak packaging is included and Flathub publication is planned for a future release.
 
 ### Generating Documentation
 
